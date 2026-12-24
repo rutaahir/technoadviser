@@ -1,0 +1,927 @@
+{
+  "brand": {
+    "name": "TechnoAdviser",
+    "wordmark": "TECHNOADVISER",
+    "logo": "/technoadviser_media/images/techno-logo.png",
+    "roundLogo": "/techno_round.webp",
+    "phone": "+91 84 9091 1781",
+    "phoneHref": "tel:+918490911781",
+    "email": "Enquiry@technoadviser.com",
+    "address": "Ahmedabad, Gujarat, India"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Home",
+        "href": "/home",
+        "active": true
+      },
+      {
+        "label": "About Us",
+        "href": "/about-us",
+        "children": [
+          {
+            "label": "About Us",
+            "href": "/about-us"
+          },
+          {
+            "label": "Company",
+            "href": "/company"
+          },
+          {
+            "label": "Team Gallery",
+            "href": "/team-gallery"
+          },
+          {
+            "label": "Our Clients",
+            "href": "/our-clients"
+          },
+          {
+            "label": "Client Reviews",
+            "href": "/client-reviews"
+          },
+          {
+            "label": "Classic Home",
+            "href": "/home-old"
+          }
+        ]
+      },
+      {
+        "label": "Services",
+        "href": "/service",
+        "children": [
+          {
+            "label": "All Services",
+            "href": "/service"
+          },
+          {
+            "label": "Web Development",
+            "href": "/service/web-development"
+          },
+          {
+            "label": "Mobile App Development",
+            "href": "/service/mobile-application-development"
+          },
+          {
+            "label": "UI/UX Design",
+            "href": "/service/ui-ux-design"
+          },
+          {
+            "label": "Digital Marketing",
+            "href": "/service/seo-digital-marketing"
+          },
+          {
+            "label": "E-Commerce Solutions",
+            "href": "/service/shopify-development"
+          }
+        ]
+      },
+      {
+        "label": "Solutions",
+        "href": "/solutions",
+        "children": [
+          {
+            "label": "All Solutions",
+            "href": "/solutions"
+          },
+          {
+            "label": "Corporate Websites",
+            "href": "/solutions/corporate-websites"
+          },
+          {
+            "label": "eCommerce Portals",
+            "href": "/solutions/ecommerce-portals"
+          },
+          {
+            "label": "ERP (Customized)",
+            "href": "/solutions/erp"
+          },
+          {
+            "label": "CRM (Custom)",
+            "href": "/solutions/crm"
+          }
+        ]
+      },
+      {
+        "label": "Career",
+        "href": "/career"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
+      }
+    ],
+    "ctaLabel": "Contact us",
+    "ctaHref": "/contact-us"
+  },
+  "hero": {
+    "badge": "Trusted Technology Partner Since 2014",
+    "headlineLines": [
+      "Experience.",
+      "Expertise.",
+      "Results."
+    ],
+    "highlightLineIndex": 1,
+    "inlineCodePill": "</>",
+    "checklist": [
+      "Web Development",
+      "Mobile Applications",
+      "Data Scraping",
+      "SEO & Digital Marketing",
+      "UI / UX Design",
+      "Business Consulting",
+      "Custom Web Solutions",
+      "QA Automation",
+      "Data Engineering",
+      "AI Solutions"
+    ],
+    "description": "TechnoAdviser delivers end-to-end technology solutions \u2014 from web & mobile development to digital marketing and IT consulting. We turn your vision into product.",
+    "primaryCta": {
+      "label": "All services",
+      "href": "/service"
+    },
+    "secondaryCta": {
+      "label": "All Solutions",
+      "href": "/solutions"
+    },
+    "miniStats": [
+      {
+        "value": "10+",
+        "label": "Years of Experience"
+      },
+      {
+        "value": "600+",
+        "label": "Projects Delivered"
+      },
+      {
+        "value": "30+",
+        "label": "Global Reach"
+      }
+    ],
+    "orbitalIcons": [
+      {
+        "id": "travel",
+        "label": "Tours & Travel Management",
+        "icon": "plane",
+        "color": "linear-gradient(135deg,#0284C7,#38BDF8)",
+        "angle": 276,
+        "href": "/solutions/tours-travel-management"
+      },
+      {
+        "id": "ecom",
+        "label": "E-Commerce Solutions",
+        "icon": "shopping-cart",
+        "color": "linear-gradient(135deg,#F26A1B,#FB923C)",
+        "angle": 316,
+        "href": "/solutions/ecommerce-portals"
+      },
+      {
+        "id": "queue",
+        "label": "Queue Management",
+        "icon": "list-ordered",
+        "color": "linear-gradient(135deg,#2563EB,#60A5FA)",
+        "angle": 356,
+        "href": "/solutions/queue-management"
+      },
+      {
+        "id": "listing",
+        "label": "Business Listing",
+        "icon": "store",
+        "color": "linear-gradient(135deg,#16A34A,#22C55E)",
+        "angle": 36,
+        "href": "/solutions/business-listing"
+      },
+      {
+        "id": "community",
+        "label": "Community Portal",
+        "icon": "messages-square",
+        "color": "linear-gradient(135deg,#0D9488,#2DD4BF)",
+        "angle": 76,
+        "href": "/solutions/community-portal"
+      },
+      {
+        "id": "marketing",
+        "label": "Digital Marketing",
+        "icon": "bar-chart-3",
+        "color": "linear-gradient(135deg,#DB2777,#F43F5E)",
+        "angle": 116,
+        "href": "/service/seo-digital-marketing"
+      },
+      {
+        "id": "restaurant",
+        "label": "Restaurant Management",
+        "icon": "utensils",
+        "color": "linear-gradient(135deg,#7C3AED,#A855F7)",
+        "angle": 156,
+        "href": "/solutions/restaurant-management"
+      },
+      {
+        "id": "crm",
+        "label": "CRM",
+        "icon": "users",
+        "color": "linear-gradient(135deg,#6D28D9,#8B5CF6)",
+        "angle": 196,
+        "href": "/solutions/crm"
+      },
+      {
+        "id": "erp",
+        "label": "ERP",
+        "icon": "briefcase",
+        "color": "linear-gradient(135deg,#D97706,#F59E0B)",
+        "angle": 236,
+        "href": "/solutions/erp"
+      }
+    ],
+    "cornerVisuals": [
+      {
+        "id": "web-dev",
+        "from": "top-left",
+        "eyebrow": "",
+        "title": "Web Applications",
+        "subtitle": "Web Development",
+        "image": "/client/hero/hero-web-dev.png",
+        "theme": "blue"
+      },
+      {
+        "id": "mobile-apps",
+        "from": "top-right",
+        "eyebrow": "",
+        "title": "Mobile Apps",
+        "subtitle": "iOS \u00b7 Android \u00b7 Flutter",
+        "image": "/client/hero/hero-mobile-apps.png",
+        "theme": "orange"
+      },
+      {
+        "id": "digital-marketing",
+        "from": "bottom-left",
+        "eyebrow": "",
+        "title": "Digital Marketing",
+        "subtitle": "SEO \u00b7 Social \u00b7 Growth",
+        "image": "/client/hero/hero-digital-marketing.png",
+        "theme": "indigo"
+      },
+      {
+        "id": "data-scraping",
+        "from": "bottom-right",
+        "eyebrow": "",
+        "title": "Data Scraping",
+        "subtitle": "Extract \u00b7 Structure \u00b7 Automate",
+        "image": "/client/hero/hero-data-scraping.png",
+        "theme": "amber"
+      }
+    ],
+    "whatWeDoLabel": "WHAT WE DO"
+  },
+  "serviceMarquee": [
+    {
+      "label": "Project",
+      "icon": "briefcase",
+      "tone": "amber"
+    },
+    {
+      "label": "WordPress",
+      "icon": "globe",
+      "tone": "indigo"
+    },
+    {
+      "label": "Shopify",
+      "icon": "shopping-bag",
+      "tone": "emerald"
+    },
+    {
+      "label": "WooCommerce",
+      "icon": "sparkles",
+      "tone": "violet"
+    },
+    {
+      "label": "Support",
+      "icon": "headphones",
+      "tone": "orange"
+    },
+    {
+      "label": "License",
+      "icon": "layers",
+      "tone": "sky"
+    }
+  ],
+  "stats": [
+    {
+      "value": 10,
+      "suffix": "+",
+      "label": "HAPPY CLIENTS"
+    },
+    {
+      "value": 40,
+      "suffix": "+",
+      "label": "WORLD WIDE PROJECTS"
+    },
+    {
+      "value": 800,
+      "suffix": "+",
+      "label": "WORKED HOURS"
+    },
+    {
+      "value": 99,
+      "suffix": "%",
+      "label": "CLIENT SATISFACTION"
+    },
+    {
+      "value": 30,
+      "suffix": "+",
+      "label": "GLOBAL CLIENTS"
+    }
+  ],
+  "statsQuote": "Beyond boundaries \u2014 we engineer tailored, high-impact digital solutions crafted around your unique business vision.",
+  "solutions": {
+    "scriptEyebrow": "Our Solutions Catalogue",
+    "headlineBefore": "Industry",
+    "headlineAfter": "Solutions",
+    "headlineAccent": "We Serve",
+    "inlineImage": "/client/hero/hero-device.webp",
+    "subtext": "Beyond boundaries \u2014 we engineer tailored, high-impact digital solutions crafted around your unique business vision.",
+    "items": [
+      {
+        "id": "corporate-websites",
+        "title": "Corporate Websites",
+        "description": "Website providing your business identity and information.",
+        "href": "/solutions/corporate-websites",
+        "icon": "globe",
+        "accent": "blue",
+        "sticker": "globe",
+        "image": "/client/solutions/sol-corporate.png"
+      },
+      {
+        "id": "ecommerce-portals",
+        "title": "eCommerce Portals",
+        "description": "Online Store with most Retails & Wholesaler modules.",
+        "href": "/solutions/ecommerce-portals",
+        "icon": "shopping-cart",
+        "accent": "emerald",
+        "sticker": "cart",
+        "image": "/client/solutions/sol-ecommerce.png"
+      },
+      {
+        "id": "utility-mobile-apps",
+        "title": "Utility Mob. Apps",
+        "description": "Let us help you to make your solution at your finger tips.",
+        "href": "/solutions/utility-mobile-apps",
+        "icon": "smartphone",
+        "accent": "violet",
+        "sticker": "phone",
+        "image": "/client/solutions/sol-mobile.png"
+      },
+      {
+        "id": "erp",
+        "title": "ERP (Customized)",
+        "description": "Customized ERP as per your requirement.",
+        "href": "/solutions/erp",
+        "icon": "briefcase",
+        "accent": "amber",
+        "sticker": "briefcase",
+        "image": "/client/solutions/sol-erp.png"
+      },
+      {
+        "id": "crm",
+        "title": "CRM (Custom)",
+        "description": "Customized CRM as per your requirement.",
+        "href": "/solutions/crm",
+        "icon": "users",
+        "accent": "indigo",
+        "sticker": "users",
+        "image": "/client/solutions/sol-crm.png"
+      },
+      {
+        "id": "hotel-management",
+        "title": "Hotel Booking Management",
+        "description": "Hotel Booking & Reservation for hotels and resorts.",
+        "href": "/solutions/hotel-management",
+        "icon": "building-2",
+        "accent": "rose",
+        "sticker": "hotel",
+        "image": "/client/solutions/sol-hotel.png"
+      },
+      {
+        "id": "restaurant-management",
+        "title": "Restaurant Management",
+        "description": "Run your restaurant simpler with our system.",
+        "href": "/solutions/restaurant-management",
+        "icon": "utensils",
+        "accent": "teal",
+        "sticker": "utensils",
+        "image": "/client/solutions/sol-restaurant.png"
+      },
+      {
+        "id": "delivery-management",
+        "title": "Delivery Management",
+        "description": "Track and deliver with ease.",
+        "href": "/solutions/delivery-management",
+        "icon": "truck",
+        "accent": "cyan",
+        "sticker": "truck",
+        "image": "/client/solutions/sol-delivery.png"
+      },
+      {
+        "id": "inventory-management",
+        "title": "Inventory Management",
+        "description": "Stay in control of your inventory.",
+        "href": "/solutions/inventory-management",
+        "icon": "package",
+        "accent": "emerald",
+        "sticker": "package",
+        "image": "/client/solutions/sol-inventory.png"
+      },
+      {
+        "id": "hospital-management",
+        "title": "Hospital Management",
+        "description": "Advanced hospital & patient management system.",
+        "href": "/solutions/hospital-management",
+        "icon": "heart-pulse",
+        "accent": "rose",
+        "sticker": "heart",
+        "image": "/client/solutions/sol-hospital.png"
+      },
+      {
+        "id": "tours-travel-management",
+        "title": "Tours & Travel Management",
+        "description": "Plan, book and travel easily.",
+        "href": "/solutions/tours-travel-management",
+        "icon": "plane",
+        "accent": "sky",
+        "sticker": "plane",
+        "image": "/client/solutions/sol-travel.png"
+      },
+      {
+        "id": "appointment-management",
+        "title": "Appointment Management",
+        "description": "Schedule appointments seamlessly.",
+        "href": "/solutions/appointment-management",
+        "icon": "calendar-check",
+        "accent": "purple",
+        "sticker": "calendar",
+        "image": "/client/hero/hero-cloud-services.png"
+      }
+    ]
+  },
+  "portfolioSection": {
+    "scriptEyebrow": "Our Portfolio",
+    "headlineBefore": "Explore Recent",
+    "headlineAccent": "Work",
+    "subtext": "Beyond boundaries \u2014 we engineer tailored, high-impact digital solutions crafted around your unique business vision.",
+    "filters": [
+      "All",
+      "E-Commerce",
+      "Business",
+      "Gallery"
+    ]
+  },
+  "customers": {
+    "badge": "Our Valuable",
+    "badgeAccent": "CUSTOMERS",
+    "subtext": "Technoadviser has worked closely with 500+ customers and trusted brands.",
+    "row1": [
+      {
+        "name": "Aussie Smart Energy",
+        "logo": "/client/clients/aussie-smart-energy.png"
+      },
+      {
+        "name": "Impressions",
+        "logo": "/client/clients/impressions.png"
+      },
+      {
+        "name": "Funcaar Films",
+        "logo": "/client/clients/funcaar-films.png"
+      },
+      {
+        "name": "Dhruv Enterprise",
+        "logo": "/client/clients/dhruv-enterprise.png"
+      },
+      {
+        "name": "Jalaram Agri Exports",
+        "logo": "/client/clients/jalaram-agri-exports.png"
+      },
+      {
+        "name": "Exoskel Technologies",
+        "logo": "/client/clients/exoskel.png"
+      },
+      {
+        "name": "Mahadev Industries",
+        "logo": "/client/clients/mahadev-industries.png"
+      }
+    ],
+    "row2": [
+      {
+        "name": "MAX",
+        "logo": "/client/clients/max-brand.png"
+      },
+      {
+        "name": "Nanda Exporter",
+        "logo": "/client/clients/nanda-exporter.png"
+      },
+      {
+        "name": "Okhai Pharma",
+        "logo": "/client/clients/okhai-pharma.png"
+      },
+      {
+        "name": "ASMAS",
+        "logo": "/client/clients/asmas-brand.png"
+      },
+      {
+        "name": "Avdhesh Infosys",
+        "logo": "/client/clients/avdhesh-infosys.png"
+      },
+      {
+        "name": "KukFud",
+        "logo": "/client/clients/kukfud.png"
+      },
+      {
+        "name": "Kala Creation",
+        "logo": "/client/clients/kala-creation.png"
+      }
+    ]
+  },
+  "testimonialsSection": {
+    "badge": "Client Testimonials",
+    "headlineBefore": "What Our Valuable",
+    "headlineAccent": "Customers",
+    "headlineAfter": "Say",
+    "subtext": "Beyond boundaries \u2014 we engineer tailored, high-impact digital solutions crafted around your unique business vision.",
+    "stats": [
+      {
+        "icon": "handshake",
+        "value": "500+",
+        "label": "Happy Clients"
+      },
+      {
+        "icon": "trophy",
+        "value": "98%",
+        "label": "Satisfaction Rate"
+      },
+      {
+        "icon": "globe",
+        "value": "15+",
+        "label": "Countries"
+      }
+    ],
+    "videos": [
+      {
+        "id": "rev-1",
+        "clientName": "Rahul Mehta",
+        "role": "CEO, Global Tech",
+        "poster": "/client/testimonials/client-rahul.jpg",
+        "videoUrl": "",
+        "duration": "01:24",
+        "quote": "Their expertise and support have transformed our business. Highly recommended!"
+      },
+      {
+        "id": "rev-2",
+        "clientName": "Priya Sharma",
+        "role": "Marketing Head, FinServe",
+        "poster": "/client/testimonials/client-priya.jpg",
+        "videoUrl": "",
+        "duration": "01:08",
+        "quote": "TechnoAdviser delivered an exceptional solution with great professionalism and speed."
+      },
+      {
+        "id": "rev-3",
+        "clientName": "Neha Patel",
+        "role": "Founder, BizCare",
+        "poster": "/client/testimonials/client-neha.jpg",
+        "videoUrl": "",
+        "duration": "01:15",
+        "quote": "A perfect partner for digital growth and innovation. Our platform traffic tripled."
+      },
+      {
+        "id": "rev-4",
+        "clientName": "Vikram Desai",
+        "role": "Director, NexaLogix",
+        "poster": "/client/testimonials/client-vikram.jpg",
+        "videoUrl": "",
+        "duration": "01:32",
+        "quote": "Seamless ERP & custom web engineering from kickoff to launch. Truly reliable team."
+      }
+    ]
+  },
+  "aboutSection": {
+    "badge": "About Us",
+    "headlineBefore": "About",
+    "headlineAccent": "TechnoAdviser",
+    "subtext": "A decade of engineering reliable digital products that grow businesses.",
+    "buildingImage": "/client/about/technoadviser-about-building.jpg",
+    "storyTitleBefore": "Our",
+    "storyTitleAccent": "Story",
+    "storyParagraphs": [
+      "Founded in 2014 in Ahmedabad, TechnoAdviser Technologies has grown from a small web studio into a full-service IT partner for businesses across 15+ countries. We specialize in turning ambitious ideas into elegant, scalable digital products.",
+      "Our cross-functional team of 50+ engineers, designers, and strategists works as an extension of your business \u2014 covering everything from web and mobile development to digital marketing, data analytics, and IT consulting."
+    ],
+    "ctaLabel": "Know More",
+    "ctaHref": "/about-us",
+    "timeline": [
+      {
+        "year": "2014",
+        "title": "Founded",
+        "desc": "TechnoAdviser is born in Ahmedabad",
+        "icon": "rocket"
+      },
+      {
+        "year": "2018",
+        "title": "First 50 Clients",
+        "desc": "Crossed our first major milestone",
+        "icon": "users"
+      },
+      {
+        "year": "2018",
+        "title": "Mobility Division",
+        "desc": "Launched dedicated mobile app practice",
+        "icon": "smartphone"
+      },
+      {
+        "year": "2020",
+        "title": "Data Services",
+        "desc": "Added scraping & analytics services",
+        "icon": "bar-chart-3"
+      },
+      {
+        "year": "2022",
+        "title": "AI/ML Practice",
+        "desc": "Embraced intelligent product engineering",
+        "icon": "cpu"
+      },
+      {
+        "year": "2024",
+        "title": "Global Expansion",
+        "desc": "Our footprint spans 15+ countries",
+        "icon": "globe"
+      }
+    ],
+    "mission": {
+      "title": "Our",
+      "accentWord": "Mission",
+      "desc": "To empower businesses with innovative technology and deliver measurable value.",
+      "image": "/client/about/about-mission.png",
+      "href": "/about-us"
+    },
+    "vision": {
+      "title": "Our",
+      "accentWord": "Vision",
+      "desc": "To be a global leader in innovative IT solutions and digital transformation.",
+      "image": "/client/about/about-vision.png",
+      "href": "/company"
+    },
+    "valuesTitleBefore": "Our",
+    "valuesTitleAccent": "Core Values",
+    "values": [
+      {
+        "title": "Innovation",
+        "desc": "Pushing boundaries with every project.",
+        "image": "/client/about/about-val-innovation.png"
+      },
+      {
+        "title": "Quality",
+        "desc": "Pixel-perfect, performance-tuned, secure.",
+        "image": "/client/about/about-val-quality.png"
+      },
+      {
+        "title": "Trust",
+        "desc": "Long-term partnerships, not transactions.",
+        "image": "/client/about/about-val-trust.png"
+      },
+      {
+        "title": "Growth",
+        "desc": "Your success drives our roadmap.",
+        "image": "/client/about/about-val-growth.png"
+      }
+    ]
+  },
+  "companySection": {
+    "breadcrumb": "Home > About Us > Company",
+    "title": "Company",
+    "subtitleBefore": "TechnoAdviser - Your truly",
+    "subtitleAccent": "IT Solutions",
+    "subtitleAfter": "Partner",
+    "metaLine": "Started in 2014 || Registered as Private Limited in 2015 || Located at Ahmedabad - India",
+    "description": "We are committed to creating visually stunning web and mobile applications, utilizing advanced technologies to provide extraordinary business solutions. Along with development, we are known for post-launch support, business promotions, SEO, and digital marketing services.",
+    "ctaLabel": "Know More",
+    "ctaHref": "/about-us",
+    "buildingImage": "/client/company/technoadviser-headquarters.jpg",
+    "quickIntroTitleBefore": "Quick",
+    "quickIntroTitleAccent": "Introduction",
+    "quickIntroTitleAfter": "of us",
+    "quickFacts": [
+      {
+        "icon": "calendar",
+        "value": "2014",
+        "label": "Company Started In"
+      },
+      {
+        "icon": "shield-check",
+        "value": "Nov - 2015",
+        "label": "Company Registered In"
+      },
+      {
+        "icon": "map-pin",
+        "value": "Ahmedabad, India",
+        "label": "Registered Office"
+      },
+      {
+        "icon": "building-2",
+        "value": "Private Limited (IND)",
+        "label": "Company Type"
+      }
+    ],
+    "achievementsLabel": "Our Achievements",
+    "trophyImage": "/client/company/company-trophy.png",
+    "achievements": [
+      {
+        "icon": "users",
+        "value": "10+",
+        "label": "Years of Experience"
+      },
+      {
+        "icon": "user-check",
+        "value": "40+",
+        "label": "Skilled Professionals"
+      },
+      {
+        "icon": "truck",
+        "value": "600+",
+        "label": "Project Delivery"
+      },
+      {
+        "icon": "smile",
+        "value": "99%",
+        "label": "Client Satisfaction"
+      },
+      {
+        "icon": "globe",
+        "value": "30+",
+        "label": "Global Reach"
+      }
+    ],
+    "leadersTitleBefore": "Our Corporate",
+    "leadersTitleAccent": "Leaders",
+    "leaders": [
+      {
+        "name": "Mr. Bhargav Mehta",
+        "role": "Founder, Managing Director & CEO \u2013 TechnoAdviser Technologies Private Limited",
+        "bio": "Mr. Bhargav Mehta is an entrepreneur and technology professional with a strong background in IT, business management, and digital transformation.",
+        "image": "/client/company/technoadviser-bhargav-mehta.jpg"
+      }
+    ]
+  },
+  "ctaBand": {
+    "badge": "Start Your Journey",
+    "headline": "Share your requirement and get a free quote from our team.",
+    "primaryCta": {
+      "label": "Get Free Quote",
+      "href": "/contact-us"
+    },
+    "phoneLabel": "+91 84 9091 1781",
+    "phoneHref": "tel:+918490911781",
+    "backgroundImage": "/client/hero/ss11.webp"
+  },
+  "technoGuide": {
+    "enabled": true,
+    "videoUrl": "/mascot/technoadviser-welcome.mp4",
+    "pointAtSeconds": 4.5,
+    "title": "TechnoGuide Assistant",
+    "subtitle": "Interactive Digital Concierge",
+    "captions": [
+      {
+        "start": 0,
+        "end": 3.5,
+        "text": "Welcome to TechnoAdviser! Building scalable digital products since 2018."
+      },
+      {
+        "start": 3.5,
+        "end": 7.5,
+        "text": "Need a custom website, mobile app, or ERP? Tap the orange button anytime!"
+      },
+      {
+        "start": 7.5,
+        "end": 15,
+        "text": "Explore our 12+ industry solutions or request a free quote in seconds."
+      }
+    ],
+    "quickLinks": [
+      {
+        "label": "Explore Services",
+        "href": "/service",
+        "desc": "Web, Mobile, Cloud & SEO"
+      },
+      {
+        "label": "Industry Solutions",
+        "href": "/solutions",
+        "desc": "ERP, CRM, eCommerce & more"
+      },
+      {
+        "label": "Recent Portfolio",
+        "href": "/work",
+        "desc": "500+ global deliveries"
+      },
+      {
+        "label": "Classic Home",
+        "href": "/home-old",
+        "desc": "View previous homepage"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "How fast can you start a new project?",
+        "a": "We kick off discovery within 24\u201348 hours and share a detailed milestone roadmap."
+      },
+      {
+        "q": "Do you build custom ERP & CRM systems?",
+        "a": "Yes \u2014 tailored to your exact workflows, role permissions, and third-party integrations."
+      },
+      {
+        "q": "Do you provide post-launch support?",
+        "a": "Yes, we offer dedicated SLA maintenance, cloud monitoring, and feature iterations."
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "TechnoAdviser Technologies Pvt. Ltd. delivers scalable web, mobile, eCommerce, ERP/CRM, and digital growth solutions across 15+ countries.",
+    "columns": [
+      {
+        "title": "Company",
+        "links": [
+          {
+            "label": "Home",
+            "href": "/home"
+          },
+          {
+            "label": "Classic Home",
+            "href": "/home-old"
+          },
+          {
+            "label": "About Us",
+            "href": "/about-us"
+          },
+          {
+            "label": "Our Clients",
+            "href": "/our-clients"
+          },
+          {
+            "label": "Career",
+            "href": "/career"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog"
+          }
+        ]
+      },
+      {
+        "title": "Services",
+        "links": [
+          {
+            "label": "Web Development",
+            "href": "/service/web-development"
+          },
+          {
+            "label": "Mobile App Development",
+            "href": "/service/mobile-application-development"
+          },
+          {
+            "label": "UI/UX Design",
+            "href": "/service/ui-ux-design"
+          },
+          {
+            "label": "Digital Marketing",
+            "href": "/service/seo-digital-marketing"
+          },
+          {
+            "label": "E-Commerce",
+            "href": "/service/shopify-development"
+          }
+        ]
+      },
+      {
+        "title": "Solutions",
+        "links": [
+          {
+            "label": "Corporate Websites",
+            "href": "/solutions/corporate-websites"
+          },
+          {
+            "label": "eCommerce Portals",
+            "href": "/solutions/ecommerce-portals"
+          },
+          {
+            "label": "ERP (Customized)",
+            "href": "/solutions/erp"
+          },
+          {
+            "label": "CRM (Custom)",
+            "href": "/solutions/crm"
+          },
+          {
+            "label": "Contact Us",
+            "href": "/contact-us"
+          }
+        ]
+      }
+    ],
+    "copyright": "\u00a9 2026 TechnoAdviser Technologies Pvt. Ltd. All rights reserved."
+  }
+}

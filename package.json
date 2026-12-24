@@ -1,0 +1,12 @@
+{
+  "name": "technoadviser-platform",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "start": "backend_django\\.venv\\Scripts\\python.exe backend_django\\manage.py runserver 127.0.0.1:5000 --noreload",
+    "dev": "backend_django\\.venv\\Scripts\\python.exe backend_django\\manage.py runserver 127.0.0.1:5000",
+    "check": "backend_django\\.venv\\Scripts\\python.exe backend_django\\manage.py check",
+    "seed:admin": "backend_django\\.venv\\Scripts\\python.exe backend_django\\manage.py seed_admin",
+    "preview": "node home-app/local-preview.cjs"
+  }
+}

@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+**/.env
+**/.env.*
+!.env.example
+!backend_django/.env.example
+
+# Database dumps, backups & local SQLite
+*.sql
+*.dump
+*.bak
+*.sqlite3
+
+# Dependencies & Python virtualenvs
+node_modules/
+**/node_modules/
+backend_django/.venv/
+**/__pycache__/
+**/*.pyc
+
+# User uploads & logs
+uploads/
+*.log
+
+# Large local build caches
+home-app/.vite/
+home-app/dist/
+.DS_Store
