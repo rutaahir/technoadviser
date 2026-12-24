@@ -14,8 +14,8 @@
   - `/career` (dynamic jobs from DB)
   - `/team-gallery` (About sub-page linked in header)
   - `/privacy-policy`, `/terms`, `/cookies`
-- **404 Handling:** Unknown paths and unknown service, solution, work, or blog slugs render a branded `home-app` **404 Page** in React (`App.tsx`). No server-side 404 status work and no changes to `local-preview.cjs`.
-- **Scope:** Frontend redesign only (`home-app/`). Zero changes to `backend_django/`, database, API endpoints, authentication, `.env`, `/admin`, or `local-preview.cjs`. `.htaccess` is kept as-is (`.git` blocking rule in place) unless a redesigned page requires a rewrite rule on direct visit/refresh.
+- **404 Handling:** Unknown paths and unknown service, solution, work, or blog slugs render a branded `home-app` **404 Page** in React (`App.tsx`). No server-side 404 status work.
+- **Scope:** Frontend redesign only (`home-app/`). Zero changes to `backend_django/`, database, API endpoints, authentication, `.env`, or `/admin`. `local-preview.cjs` and `.htaccess` may be edited only so redesigned frontend pages and the React 404 open on direct visit and refresh. Show me the exact lines before editing. Keep the `.git` blocking rule already added.
 
 ## 3. Real-Content-Only Inventory
 Only real content from the database, `home-app` config, or legacy bundle is rendered; unbacked sections are hidden:
@@ -62,6 +62,6 @@ All target pages keep the `95%` outer container (`width: 95%`), constrain long p
    - *Layouts:* 1) Quick-jump section pills; 2) `70ch` structured policy cards + Contact CTA.
    - *Signature Animation:* Smooth staggered policy card fade-in.
 8. **`404` & Error / Empty / Loading States** (`StateNotice` in React `App.tsx`)
-   - *Hero:* Branded `#FFF9F4` centered 404 hero with floating `#F26A1B` badge (React-only, no `local-preview.cjs` edits).
+   - *Hero:* Branded `#FFF9F4` centered 404 hero with floating `#F26A1B` badge (React-only).
    - *Layouts:* 1) `<StateNotice />` card; 2) Quick recovery link grid (`/home`, `/service`, `/solutions`, `/contact-us`).
    - *Signature Animation:* Ambient `ta-float-slow` badge float + staggered recovery button entrance.
