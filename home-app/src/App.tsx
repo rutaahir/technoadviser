@@ -44,6 +44,7 @@ import { ServiceSolutionDetailSection } from "./components/ServiceSolutionDetail
 import { WorkDetailSection } from "./components/WorkDetailSection";
 import { BlogDetailSection } from "./components/BlogDetailSection";
 import { LegalInfoSection } from "./components/LegalInfoSection";
+import { StateNotice } from "./components/shared/StateNotice";
 import { SolutionLineArt } from "./components/SolutionLineArt";
 import { TECHNO_GUIDE_CONFIG } from "./config/techno-guide.config";
 const TechnoGuide = lazy(() => import("./components/TechnoGuide"));
@@ -254,9 +255,18 @@ export function App() {
 
   if (loadError) {
     return (
-      <div style={{ padding: "80px 24px", textAlign: "center", color: "#0F1B4D" }}>
-        <h2>Unable to load dynamic home data</h2>
-        <p style={{ color: "#64748B" }}>{loadError}</p>
+      <div style={{ minHeight: "100vh", background: "#FFF9F4", display: "flex", alignItems: "center" }}>
+        <StateNotice
+          kind="error"
+          badge="Connection Issue"
+          title="Unable to load dynamic home data"
+          message={loadError}
+          actions={[
+            { label: "Retry", onClick: () => window.location.reload() },
+            { label: "Contact Us", href: "/contact-us", variant: "secondary" },
+          ]}
+          fullPage
+        />
       </div>
     );
   }

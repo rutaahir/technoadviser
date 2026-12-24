@@ -885,6 +885,27 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
     cleanups.push(() => stTop.kill());
   }
 
+  // 8. Shared Detail / Secondary Page Staggered Reveals ([data-detail-reveal])
+  const detailReveals = Array.from(root.querySelectorAll<HTMLElement>("[data-detail-reveal]"));
+  if (detailReveals.length) {
+    gsap.fromTo(
+      detailReveals,
+      { y: 22, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.55,
+        ease: "power3.out",
+        stagger: 0.06,
+        scrollTrigger: {
+          trigger: detailReveals[0],
+          start: "top 86%",
+          once: true,
+        },
+      }
+    );
+  }
+
   return () => {
     cleanups.forEach((fn) => fn());
   };
