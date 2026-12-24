@@ -75,6 +75,56 @@
       ]
     }
     </script>
+    <script>
+      (function () {
+        var NEW_APP_RE = /^(\/|\/home|\/about-us|\/company|\/our-clients|\/client-reviews|\/service|\/services|\/solutions|\/career|\/contact-us|\/blog(\/[^/]+)?|\/work(\/[^/]+)?|\/privacy-policy|\/terms|\/cookies)\/?$/i;
+        function isNewAppUrl(href) {
+          try {
+            var u = new URL(href, window.location.origin);
+            if (u.origin !== window.location.origin) return null;
+            if (/^\/admin(\/|$)/i.test(u.pathname)) return null;
+            return NEW_APP_RE.test(u.pathname) ? u : null;
+          } catch (e) {
+            return null;
+          }
+        }
+        document.addEventListener("click", function (ev) {
+          if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+          if (!a) return;
+          if (a.target && a.target.toLowerCase() !== "_self") return;
+          var raw = a.getAttribute("href") || "";
+          if (!raw || raw.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+          var u = isNewAppUrl(a.href);
+          if (u) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            window.location.assign(u.href);
+          }
+        }, true);
+        var origPush = history.pushState;
+        var origReplace = history.replaceState;
+        function wrapHistory(orig) {
+          return function (state, title, url) {
+            if (url) {
+              var u = isNewAppUrl(String(url));
+              if (u && u.pathname !== window.location.pathname) {
+                window.location.assign(u.href);
+                return;
+              }
+            }
+            return orig.apply(this, arguments);
+          };
+        }
+        history.pushState = wrapHistory(origPush);
+        history.replaceState = wrapHistory(origReplace);
+        window.addEventListener("popstate", function () {
+          if (NEW_APP_RE.test(window.location.pathname)) {
+            window.location.reload();
+          }
+        });
+      })();
+    </script>
     <script type="module" crossorigin src="/assets/index-ANaNE8OM.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-D2hyejFV.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-lucide-CxMtgKvD.js">
