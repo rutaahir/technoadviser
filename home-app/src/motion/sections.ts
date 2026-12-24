@@ -885,21 +885,50 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
     cleanups.push(() => stTop.kill());
   }
 
-  // 8. Shared Detail / Secondary Page Staggered Reveals ([data-detail-reveal])
+  // 8. Shared Detail / Secondary Page Word-by-Word Headline & Staggered Reveals
+  const detailWords = Array.from(root.querySelectorAll<HTMLElement>("[data-detail-word]"));
+  if (detailWords.length) {
+    gsap.fromTo(
+      detailWords,
+      { yPercent: 110, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: isDesktop ? 0.65 : 0.45,
+        ease: "power3.out",
+        stagger: isDesktop ? 0.06 : 0.035,
+      }
+    );
+  }
+
+  const detailHeroVid = root.querySelector<HTMLElement>(".ta-detail-hero-video");
+  if (detailHeroVid && isDesktop) {
+    gsap.to(detailHeroVid, {
+      yPercent: 12,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".ta-detail-hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  }
+
   const detailReveals = Array.from(root.querySelectorAll<HTMLElement>("[data-detail-reveal]"));
   if (detailReveals.length) {
     gsap.fromTo(
       detailReveals,
-      { y: 22, opacity: 0 },
+      { y: isDesktop ? 24 : 14, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.55,
+        duration: isDesktop ? 0.55 : 0.4,
         ease: "power3.out",
-        stagger: 0.06,
+        stagger: isDesktop ? 0.07 : 0.04,
         scrollTrigger: {
           trigger: detailReveals[0],
-          start: "top 86%",
+          start: "top 88%",
           once: true,
         },
       }
