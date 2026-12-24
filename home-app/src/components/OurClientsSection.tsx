@@ -56,17 +56,6 @@ export const OurClientsSection: React.FC<OurClientsSectionProps> = ({ items }) =
             </span>
           </h1>
           <p className="ta-clients-sub">Our valuable clients from multiple industries.</p>
-
-          <div className="ta-clients-subhead-wrap">
-            <span className="ta-clients-subhead-line" aria-hidden="true" />
-            <h2>
-              Our Valuable <span className="ta-about-accent">Clients</span>
-            </h2>
-            <span className="ta-clients-subhead-line" aria-hidden="true" />
-          </div>
-          <p className="ta-clients-sub2">
-            Trusted by businesses across industries — from startups to established enterprises.
-          </p>
         </div>
 
         {/* Clean, Elegant White Client Logo Cards (Dynamic from DB) */}

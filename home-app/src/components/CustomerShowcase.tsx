@@ -195,22 +195,6 @@ export const CustomerShowcase: React.FC<CustomerShowcaseProps> = ({
       <div className="ta-cust-bg-orb ta-cust-bg-orb-left" aria-hidden="true" />
       <div className="ta-cust-bg-orb ta-cust-bg-orb-right" aria-hidden="true" />
 
-      {/* Left HD Skyline & Right HD Digital Network Globe */}
-      <img
-        src="/client/customers/technoadviser-customers-skyline.png"
-        alt=""
-        className="ta-cust-skyline-img"
-        aria-hidden="true"
-        loading="lazy"
-      />
-      <img
-        src="/client/customers/technoadviser-customers-globe.png"
-        alt=""
-        className="ta-cust-globe-img"
-        aria-hidden="true"
-        loading="lazy"
-      />
-
       <div className="ta-customers-inner">
         <div className="ta-customers-head">
           <div className="ta-customers-pill-row">

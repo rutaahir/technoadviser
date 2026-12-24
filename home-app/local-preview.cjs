@@ -107,10 +107,8 @@ const server = http.createServer((req, res) => {
     urlPath === "/service/" ||
     urlPath === "/services" ||
     urlPath === "/services/" ||
-    /^\/services?\/[^/]+\/?$/i.test(urlPath) ||
     urlPath === "/solutions" ||
     urlPath === "/solutions/" ||
-    /^\/solutions?\/[^/]+\/?$/i.test(urlPath) ||
     urlPath === "/contact-us" ||
     urlPath === "/contact-us/" ||
     urlPath === "/career" ||
