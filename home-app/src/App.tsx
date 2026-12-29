@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -167,7 +167,7 @@ export function App() {
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("manage") === "customers"
   );
-  const [activeFilter, setActiveFilter] = useState("All");
+  const activeFilter = "All";
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [inquiryDefaultService, setInquiryDefaultService] = useState("General Enquiry");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -211,15 +211,7 @@ export function App() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === "All") return projects;
-    const needle = activeFilter.toLowerCase();
-    return projects.filter((p) => {
-      const cat = (p.category || "").toLowerCase();
-      const tags = (p.tags || "").toLowerCase();
-      return cat.includes(needle) || tags.includes(needle);
-    });
-  }, [projects, activeFilter]);
+  const filteredProjects = projects;
 
   useGSAP(
     () => {
@@ -873,18 +865,19 @@ export function App() {
                   <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>{portfolioSection.subtext}</p>
                 </div>
 
-                <div className="ta-filter-pills">
-                  {portfolioSection.filters.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setActiveFilter(f)}
-                      className={`ta-filter-pill ${activeFilter === f ? "is-active" : ""}`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
+                <a
+                  href="/work"
+                  className="ta-filter-pill is-active"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>View All</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
               </div>
 
               <div className="ta-portfolio-viewport">
