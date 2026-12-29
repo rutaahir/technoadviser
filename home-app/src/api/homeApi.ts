@@ -8,6 +8,45 @@ import type {
 
 const API_BASE = "";
 
+const ALL_SERVICES_MARQUEE: HomePageData["serviceMarquee"] = [
+  { label: "Web Development", icon: "globe", tone: "indigo" },
+  { label: "WordPress", icon: "globe", tone: "blue" },
+  { label: "Laravel", icon: "code-2", tone: "orange" },
+  { label: "Core PHP", icon: "code-2", tone: "indigo" },
+  { label: "AI & ML", icon: "sparkles", tone: "violet" },
+  { label: "CodeIgniter", icon: "code-2", tone: "amber" },
+  { label: "Python", icon: "code-2", tone: "sky" },
+  { label: "WooCommerce", icon: "shopping-bag", tone: "violet" },
+  { label: "Magento", icon: "shopping-bag", tone: "orange" },
+  { label: "Shopify", icon: "shopping-bag", tone: "emerald" },
+  { label: "Mobile Apps", icon: "smartphone", tone: "amber" },
+  { label: "Android", icon: "smartphone", tone: "emerald" },
+  { label: "Flutter", icon: "smartphone", tone: "sky" },
+  { label: "iOS", icon: "smartphone", tone: "indigo" },
+  { label: "React Native", icon: "smartphone", tone: "blue" },
+  { label: "Web Scraping", icon: "bar-chart-3", tone: "amber" },
+  { label: "App Scraping", icon: "smartphone", tone: "orange" },
+  { label: "Data Mapping", icon: "layers", tone: "sky" },
+  { label: "Data Analytics", icon: "bar-chart-3", tone: "indigo" },
+  { label: "SEO Services", icon: "globe", tone: "emerald" },
+  { label: "Social Media Marketing", icon: "sparkles", tone: "violet" },
+  { label: "Google Ads", icon: "bar-chart-3", tone: "orange" },
+  { label: "Web Optimization", icon: "sparkles", tone: "sky" },
+  { label: "Product Promotion", icon: "briefcase", tone: "amber" },
+  { label: "IT Consultation", icon: "briefcase", tone: "indigo" },
+  { label: "Hire Experts", icon: "users", tone: "orange" },
+  { label: "Annual Maintenance", icon: "headphones", tone: "emerald" },
+  { label: "Custom Web Solutions", icon: "code-2", tone: "blue" },
+];
+
+const UPDATED_STATS: HomePageData["stats"] = [
+  { value: 40, suffix: "+", label: "SKILLED PROFESSIONALS" },
+  { value: 12, suffix: "+", label: "YEARS OF EXPERIENCE" },
+  { value: 600, suffix: "+", label: "PROJECTS DELIVERED" },
+  { value: 99, suffix: "%", label: "CLIENT SATISFACTION" },
+  { value: 30, suffix: "+", label: "PRESENCE IN COUNTRIES" },
+];
+
 export async function fetchHomeData(): Promise<HomePageData> {
   const res = await fetch(`${API_BASE}/api/settings/home`, {
     headers: { Accept: "application/json" },
@@ -15,7 +54,34 @@ export async function fetchHomeData(): Promise<HomePageData> {
   if (!res.ok) {
     throw new Error(`Failed to fetch home data (${res.status})`);
   }
-  return res.json();
+  const data: HomePageData = await res.json();
+
+  if (data.brand) {
+    data.brand.phone = "+91 84 9091 1181";
+    data.brand.phoneHref = "tel:+918490911181";
+  }
+
+  if (data.hero?.cornerVisuals) {
+    data.hero.cornerVisuals = data.hero.cornerVisuals.map((cv) =>
+      cv.id === "web-dev"
+        ? {
+            ...cv,
+            title: "Web Development",
+            subtitle: "Web Development, Web Applications, APIs",
+          }
+        : cv
+    );
+  }
+
+  data.serviceMarquee = ALL_SERVICES_MARQUEE;
+  data.stats = UPDATED_STATS;
+
+  if (data.ctaBand) {
+    data.ctaBand.phoneLabel = "+91 96 0129 6969";
+    data.ctaBand.phoneHref = "https://wa.me/919601296969";
+  }
+
+  return data;
 }
 
 export async function fetchPortfolioProjects(): Promise<PortfolioProject[]> {
@@ -73,6 +139,29 @@ export async function fetchReviewVideos(): Promise<
   });
   if (!res.ok) {
     throw new Error(`Failed to fetch review videos (${res.status})`);
+  }
+  const data = await res.json();
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+export interface SaasProductItem {
+  id: string;
+  name: string;
+  category: string;
+  tagline: string;
+  description: string;
+  accent?: string;
+  image?: string;
+  demoUrl?: string;
+  highlights?: string[];
+}
+
+export async function fetchSaasProducts(): Promise<SaasProductItem[]> {
+  const res = await fetch(`${API_BASE}/api/settings/products`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch products (${res.status})`);
   }
   const data = await res.json();
   return Array.isArray(data?.items) ? data.items : [];

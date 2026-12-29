@@ -1,20 +1,53 @@
 import React, { useMemo, useState } from "react";
 import {
   Building2,
-  Calendar,
   ExternalLink,
   Globe,
   Home,
   LayoutGrid,
-  MapPin,
   Search,
-  Trophy,
   X,
 } from "lucide-react";
 import type { PortfolioProject } from "../types/home";
 
 interface WorkPortfolioSectionProps {
   projects: PortfolioProject[];
+}
+
+const COUNTRY_ISO_FALLBACK: Record<string, string> = {
+  india: "in", in: "in", bharat: "in",
+  usa: "us", us: "us", "united states": "us", "united states of america": "us",
+  uk: "gb", gb: "gb", "united kingdom": "gb", "great britain": "gb", england: "gb",
+  uae: "ae", ae: "ae", "united arab emirates": "ae", dubai: "ae",
+  australia: "au", au: "au",
+  canada: "ca", ca: "ca",
+  germany: "de", de: "de",
+  france: "fr", fr: "fr",
+  spain: "es", es: "es",
+  italy: "it", it: "it",
+  netherlands: "nl", nl: "nl",
+  norway: "no", no: "no",
+  sweden: "se", se: "se",
+  switzerland: "ch", ch: "ch",
+  brazil: "br", br: "br",
+  oman: "om", om: "om",
+  moldova: "md", md: "md",
+  morocco: "ma", ma: "ma",
+  singapore: "sg", sg: "sg",
+  japan: "jp", jp: "jp",
+  china: "cn", cn: "cn",
+  "south korea": "kr", kr: "kr",
+  "saudi arabia": "sa", sa: "sa",
+  qatar: "qa", qa: "qa",
+  "new zealand": "nz", nz: "nz",
+  "south africa": "za", za: "za",
+};
+
+function resolveCountryFlagUrl(country?: string | null, countryFlag?: string | null): string | null {
+  if (countryFlag && countryFlag.trim()) return countryFlag.trim();
+  if (!country) return null;
+  const iso = COUNTRY_ISO_FALLBACK[country.trim().toLowerCase()];
+  return iso ? `https://flagcdn.com/w160/${iso}.png` : null;
 }
 
 export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ projects }) => {
@@ -72,28 +105,10 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
 
   return (
     <section id="ta-work-portfolio" className="ta-work-page">
-      {/* Ambient dot grids & curved waves */}
+      {/* Ambient dot grids */}
       <div className="ta-work-dots-tl" aria-hidden="true" />
       <div className="ta-work-dots-tr" aria-hidden="true" />
       <div className="ta-work-dots-bl" aria-hidden="true" />
-
-      {/* Left & Right Transparent 3D Visuals */}
-      <div data-work-side="left" className="ta-work-side ta-work-side-left">
-        <img
-          src="/client/portfolio/work-laptop-3d.png"
-          alt=""
-          className="ta-float-slow"
-          loading="lazy"
-        />
-      </div>
-      <div data-work-side="right" className="ta-work-side ta-work-side-right">
-        <img
-          src="/client/portfolio/work-cloud-3d.png"
-          alt=""
-          className="ta-float-alt"
-          loading="lazy"
-        />
-      </div>
 
       <div className="ta-work-inner">
         {/* Header */}
@@ -117,27 +132,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
               </svg>
             </span>
           </h1>
-          <div className="ta-work-sub">Technoadviser - Client portfolio</div>
 
-          {/* Info Pill */}
-          <div className="ta-work-meta-pill">
-            <span className="ta-work-meta-trophy">
-              <Trophy className="w-4 h-4 text-[#F26A1B]" />
-            </span>
-            <span className="ta-work-meta-item">
-              <Calendar className="w-3.5 h-3.5 text-[#F26A1B]" /> Started in 2014
-            </span>
-            <span className="ta-work-meta-sep">|</span>
-            <span className="ta-work-meta-item">
-              <Building2 className="w-3.5 h-3.5 text-[#F26A1B]" /> Registered as Pvt. Ltd. in 2015
-            </span>
-            <span className="ta-work-meta-sep">|</span>
-            <span className="ta-work-meta-item">
-              <MapPin className="w-3.5 h-3.5 text-[#F26A1B]" /> Ahmedabad, India
-            </span>
-          </div>
-
-          <div className="ta-work-intro-row">
+          <div className="ta-work-intro-row" style={{ marginTop: 14 }}>
             <span className="ta-work-intro-line" aria-hidden="true" />
             <p className="ta-work-intro">
               We create visually stunning web and mobile applications that support real business growth
@@ -208,7 +204,16 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
           {filtered.length > 0 ? (
             filtered.map((project) => {
               const firstCat = project.category?.split(",")[0]?.trim() || "Project";
-              const href = `/portfolio-items/${project.id}`;
+              const projSlug =
+                (project as { slug?: string }).slug ||
+                project.title
+                  .toLowerCase()
+                  .replace(/[0-9]+/g, " ")
+                  .replace(/[^a-z]+/g, "-")
+                  .replace(/^-+|-+$/g, "") ||
+                String(project.id);
+              const href = `/portfolio-items/${projSlug}`;
+              const flagUrl = resolveCountryFlagUrl(project.country, project.country_flag);
               return (
                 <a
                   key={project.id}
@@ -222,8 +227,18 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
 
                   <div className="ta-work-card-top">
                     <span className="ta-work-cat-pill">{firstCat}</span>
-                    {project.country && (
-                      <span className="ta-work-country-pill">{project.country}</span>
+                    {(flagUrl || project.country) && (
+                      <span
+                        className="ta-work-flag-badge"
+                        title={project.country || "Country"}
+                        aria-label={project.country || "Country"}
+                      >
+                        {flagUrl ? (
+                          <img src={flagUrl} alt={project.country || "Country flag"} loading="lazy" />
+                        ) : (
+                          <Globe className="w-4 h-4 text-[#F26A1B]" />
+                        )}
+                      </span>
                     )}
                   </div>
 
@@ -236,11 +251,13 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
                   </div>
 
                   <div className="ta-work-card-foot">
-                    <span className="ta-work-title-pill">
-                      <LayoutGrid className="w-3.5 h-3.5 text-[#F26A1B]" />
-                      {project.title}
-                    </span>
-                    <span className="ta-work-ext-btn">
+                    <div className="ta-work-title-wrap">
+                      <span className="ta-work-card-accent" aria-hidden="true" />
+                      <h3 className="ta-work-title-text" title={project.title}>
+                        {project.title}
+                      </h3>
+                    </div>
+                    <span className="ta-work-ext-btn" aria-hidden="true">
                       <ExternalLink className="w-4 h-4 text-[#0F1B4D]" />
                     </span>
                   </div>

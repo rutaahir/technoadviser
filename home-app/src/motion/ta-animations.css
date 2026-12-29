@@ -73,14 +73,14 @@
 .ta-marquee-track-left {
   display: flex;
   width: max-content;
-  animation: ta-marquee-left 26s linear infinite;
+  animation: ta-marquee-left 85s linear infinite;
   will-change: transform;
 }
 
 .ta-marquee-track-right {
   display: flex;
   width: max-content;
-  animation: ta-marquee-right 30s linear infinite;
+  animation: ta-marquee-right 85s linear infinite;
   will-change: transform;
 }
 

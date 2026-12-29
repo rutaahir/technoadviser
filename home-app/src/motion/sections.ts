@@ -124,45 +124,77 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
   const portfolioEl = root.querySelector<HTMLElement>("#ta-portfolio");
   const trackEl = root.querySelector<HTMLElement>("[data-portfolio-track]");
   if (portfolioEl && trackEl) {
+    const portHeader = portfolioEl.querySelector<HTMLElement>(".ta-portfolio-header");
+    if (portHeader) {
+      gsap.fromTo(
+        portHeader.children,
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: "power3.out",
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: portfolioEl,
+            start: "top 82%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }
+
     const getScrollDist = () => {
       const parent = trackEl.parentElement;
       if (!parent) return 0;
       return Math.max(0, trackEl.scrollWidth - parent.clientWidth + 64);
     };
 
-    const updateCenterFocus = () => {
-      const cards = trackEl.querySelectorAll<HTMLElement>("[data-portfolio-card]");
-      const vpCenter = window.innerWidth / 2;
-      cards.forEach((card) => {
-        const r = card.getBoundingClientRect();
-        const cardCenter = r.left + r.width / 2;
-        const dist = Math.abs(vpCenter - cardCenter);
-        const norm = Math.min(dist / (window.innerWidth * 0.45), 1);
-        const scale = 1.04 - norm * 0.09; // 1.04 -> 0.95
-        const opacity = 1 - norm * 0.22; // 1 -> 0.78
-        gsap.set(card, { scale, opacity });
-      });
-    };
+    const cards = Array.from(trackEl.querySelectorAll<HTMLElement>("[data-portfolio-card]"));
+    const progressFill = portfolioEl.querySelector<HTMLElement>("[data-portfolio-progress]");
 
-    if (getScrollDist() > 40) {
+    if (isDesktop && getScrollDist() > 40) {
+      const updateCenterFocus = () => {
+        const vpCenter = window.innerWidth / 2;
+        cards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          const cardCenter = r.left + r.width / 2;
+          const dist = Math.abs(cardCenter - vpCenter);
+          const norm = Math.min(dist / (window.innerWidth * 0.5), 1);
+          const scale = 1.03 - norm * 0.06; // 1.03 -> 0.97
+          const y = -4 + norm * 8; // -4px -> +4px
+          gsap.set(card, {
+            scale,
+            y,
+            force3D: true,
+          });
+        });
+      };
+
       gsap.to(trackEl, {
         x: () => -getScrollDist(),
         ease: "none",
+        force3D: true,
         scrollTrigger: {
           trigger: portfolioEl,
           start: "top top",
-          end: isDesktop ? "+=120%" : "+=90%",
+          end: () => "+=" + Math.max(window.innerHeight * 1.1, getScrollDist() * 0.9),
           pin: true,
-          scrub: 1.0,
+          scrub: 1.5,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: updateCenterFocus,
+          onUpdate: (self) => {
+            updateCenterFocus();
+            if (progressFill) {
+              gsap.set(progressFill, { scaleX: Math.max(0.06, self.progress), transformOrigin: "left center" });
+            }
+          },
         },
       });
       updateCenterFocus();
     } else {
       gsap.fromTo(
-        trackEl.querySelectorAll<HTMLElement>("[data-portfolio-card]"),
+        cards,
         { y: 28, opacity: 0 },
         {
           y: 0,
@@ -172,7 +204,7 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
           stagger: 0.1,
           scrollTrigger: {
             trigger: portfolioEl,
-            start: "top 80%",
+            start: "top 82%",
             toggleActions: "play none none none",
           },
         }
@@ -531,12 +563,72 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
       );
     }
     if (wCards.length) {
-      workTl.fromTo(
-        wCards,
-        { y: 30, opacity: 0, scale: 0.94 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.65, stagger: 0.06, ease: "back.out(1.25)" },
-        0.2
-      );
+      gsap.set(wCards, { y: 34, opacity: 0, scale: 0.95 });
+      ScrollTrigger.batch(wCards, {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "back.out(1.25)",
+          }),
+      });
+    }
+  }
+
+  // 5F-2. Products Page (#ta-products-page) Scroll Choreography
+  const prodEl = root.querySelector<HTMLElement>("#ta-products-page");
+  if (prodEl) {
+    const pCards = prodEl.querySelectorAll<HTMLElement>("[data-prod-card]");
+    if (pCards.length) {
+      gsap.set(pCards, { y: 28, opacity: 0, scale: 0.96 });
+      ScrollTrigger.batch(pCards, {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: "power3.out",
+          }),
+      });
+    }
+  }
+
+  // 5F-3. Product Detail Page (#ta-product-detail) Scroll Choreography
+  const pdetEl = root.querySelector<HTMLElement>("#ta-product-detail");
+  if (pdetEl) {
+    const pdetHero = pdetEl.querySelector<HTMLElement>("[data-pdet-hero]");
+    const pdetVis = pdetEl.querySelector<HTMLElement>("[data-pdet-visual]");
+    const pdetCards = pdetEl.querySelectorAll<HTMLElement>("[data-pdet-card]");
+    if (pdetHero) {
+      gsap.fromTo(pdetHero, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" });
+    }
+    if (pdetVis) {
+      gsap.fromTo(pdetVis, { x: 34, opacity: 0, scale: 0.96 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, delay: 0.1, ease: "power3.out" });
+    }
+    if (pdetCards.length) {
+      gsap.set(pdetCards, { y: 28, opacity: 0, scale: 0.96 });
+      ScrollTrigger.batch(pdetCards, {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: "power3.out",
+          }),
+      });
     }
   }
 
@@ -859,6 +951,275 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
     }
   }
 
+  // 6B. Service & Solution Detail Page (#ta-detail-page) Scroll Choreography
+  const detailEl = root.querySelector<HTMLElement>("#ta-detail-page");
+  if (detailEl) {
+    const heroItems = detailEl.querySelectorAll<HTMLElement>("[data-detail-hero-item]");
+    const heroVideo = detailEl.querySelector<HTMLElement>("[data-detail-hero-video]");
+    const proseBlocks = detailEl.querySelectorAll<HTMLElement>("[data-detail-prose]");
+    const techCards = detailEl.querySelectorAll<HTMLElement>("[data-detail-tech]");
+    const expShell = detailEl.querySelector<HTMLElement>("[data-detail-exp-shell]");
+    const expImg = detailEl.querySelector<HTMLElement>("[data-detail-exp-img]");
+    const expRows = detailEl.querySelectorAll<HTMLElement>("[data-detail-exp-row]");
+    const relCards = detailEl.querySelectorAll<HTMLElement>("[data-detail-rel]");
+
+    if (heroItems.length) {
+      gsap.fromTo(
+        heroItems,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, stagger: 0.08, ease: "power3.out" }
+      );
+    }
+
+    if (heroVideo && isDesktop) {
+      gsap.to(heroVideo, {
+        scale: 1.08,
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: detailEl,
+          start: "top top",
+          end: "top+=500 top",
+          scrub: 0.8,
+        },
+      });
+    }
+
+    proseBlocks.forEach((pBlock) => {
+      gsap.fromTo(
+        pBlock,
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: pBlock,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+    });
+
+    if (techCards.length) {
+      gsap.fromTo(
+        techCards,
+        { y: 36, scale: 0.88, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.68,
+          stagger: 0.09,
+          ease: "back.out(1.45)",
+          scrollTrigger: {
+            trigger: techCards[0],
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+    }
+
+    if (expShell) {
+      if (expImg) {
+        gsap.fromTo(
+          expImg,
+          { x: -50, opacity: 0, scale: 0.9, rotateY: -10 },
+          {
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            rotateY: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: expShell,
+              start: "top 82%",
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (expRows.length) {
+        gsap.fromTo(
+          expRows,
+          { x: 40, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.07,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: expShell,
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+      }
+    }
+
+    if (relCards.length) {
+      gsap.fromTo(
+        relCards,
+        { y: 28, opacity: 0, scale: 0.95 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.65,
+          stagger: 0.07,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: relCards[0],
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }
+  }
+
+  // 6B. ERP Solution Page (#ta-erp-page) Scroll Choreography
+  const erpEl = root.querySelector<HTMLElement>("#ta-erp-page");
+  if (erpEl) {
+    const erpHero = erpEl.querySelector<HTMLElement>("[data-erp-hero]");
+    const erpCards = erpEl.querySelectorAll<HTMLElement>("[data-erp-card]");
+    const erpTouch = erpEl.querySelector<HTMLElement>("[data-erp-touch]");
+
+    if (erpHero) {
+      gsap.fromTo(
+        erpHero.children,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, stagger: 0.09, ease: "power3.out" }
+      );
+    }
+
+    erpCards.forEach((card, idx) => {
+      gsap.fromTo(
+        card,
+        { y: 36, x: idx % 2 === 0 ? -24 : 24, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          x: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    });
+
+    if (erpTouch) {
+      gsap.fromTo(
+        erpTouch,
+        { y: 30, opacity: 0, scale: 0.97 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: erpTouch,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }
+  }
+
+  // 6C. Flutter Service Page (#ta-srv-flutter) Scroll Choreography
+  const flEl = root.querySelector<HTMLElement>("#ta-srv-flutter");
+  if (flEl) {
+    const flCopy = flEl.querySelector<HTMLElement>("[data-fl-hero-copy]");
+    const flVis = flEl.querySelector<HTMLElement>("[data-fl-hero-visual]");
+    const flVid = flEl.querySelector<HTMLElement>("[data-fl-hero-video]");
+    const flHeads = flEl.querySelectorAll<HTMLElement>("[data-fl-head]");
+    const flCards = flEl.querySelectorAll<HTMLElement>("[data-fl-card]");
+    const flSteps = flEl.querySelectorAll<HTMLElement>("[data-fl-step]");
+
+    if (flCopy) {
+      gsap.fromTo(
+        flCopy.children,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.72, stagger: 0.08, ease: "power3.out" }
+      );
+    }
+    if (flVis) {
+      gsap.fromTo(
+        flVis,
+        { x: 40, opacity: 0, scale: 0.9 },
+        { x: 0, opacity: 1, scale: 1, duration: 0.85, ease: "back.out(1.4)" }
+      );
+    }
+    if (flVid && isDesktop) {
+      gsap.to(flVid, {
+        scale: 1.08,
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: flEl,
+          start: "top top",
+          end: "top+=480 top",
+          scrub: 0.8,
+        },
+      });
+    }
+    flHeads.forEach((h) => {
+      gsap.fromTo(
+        h,
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: "power2.out",
+          scrollTrigger: { trigger: h, start: "top 86%", once: true },
+        }
+      );
+    });
+    flCards.forEach((card, i) => {
+      gsap.fromTo(
+        card,
+        { y: 32, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.65,
+          delay: (i % 3) * 0.05,
+          ease: "power3.out",
+          scrollTrigger: { trigger: card, start: "top 88%", once: true },
+        }
+      );
+    });
+    flSteps.forEach((step, i) => {
+      gsap.fromTo(
+        step,
+        { x: i % 2 === 0 ? -30 : 30, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.68,
+          ease: "power3.out",
+          scrollTrigger: { trigger: step, start: "top 88%", once: true },
+        }
+      );
+    });
+  }
+
   // 7. Back-to-top button visibility
   const backTopBtn = root.querySelector<HTMLElement>("[data-ta-back-top]");
   if (backTopBtn) {
@@ -883,56 +1244,6 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
         }),
     });
     cleanups.push(() => stTop.kill());
-  }
-
-  // 8. Shared Detail / Secondary Page Word-by-Word Headline & Staggered Reveals
-  const detailWords = Array.from(root.querySelectorAll<HTMLElement>("[data-detail-word]"));
-  if (detailWords.length) {
-    gsap.fromTo(
-      detailWords,
-      { yPercent: 110, opacity: 0 },
-      {
-        yPercent: 0,
-        opacity: 1,
-        duration: isDesktop ? 0.65 : 0.45,
-        ease: "power3.out",
-        stagger: isDesktop ? 0.06 : 0.035,
-      }
-    );
-  }
-
-  const detailHeroVid = root.querySelector<HTMLElement>(".ta-detail-hero-video");
-  if (detailHeroVid && isDesktop) {
-    gsap.to(detailHeroVid, {
-      yPercent: 12,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".ta-detail-hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
-  }
-
-  const detailReveals = Array.from(root.querySelectorAll<HTMLElement>("[data-detail-reveal]"));
-  if (detailReveals.length) {
-    gsap.fromTo(
-      detailReveals,
-      { y: isDesktop ? 24 : 14, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: isDesktop ? 0.55 : 0.4,
-        ease: "power3.out",
-        stagger: isDesktop ? 0.07 : 0.04,
-        scrollTrigger: {
-          trigger: detailReveals[0],
-          start: "top 88%",
-          once: true,
-        },
-      }
-    );
   }
 
   return () => {

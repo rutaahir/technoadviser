@@ -23,6 +23,7 @@ import {
   MessageSquareQuote,
   Newspaper,
   Package,
+  Phone,
   Plane,
   Printer,
   Radio,
@@ -44,6 +45,7 @@ const TOP_LINKS = [
   { label: "About US", href: "/about-us", menu: "about" as const },
   { label: "Services", href: "/service", menu: "services" as const },
   { label: "Solutions", href: "/solutions", menu: "solutions" as const },
+  { label: "Products", href: "/products", menu: null },
   { label: "Career", href: "/career", menu: null },
   { label: "Blog", href: "/blog", menu: null },
 ];
@@ -199,29 +201,110 @@ const SERVICE_COLUMNS = [
   },
 ];
 
-const SOLUTION_ITEMS = [
-  { label: "Corporate Website", href: "/solutions/corporate-websites" },
-  { label: "Multi-level Marketing", href: "/solutions/multi-level-marketing" },
-  { label: "eCommerce Portals", href: "/solutions/ecommerce-portals" },
-  { label: "eCatalogue", href: "/solutions/ecatalogue" },
-  { label: "ERP", href: "/solutions/erp" },
-  { label: "CRM", href: "/solutions/crm" },
-  { label: "Utility Mobile App", href: "/solutions/utility-mobile-apps" },
-  { label: "Restaurant Management", href: "/solutions/restaurant-management" },
-  { label: "Inventory Management", href: "/solutions/inventory-management" },
-  { label: "Education Online", href: "/solutions/education-online" },
-  { label: "Appointment Management", href: "/solutions/appointment-management" },
-  { label: "Hospital Management", href: "/solutions/hospital-management" },
-  { label: "Tours & Travel Management", href: "/solutions/tours-and-travel-management" },
-  { label: "Real Estate Management", href: "/solutions/real-estate-management" },
-  { label: "Saloon Management", href: "/solutions/saloon-management" },
-  { label: "Delivery Management", href: "/solutions/delivery-management" },
-  { label: "Hotel Management", href: "/solutions/hotel-management" },
-  { label: "Apartment Management", href: "/solutions/apartment-management" },
-  { label: "Document Management", href: "/solutions/document-management" },
-  { label: "Online Printing Solution", href: "/solutions/online-printing-solution" },
-  { label: "Live Audio-Video Streaming", href: "/solutions/live-audio-video-streaming" },
+const ABOUT_COLUMNS = [
+  {
+    groups: [
+      {
+        title: "Our Company",
+        titleHref: "/company",
+        items: [
+          { label: "Company", href: "/company" },
+          { label: "Team Gallery", href: "/team-gallery" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Profile & Work",
+        titleHref: "/work",
+        items: [
+          { label: "Download Company Profile", href: "/download-company-profile" },
+          { label: "Work", href: "/work" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Client Trust",
+        titleHref: "/our-clients",
+        items: [
+          { label: "Our Clients", href: "/our-clients" },
+          { label: "Client Reviews", href: "/client-reviews" },
+        ],
+      },
+    ],
+  },
 ];
+
+const SOLUTION_COLUMNS = [
+  {
+    groups: [
+      {
+        title: "Web & Commerce",
+        titleHref: "/solutions",
+        items: [
+          { label: "Corporate Website", href: "/solutions/corporate-websites" },
+          { label: "eCommerce Portals", href: "/solutions/ecommerce-portals" },
+          { label: "eCatalogue", href: "/solutions/ecatalogue" },
+          { label: "Online Printing Solution", href: "/solutions/online-printing-solution" },
+          { label: "Multi-level Marketing", href: "/solutions/multi-level-marketing" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Enterprise Systems",
+        titleHref: "/solutions/erp",
+        items: [
+          { label: "ERP", href: "/solutions/erp" },
+          { label: "CRM", href: "/solutions/crm" },
+          { label: "Inventory Management", href: "/solutions/inventory-management" },
+          { label: "Document Management", href: "/solutions/document-management" },
+          { label: "Delivery Management", href: "/solutions/delivery-management" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Hospitality & Lifestyle",
+        titleHref: "/solutions",
+        items: [
+          { label: "Restaurant Management", href: "/solutions/restaurant-management" },
+          { label: "Hotel Management", href: "/solutions/hotel-management" },
+          { label: "Saloon Management", href: "/solutions/saloon-management" },
+          { label: "Tours & Travel Management", href: "/solutions/tours-and-travel-management" },
+          { label: "Apartment Management", href: "/solutions/apartment-management" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Healthcare, EdTech & Apps",
+        titleHref: "/solutions",
+        items: [
+          { label: "Hospital Management", href: "/solutions/hospital-management" },
+          { label: "Appointment Management", href: "/solutions/appointment-management" },
+          { label: "Education Online", href: "/solutions/education-online" },
+          { label: "Real Estate Management", href: "/solutions/real-estate-management" },
+          { label: "Utility Mobile App", href: "/solutions/utility-mobile-apps" },
+          { label: "Live Audio-Video Streaming", href: "/solutions/live-audio-video-streaming" },
+        ],
+      },
+    ],
+  },
+];
+
+const SOLUTION_ITEMS = SOLUTION_COLUMNS.flatMap((c) => c.groups).flatMap((g) => g.items);
 
 export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -230,6 +313,13 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
   const [mobileExpanded, setMobileExpanded] = useState<"about" | "services" | "solutions" | null>(
     null
   );
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [glideStyle, setGlideStyle] = useState<{ left: number; width: number; opacity: number }>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
+  const navRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -275,10 +365,34 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
     }
     if (href === "/service") return /^\/services?(\/|$)/i.test(p);
     if (href === "/solutions") return /^\/solutions?(\/|$)/i.test(p);
+    if (href === "/products") return /^\/products?(\/|$)/i.test(p);
     if (href === "/career") return /^\/career(\/|$)/i.test(p);
     if (href === "/blog") return /^\/blog(\/|$)/i.test(p);
     return false;
   };
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const activeLink = TOP_LINKS.find((l) => isNavActive(l.href));
+    const targetHref = hoveredHref || activeLink?.href || null;
+    if (!targetHref) {
+      setGlideStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
+      return;
+    }
+    const target = navEl.querySelector<HTMLElement>(`a[data-nav-href="${targetHref}"]`);
+    if (!target) {
+      setGlideStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
+      return;
+    }
+    const navRect = navEl.getBoundingClientRect();
+    const linkRect = target.getBoundingClientRect();
+    setGlideStyle({
+      left: linkRect.left - navRect.left + 12,
+      width: Math.max(0, linkRect.width - 24),
+      opacity: 1,
+    });
+  }, [hoveredHref, currentPath]);
 
   return (
     <div className="ta-old-nav-root">
@@ -297,29 +411,48 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
           </a>
 
           <nav
+            ref={navRef}
             className="ta-old-hdr-nav"
             aria-label="Primary"
-            onMouseLeave={scheduleClose}
+            onMouseLeave={() => {
+              setHoveredHref(null);
+              scheduleClose();
+            }}
           >
+            <span
+              className="ta-nav-glide-line"
+              style={{
+                width: glideStyle.width,
+                transform: `translate3d(${glideStyle.left}px, 0, 0)`,
+                opacity: glideStyle.opacity,
+              }}
+              aria-hidden="true"
+            />
             {TOP_LINKS.map((item) => {
-              const active =
-                isNavActive(item.href) || Boolean(item.menu && activeMenu === item.menu);
+              const isRouteActive = isNavActive(item.href);
+              const isMenuOpen = Boolean(item.menu && activeMenu === item.menu);
               return (
                 <div
                   key={item.label}
                   className="ta-old-hdr-item"
                   onMouseEnter={() => {
                     cancelClose();
+                    setHoveredHref(item.href);
                     setActiveMenu(item.menu);
                   }}
                 >
                   <a
                     href={item.href}
-                    className={`ta-old-hdr-link ${active ? "is-active" : ""}`}
+                    data-nav-href={item.href}
+                    className={`ta-old-hdr-link ${isRouteActive ? "is-active" : ""} ${
+                      isMenuOpen ? "is-open" : ""
+                    }`}
                     aria-expanded={item.menu ? activeMenu === item.menu : undefined}
                   >
                     <span className="ta-old-hdr-link-inner">
-                      <span>{item.label}</span>
+                      <span className="ta-old-hdr-label" data-label={item.label}>
+                        <span>{item.label}</span>
+                      </span>
                       {item.menu && (
                         <ChevronDown
                           className={`ta-old-hdr-chev ${
@@ -328,7 +461,6 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                         />
                       )}
                     </span>
-                    <span className="ta-old-hdr-bar" aria-hidden="true" />
                   </a>
                 </div>
               );
@@ -368,18 +500,46 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
           <div className="ta-old-mega-container">
             <div className="ta-old-mega-card">
               {activeMenu === "about" && (
-                <div className="ta-old-about-grid">
-                  {ABOUT_ITEMS.map((item) => {
-                    const IconComp = item.icon;
-                    return (
-                      <a key={item.href} href={item.href} className="ta-old-about-tile">
-                        <span className="ta-old-about-ico">
-                          <IconComp className="w-4 h-4" />
-                        </span>
-                        <span className="ta-old-about-lbl">{item.label}</span>
-                      </a>
-                    );
-                  })}
+                <div className="ta-old-srv-cols ta-old-about-cols">
+                  {ABOUT_COLUMNS.map((col, cIdx) => (
+                    <div key={cIdx} className="ta-old-srv-col">
+                      {col.groups.map((grp) => {
+                        const words = grp.title.split(" ");
+                        const first = words.slice(0, -1).join(" ");
+                        const last = words.slice(-1)[0];
+                        return (
+                          <div key={grp.title} className="ta-old-srv-group">
+                            <a href={grp.titleHref} className="ta-old-srv-grp-title">
+                              {first ? `${first} ` : ""}
+                              <span>{last}</span>
+                            </a>
+                            <div className="ta-old-srv-grp-line" />
+                            <ul className="ta-old-srv-list">
+                              {grp.items.map((sub, sIdx) => {
+                                const SubIcon =
+                                  ABOUT_ITEMS.find((a) => a.href === sub.href)?.icon ||
+                                  getItemIcon(sub.label);
+                                return (
+                                  <li
+                                    key={sub.href}
+                                    className="ta-old-srv-anim-li"
+                                    style={{ animationDelay: `${0.045 * sIdx}s` }}
+                                  >
+                                    <a href={sub.href} className="ta-old-srv-sub">
+                                      <span className="ta-old-ring-ico">
+                                        <SubIcon className="w-3.5 h-3.5" />
+                                      </span>
+                                      <span>{sub.label}</span>
+                                    </a>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -437,18 +597,44 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
               )}
 
               {activeMenu === "solutions" && (
-                <div className="ta-old-sol-grid">
-                  {SOLUTION_ITEMS.map((sol) => {
-                    const SolIcon = getItemIcon(sol.label);
-                    return (
-                      <a key={sol.href} href={sol.href} className="ta-old-srv-sub">
-                        <span className="ta-old-ring-ico ta-old-ring-ico-lg">
-                          <SolIcon className="w-4 h-4" />
-                        </span>
-                        <span>{sol.label}</span>
-                      </a>
-                    );
-                  })}
+                <div className="ta-old-srv-cols">
+                  {SOLUTION_COLUMNS.map((col, cIdx) => (
+                    <div key={cIdx} className="ta-old-srv-col">
+                      {col.groups.map((grp) => {
+                        const words = grp.title.split(" ");
+                        const first = words.slice(0, -1).join(" ");
+                        const last = words.slice(-1)[0];
+                        return (
+                          <div key={grp.title} className="ta-old-srv-group">
+                            <a href={grp.titleHref} className="ta-old-srv-grp-title">
+                              {first ? `${first} ` : ""}
+                              <span>{last}</span>
+                            </a>
+                            <div className="ta-old-srv-grp-line" />
+                            <ul className="ta-old-srv-list">
+                              {grp.items.map((sub, sIdx) => {
+                                const SubIcon = getItemIcon(sub.label);
+                                return (
+                                  <li
+                                    key={sub.href}
+                                    className="ta-old-srv-anim-li"
+                                    style={{ animationDelay: `${0.045 * sIdx}s` }}
+                                  >
+                                    <a href={sub.href} className="ta-old-srv-sub">
+                                      <span className="ta-old-ring-ico">
+                                        <SubIcon className="w-3.5 h-3.5" />
+                                      </span>
+                                      <span>{sub.label}</span>
+                                    </a>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -557,6 +743,7 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                       >
                         <span className="ta-old-mob-ico">
                           {item.href === "/" && <Home className="w-4 h-4" />}
+                          {item.href === "/products" && <Package className="w-4 h-4" />}
                           {item.href === "/career" && <Briefcase className="w-4 h-4" />}
                           {item.href === "/blog" && <Newspaper className="w-4 h-4" />}
                         </span>
@@ -565,6 +752,18 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                     )}
                   </div>
                 ))}
+                <div className="ta-old-mob-row">
+                  <a
+                    href="/contact-us"
+                    className="ta-old-mob-link"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <span className="ta-old-mob-ico">
+                      <Phone className="w-4 h-4" />
+                    </span>
+                    <span>Contact Us</span>
+                  </a>
+                </div>
               </div>
 
               <a
@@ -572,7 +771,7 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                 className="ta-old-hdr-cta ta-old-btn-shimmer ta-old-cta-glow ta-old-mob-cta"
                 onClick={() => setMobileOpen(false)}
               >
-                GET FREE QUOTE
+                Contact Us
               </a>
 
               <div className="ta-old-mob-foot">

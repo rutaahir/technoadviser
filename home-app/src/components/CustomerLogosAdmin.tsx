@@ -222,6 +222,7 @@ export const CustomerLogosAdmin: React.FC<CustomerLogosAdminProps> = ({
           background: "#FFFFFF",
           borderRadius: 24,
           padding: 28,
+          fontFamily: "var(--font-sans)",
           boxShadow: "0 30px 70px -15px rgba(15, 27, 77, 0.45)",
         }}
       >

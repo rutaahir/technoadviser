@@ -41,15 +41,13 @@ export interface TechnoGuideConfig {
 
 export const TECHNO_GUIDE_CONFIG: TechnoGuideConfig = {
   enabled: true,
-  characterName: "Techno",
+  characterName: "TechnoAdviser",
   muteStorageKey: "ta_techno_guide_muted",
   videoSrc: "/mascot/technoadviser-welcome.mp4",
   durationSeconds: 10,
   pointAtSeconds: 5.2,
   captions: [
-    { at: 0.0, text: "Welcome to TechnoAdviser!" },
-    { at: 2.4, text: "I'm Techno, your digital guide." },
-    { at: 5.0, text: "Tap the button here to see our contact details!" },
+    { at: 0.0, text: "I am Bhargav, your IT consultant. How may I help you today?" },
   ],
   timings: {
     loadDelayMs: 1500,
@@ -59,9 +57,9 @@ export const TECHNO_GUIDE_CONFIG: TechnoGuideConfig = {
   },
   contact: {
     companyName: "TechnoAdviser Technologies Pvt. Ltd.",
-    phoneDisplay: "+91 84 9091 1781",
-    phoneRaw: "+918490911781",
-    whatsappNumber: "918490911781",
+    phoneDisplay: "+91 84 9091 1181",
+    phoneRaw: "+918490911181",
+    whatsappNumber: "918490911181",
     whatsappPrefill: "Hi TechnoAdviser! I'd like to discuss a project and get a free quote.",
     email: "Enquiry@technoadviser.com",
     workingHours: "Mon – Sat · 10:00 AM – 7:00 PM IST",

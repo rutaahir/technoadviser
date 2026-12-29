@@ -20,17 +20,17 @@ import { submitQuickEnquiry } from "../api/homeApi";
 const CONTACT_CHANNELS = [
   {
     label: "SALES",
-    phone: "+91 84 9091 1781",
+    phone: "+91 84 9091 1181",
     email: "sales@technoadviser.com",
-    href: "tel:+918490911781",
+    href: "tel:+918490911181",
     icon: Phone,
     tone: "#F26A1B",
   },
   {
     label: "ADMIN",
-    phone: "+91 79 4923 8182",
+    phone: "+91 79 4592 7828",
     email: "info@technoadviser.com",
-    href: "tel:+917949238182",
+    href: "tel:+917945927828",
     icon: User,
     tone: "#2563EB",
   },

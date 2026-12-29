@@ -1,25 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import {
-  ArrowUpRight,
-  BarChart3,
-  Check,
-  Cloud,
-  Code2,
-  Copy,
-  ExternalLink,
+  ArrowRight,
+  Building2,
+  ClipboardList,
+  Download,
+  FolderKanban,
   Globe,
+  Handshake,
   Headset,
-  Layers,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
-  RotateCcw,
-  ShoppingBag,
-  ShoppingCart,
-  Smartphone,
-  Sparkles,
+  User,
   Volume2,
   VolumeX,
   X,
@@ -37,34 +30,18 @@ type GuideState =
   | "FAB_ONLY"
   | "PANEL_OPEN";
 
-type HubTab = "contact" | "address" | "technologies";
+const FAB_QUICK_TILES = [
+  { label: "COMPANY", href: "/company", icon: Building2, color: "#F26A1B", border: "rgba(242, 106, 27, 0.3)" },
+  { label: "TEAM", href: "/team-gallery", icon: User, color: "#7C3AED", border: "rgba(124, 58, 237, 0.28)" },
+  { label: "PROFILE", href: "/download-company-profile", icon: Download, color: "#06B6D4", border: "rgba(6, 182, 212, 0.3)" },
+  { label: "CLIENTS", href: "/our-clients", icon: Handshake, color: "#10B981", border: "rgba(16, 185, 129, 0.3)" },
+  { label: "PORTFOLIO", href: "/work", icon: FolderKanban, color: "#F59E0B", border: "rgba(245, 158, 11, 0.32)" },
+  { label: "REVIEWS", href: "/client-reviews", icon: ClipboardList, color: "#EC4899", border: "rgba(236, 72, 153, 0.28)" },
+];
 
 declare global {
   interface Window {
     replayTechnoGuide?: () => void;
-  }
-}
-
-function TechChipIcon({ name }: { name: string }) {
-  switch (name) {
-    case "code":
-      return <Code2 className="w-3.5 h-3.5" />;
-    case "globe":
-      return <Globe className="w-3.5 h-3.5" />;
-    case "layers":
-      return <Layers className="w-3.5 h-3.5" />;
-    case "smartphone":
-      return <Smartphone className="w-3.5 h-3.5" />;
-    case "shopping-bag":
-      return <ShoppingBag className="w-3.5 h-3.5" />;
-    case "shopping-cart":
-      return <ShoppingCart className="w-3.5 h-3.5" />;
-    case "cloud":
-      return <Cloud className="w-3.5 h-3.5" />;
-    case "bar-chart":
-      return <BarChart3 className="w-3.5 h-3.5" />;
-    default:
-      return <Sparkles className="w-3.5 h-3.5" />;
   }
 }
 
@@ -82,29 +59,19 @@ export function TechnoGuide({
   config?: TechnoGuideConfig;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const presenterRef = useRef<HTMLDivElement>(null);
+  const presenterRef = useRef<HTMLCanvasElement | null>(null) as unknown as React.MutableRefObject<HTMLDivElement | null>;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fabWrapRef = useRef<HTMLDivElement>(null);
   const fabBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const tabUnderlineRef = useRef<HTMLSpanElement>(null);
-  const tabContentRef = useRef<HTMLDivElement>(null);
-  const tabBtnsRef = useRef<Record<HubTab, HTMLButtonElement | null>>({
-    contact: null,
-    address: null,
-    technologies: null,
-  });
 
   const [guideState, setGuideState] = useState<GuideState>("HIDDEN_PRE");
   const [fabRevealed, setFabRevealed] = useState(false);
-  const [activeTab, setActiveTab] = useState<HubTab>("contact");
-  const [mapsLoaded, setMapsLoaded] = useState(false);
   const [muted, setMuted] = useState<boolean>(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [captionFull, setCaptionFull] = useState(config.captions[0]?.text ?? "");
   const [captionTyped, setCaptionTyped] = useState("");
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const stateRef = useRef<GuideState>(guideState);
   stateRef.current = guideState;
@@ -542,16 +509,24 @@ export function TechnoGuide({
     if (panelRef.current && !prefersReduced) {
       gsap.fromTo(
         panelRef.current,
-        { scale: 0.85, y: 20, opacity: 0 },
+        { scale: 0.9, y: 20, opacity: 0 },
         {
           scale: 1,
           y: 0,
           opacity: 1,
           duration: 0.35,
-          ease: "back.out(1.4)",
+          ease: "back.out(1.35)",
           transformOrigin: "bottom right",
         }
       );
+      const tiles = panelRef.current.querySelectorAll<HTMLElement>("[data-fab-anim]");
+      if (tiles.length) {
+        gsap.fromTo(
+          tiles,
+          { y: 12, opacity: 0, scale: 0.96 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.32, stagger: 0.04, ease: "power3.out" }
+        );
+      }
     }
 
     const onKey = (e: KeyboardEvent) => {
@@ -578,34 +553,6 @@ export function TechnoGuide({
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [guideState]);
-
-  // Sliding tab underline + 0.05s staggered item reveal
-  useEffect(() => {
-    if (guideState !== "PANEL_OPEN") return;
-    if (activeTab === "address" && !mapsLoaded) setMapsLoaded(true);
-
-    const btn = tabBtnsRef.current[activeTab];
-    const underline = tabUnderlineRef.current;
-    if (btn && underline) {
-      gsap.to(underline, {
-        x: btn.offsetLeft,
-        width: btn.offsetWidth,
-        duration: 0.28,
-        ease: "power3.out",
-      });
-    }
-
-    if (tabContentRef.current) {
-      const items = tabContentRef.current.querySelectorAll<HTMLElement>("[data-tab-item]");
-      if (items.length) {
-        gsap.fromTo(
-          items,
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.25, stagger: 0.05, ease: "power2.out" }
-        );
-      }
-    }
-  }, [activeTab, guideState, mapsLoaded]);
 
   const handleTimeUpdate = () => {
     const vid = videoRef.current;
@@ -640,32 +587,10 @@ export function TechnoGuide({
     }
   };
 
-  const handleCopy = (key: string, value: string) => {
-    navigator.clipboard?.writeText(value).catch(() => {});
-    setCopiedKey(key);
-    window.setTimeout(() => setCopiedKey(null), 1600);
-  };
-
-  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    const order: HubTab[] = ["contact", "address", "technologies"];
-    if (e.key === "ArrowRight") {
-      const next = order[(idx + 1) % order.length];
-      setActiveTab(next);
-      tabBtnsRef.current[next]?.focus();
-    } else if (e.key === "ArrowLeft") {
-      const prev = order[(idx - 1 + order.length) % order.length];
-      setActiveTab(prev);
-      tabBtnsRef.current[prev]?.focus();
-    }
-  };
-
   if (!config.enabled) return null;
 
   const isPresenterActive = guideState === "ENTERING" || guideState === "PLAYING" || guideState === "EXITING";
   const showFab = fabRevealed || guideState === "FAB_ONLY" || guideState === "PANEL_OPEN";
-  const waHref = `https://wa.me/${config.contact.whatsappNumber}?text=${encodeURIComponent(
-    config.contact.whatsappPrefill
-  )}`;
 
   return (
     <div ref={rootRef} className="ta-guide-shell print:hidden">
@@ -703,7 +628,7 @@ export function TechnoGuide({
             onClick={transitionToFabOnly}
             aria-label="Skip welcome presenter"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
 
           {/* Live Speech Bubble */}
@@ -773,219 +698,93 @@ export function TechnoGuide({
         </div>
       )}
 
-      {/* 3-Tab Floating Contact Hub Dialog */}
+      {/* Floating Quick-Access & Contact Panel (Exact Reference UI) */}
       {guideState === "PANEL_OPEN" && (
         <div
           ref={panelRef}
-          className="ta-hub-dialog"
+          className="ta-fab-hub-wrap"
           role="dialog"
           aria-modal="false"
-          aria-label="TechnoAdviser Contact Hub"
+          aria-label="TechnoAdviser Quick Access & Contact"
         >
-          <div className="ta-hub-header">
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#FFFFFF" }}>
-                {config.characterName} · Contact Hub
+          {/* Top 3x2 Quick-Link Cards */}
+          <div className="ta-fab-tiles-grid">
+            {FAB_QUICK_TILES.map((tile) => {
+              const TileIcon = tile.icon;
+              return (
+                <a
+                  key={tile.href}
+                  href={tile.href}
+                  data-fab-anim
+                  className="ta-fab-tile"
+                  style={{ borderColor: tile.border }}
+                  onClick={() => setGuideState("FAB_ONLY")}
+                >
+                  <span className="ta-fab-tile-ico" style={{ color: tile.color }}>
+                    <TileIcon className="w-5 h-5" />
+                  </span>
+                  <span className="ta-fab-tile-lbl">{tile.label}</span>
+                </a>
+              );
+            })}
+          </div>
+
+          {/* Main Frosted Let's Talk Card */}
+          <div data-fab-anim className="ta-fab-talk-card">
+            <div className="ta-fab-talk-head">
+              <MessageCircle className="w-4 h-4 text-[#F26A1B]" />
+              <span>LET&apos;S TALK</span>
+            </div>
+
+            <div className="ta-fab-talk-rows">
+              <div className="ta-fab-talk-row">
+                <span className="ta-fab-talk-ico">
+                  <Phone className="w-3.5 h-3.5 text-[#F26A1B]" />
+                </span>
+                <div>
+                  <div className="ta-fab-talk-label">Phone</div>
+                  <div className="ta-fab-talk-phones">
+                    <a href="tel:+918490911181">Sales: +91 84 9091 1181</a>
+                    <a href="tel:+917945927828">Admin: +91 79 4592 7828</a>
+                    <a href="tel:+919601296969">Career: +91 96 0129 6969</a>
+                  </div>
+                </div>
               </div>
-              <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.88)" }}>
-                {config.contact.workingHours}
+
+              <div className="ta-fab-talk-row">
+                <span className="ta-fab-talk-ico">
+                  <Mail className="w-3.5 h-3.5 text-[#F26A1B]" />
+                </span>
+                <div>
+                  <div className="ta-fab-talk-label">Email</div>
+                  <a href="mailto:info@technoadviser.com" className="ta-fab-talk-email">
+                    info@technoadviser.com
+                  </a>
+                </div>
+              </div>
+
+              <div className="ta-fab-talk-row">
+                <span className="ta-fab-talk-ico">
+                  <Globe className="w-3.5 h-3.5 text-[#F26A1B]" />
+                </span>
+                <div>
+                  <div className="ta-fab-talk-label">We also represent at</div>
+                  <div className="ta-fab-talk-countries">
+                    USA | UK | Australia | Moldova | Morocco | UAE | Oman | Spain | Norway |
+                    Brazil | Germany | France
+                  </div>
+                </div>
               </div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <button
-                type="button"
-                className="ta-hub-replay-btn"
-                onClick={() => window.replayTechnoGuide?.()}
-                title="Watch welcome again"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Watch welcome again</span>
-              </button>
-              <button
-                type="button"
-                className="ta-hub-close-btn"
-                onClick={() => {
-                  setGuideState("FAB_ONLY");
-                  fabBtnRef.current?.focus();
-                }}
-                aria-label="Close contact hub"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
 
-          <div className="ta-guide-tabs" role="tablist" aria-label="Contact Hub Tabs">
-            {(
-              [
-                { id: "contact", label: "Contact" },
-                { id: "address", label: "Address" },
-                { id: "technologies", label: "Technologies" },
-              ] as const
-            ).map((tab, idx) => (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  tabBtnsRef.current[tab.id] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                tabIndex={activeTab === tab.id ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`ta-guide-tab ${activeTab === tab.id ? "is-active" : ""}`}
-              >
-                {tab.label}
-              </button>
-            ))}
-            <span ref={tabUnderlineRef} className="ta-guide-tab-underline" />
-          </div>
-
-          <div ref={tabContentRef} className="ta-hub-body">
-            {activeTab === "contact" && (
-              <div className="ta-guide-list">
-                <div data-tab-item className="ta-hub-row">
-                  <a href={`tel:${config.contact.phoneRaw}`} className="ta-hub-row-main">
-                    <span className="ta-hub-row-icon">
-                      <Phone className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <div className="ta-guide-link-title">Call Us</div>
-                      <div className="ta-guide-link-desc">{config.contact.phoneDisplay}</div>
-                    </div>
-                  </a>
-                  <button
-                    type="button"
-                    className="ta-hub-copy"
-                    onClick={() => handleCopy("phone", config.contact.phoneDisplay)}
-                    aria-label="Copy phone"
-                  >
-                    {copiedKey === "phone" ? (
-                      <span className="ta-copied-tag">
-                        <Check className="w-3 h-3" /> Copied!
-                      </span>
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                <a
-                  data-tab-item
-                  href={waHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ta-hub-row"
-                >
-                  <div className="ta-hub-row-main">
-                    <span className="ta-hub-row-icon" style={{ background: "#DCFCE7", color: "#16A34A" }}>
-                      <MessageCircle className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <div className="ta-guide-link-title">WhatsApp Chat</div>
-                      <div className="ta-guide-link-desc">Instant quote & project discussion</div>
-                    </div>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-[#64748B]" />
-                </a>
-
-                <div data-tab-item className="ta-hub-row">
-                  <a href={`mailto:${config.contact.email}`} className="ta-hub-row-main">
-                    <span className="ta-hub-row-icon">
-                      <Mail className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <div className="ta-guide-link-title">Email</div>
-                      <div className="ta-guide-link-desc">{config.contact.email}</div>
-                    </div>
-                  </a>
-                  <button
-                    type="button"
-                    className="ta-hub-copy"
-                    onClick={() => handleCopy("email", config.contact.email)}
-                    aria-label="Copy email"
-                  >
-                    {copiedKey === "email" ? (
-                      <span className="ta-copied-tag">
-                        <Check className="w-3 h-3" /> Copied!
-                      </span>
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                <a data-tab-item href={config.contact.quoteHref} className="ta-hub-quote-cta">
-                  <span>Get Free Quote</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
-              </div>
-            )}
-
-            {activeTab === "address" && (
-              <div className="ta-guide-list">
-                <div data-tab-item className="ta-guide-faq-card" style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <MapPin className="w-4 h-4 text-[#F26A1B]" />
-                    <strong style={{ fontSize: 13.5, color: "#0F1B4D" }}>
-                      {config.contact.companyName}
-                    </strong>
-                  </div>
-                  <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#475569" }}>
-                    {config.contact.address}
-                  </p>
-                </div>
-
-                {mapsLoaded && (
-                  <div data-tab-item className="ta-hub-map-wrap">
-                    <iframe
-                      title="TechnoAdviser Office Location"
-                      src={config.contact.mapsEmbedUrl}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  </div>
-                )}
-
-                <a
-                  data-tab-item
-                  href={config.contact.directionsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ta-hub-quote-cta"
-                >
-                  <span>Get Directions</span>
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            )}
-
-            {activeTab === "technologies" && (
-              <div className="ta-guide-list">
-                {config.technologies.map((grp) => (
-                  <div key={grp.group} data-tab-item>
-                    <div className="ta-tech-group-label">{grp.group}</div>
-                    <div className="ta-tech-chips">
-                      {grp.items.map((tech) => (
-                        <span key={tech.name} className="ta-tech-chip">
-                          <TechChipIcon name={tech.icon} />
-                          <span>{tech.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="ta-hub-footer">
-            {config.socials.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
-                {s.label}
-              </a>
-            ))}
+            <a
+              href="/contact-us"
+              className="ta-fab-talk-cta"
+              onClick={() => setGuideState("FAB_ONLY")}
+            >
+              <span>Full contact form &amp; map</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
         </div>
       )}

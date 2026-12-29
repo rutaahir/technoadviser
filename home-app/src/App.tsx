@@ -4,7 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   ArrowRight,
-  Phone,
+  ChevronLeft,
+  ChevronRight,
   Rocket,
   Send,
 } from "lucide-react";
@@ -32,11 +33,17 @@ import { OurClientsSection } from "./components/OurClientsSection";
 import { WorkPortfolioSection } from "./components/WorkPortfolioSection";
 import { ClientReviewsSection } from "./components/ClientReviewsSection";
 import { ClassicNavbar } from "./components/ClassicNavbar";
+import { ClassicFooter } from "./components/ClassicFooter";
 import { ServicesSection } from "./components/ServicesSection";
 import { SolutionsSection } from "./components/SolutionsSection";
+import { ProductsSection } from "./components/ProductsSection";
+import { ProductDetailSection } from "./components/ProductDetailSection";
+import { StatsMarqueeSection } from "./components/StatsMarqueeSection";
 import { ContactSection } from "./components/ContactSection";
 import { CareerSection } from "./components/CareerSection";
 import { BlogSection } from "./components/BlogSection";
+import { ErpSolutionSection } from "./components/ErpSolutionSection";
+import { FlutterServiceSection } from "./components/FlutterServiceSection";
 import { WorkDetailSection } from "./components/WorkDetailSection";
 import { BlogDetailSection } from "./components/BlogDetailSection";
 import { LegalInfoSection } from "./components/LegalInfoSection";
@@ -101,8 +108,21 @@ export function App() {
     typeof window !== "undefined" && /^\/client-reviews\/?$/i.test(window.location.pathname);
   const isServicePage =
     typeof window !== "undefined" && /^\/services?\/?$/i.test(window.location.pathname);
+  const isFlutterPreviewPage =
+    typeof window !== "undefined" &&
+    /^\/preview\/service\/flutter\/?$/i.test(window.location.pathname);
   const isSolutionsPage =
     typeof window !== "undefined" && /^\/solutions\/?$/i.test(window.location.pathname);
+  const isProductsPage =
+    typeof window !== "undefined" && /^\/products\/?$/i.test(window.location.pathname);
+  const productDetailMatch =
+    typeof window !== "undefined"
+      ? window.location.pathname.match(/^\/products\/([^/]+)\/?$/i)
+      : null;
+  const solutionDetailMatch =
+    typeof window !== "undefined"
+      ? window.location.pathname.match(/^\/solutions\/([^/]+)\/?$/i)
+      : null;
   const isContactPage =
     typeof window !== "undefined" && /^\/contact-us\/?$/i.test(window.location.pathname);
   const isCareerPage =
@@ -254,6 +274,74 @@ export function App() {
     );
   }
 
+  useEffect(() => {
+    const isMobile = () => typeof window !== "undefined" && window.innerWidth <= 767;
+    let paused = false;
+    let solIdx = 0;
+    let workIdx = 0;
+
+    const pauseOnTouch = () => { paused = true; };
+    const resumeOnTouchEnd = () => { window.setTimeout(() => { paused = false; }, 2500); };
+
+    const solGrid = document.querySelector<HTMLElement>("#ta-solutions .ta-solutions-grid");
+    const workVp = document.querySelector<HTMLElement>("#ta-portfolio .ta-portfolio-viewport");
+    solGrid?.addEventListener("touchstart", pauseOnTouch, { passive: true });
+    solGrid?.addEventListener("touchend", resumeOnTouchEnd, { passive: true });
+    workVp?.addEventListener("touchstart", pauseOnTouch, { passive: true });
+    workVp?.addEventListener("touchend", resumeOnTouchEnd, { passive: true });
+
+    const timer = window.setInterval(() => {
+      if (paused || !isMobile()) return;
+      const sg = document.querySelector<HTMLElement>("#ta-solutions .ta-solutions-grid");
+      if (sg && sg.children.length > 1) {
+        solIdx = (solIdx + 1) % sg.children.length;
+        const card = sg.children[solIdx] as HTMLElement;
+        if (card) sg.scrollTo({ left: card.offsetLeft, behavior: "smooth" });
+      }
+      const wv = document.querySelector<HTMLElement>("#ta-portfolio .ta-portfolio-viewport");
+      const wt = wv?.querySelector<HTMLElement>(".ta-portfolio-track");
+      if (wv && wt && wt.children.length > 1) {
+        workIdx = (workIdx + 1) % wt.children.length;
+        const wcard = wt.children[workIdx] as HTMLElement;
+        if (wcard) wv.scrollTo({ left: wcard.offsetLeft, behavior: "smooth" });
+      }
+    }, 3200);
+
+    return () => {
+      window.clearInterval(timer);
+      solGrid?.removeEventListener("touchstart", pauseOnTouch);
+      solGrid?.removeEventListener("touchend", resumeOnTouchEnd);
+      workVp?.removeEventListener("touchstart", pauseOnTouch);
+      workVp?.removeEventListener("touchend", resumeOnTouchEnd);
+    };
+  }, [pathname]);
+
+  const stepMobileSlider = (target: "solutions" | "portfolio", dir: -1 | 1) => {
+    const container =
+      target === "solutions"
+        ? document.querySelector<HTMLElement>("#ta-solutions .ta-solutions-grid")
+        : document.querySelector<HTMLElement>("#ta-portfolio .ta-portfolio-viewport");
+    if (!container) return;
+    const track =
+      target === "solutions"
+        ? container
+        : container.querySelector<HTMLElement>(".ta-portfolio-track");
+    if (!track || track.children.length === 0) return;
+    const cards = Array.from(track.children) as HTMLElement[];
+    const curScroll = container.scrollLeft;
+    let closest = 0;
+    let bestDist = Infinity;
+    cards.forEach((c, idx) => {
+      const d = Math.abs(c.offsetLeft - curScroll);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = idx;
+      }
+    });
+    const nextIdx = (closest + dir + cards.length) % cards.length;
+    container.scrollTo({ left: cards[nextIdx].offsetLeft, behavior: "smooth" });
+  };
+
   if (!homeData) {
     return (
       <div
@@ -282,19 +370,13 @@ export function App() {
     );
   }
 
-  const { brand, hero, serviceMarquee, stats, statsQuote, solutions, portfolioSection, customers, ctaBand, technoGuide, footer } =
+  const { brand, hero, serviceMarquee, stats, statsQuote, solutions, portfolioSection, customers, ctaBand, technoGuide } =
     homeData;
 
   return (
     <div ref={rootRef}>
       {/* Fixed 3px Top Scroll Progress Bar */}
       <div ref={progressBarRef} className="ta-progress-bar" aria-hidden="true" />
-
-      {/* Desktop Custom Cursor */}
-      <div ref={cursorDotRef} className="ta-cursor-dot" aria-hidden="true" />
-      <div ref={cursorRingRef} className="ta-cursor-ring" aria-hidden="true">
-        <span ref={cursorLabelRef} className="ta-cursor-label" />
-      </div>
 
       {/* Classic Navbar (1:1 match to /team-gallery across all pages) */}
       <ClassicNavbar currentPath={pathname} />
@@ -323,9 +405,25 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           <ServicesSection />
         </div>
+      ) : isFlutterPreviewPage ? (
+        <div style={{ paddingTop: 68 }}>
+          <FlutterServiceSection />
+        </div>
+      ) : solutionDetailMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <ErpSolutionSection slug={solutionDetailMatch[1]} />
+        </div>
       ) : isSolutionsPage ? (
         <div style={{ paddingTop: 68 }}>
           <SolutionsSection />
+        </div>
+      ) : productDetailMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <ProductDetailSection slug={productDetailMatch[1]} />
+        </div>
+      ) : isProductsPage ? (
+        <div style={{ paddingTop: 68 }}>
+          <ProductsSection />
         </div>
       ) : isContactPage ? (
         <div style={{ paddingTop: 68 }}>
@@ -357,252 +455,190 @@ export function App() {
         <>
           {/* SECTION 1 — Pinned Hero */}
           <div className="ta-pin-wrap">
-          <section id="ta-hero" className="ta-hero">
-            <div className="ta-hero-blob" aria-hidden="true" />
-            <div data-hero-wordmark className="ta-hero-wordmark" aria-hidden="true">
-              {brand.wordmark}
-            </div>
+            <section id="ta-hero" className="ta-hero">
+              <div data-hero-wordmark className="ta-hero-wordmark" aria-hidden="true">
+                {brand.wordmark}
+              </div>
 
-            {/* 4 Corner 3D Visuals */}
-            {hero.cornerVisuals.map((cv, idx) => (
-              <div
-                key={cv.id}
-                data-anim="collage-card"
-                data-from={cv.from}
-                className="ta-corner-visual"
-              >
-                <div className={`ta-corner-card ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}>
-                  <div className="ta-corner-aura" aria-hidden="true" />
-                  <span
-                    className="ta-corner-spark ta-float-alt"
-                    style={{ top: 18, right: 24 }}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="ta-corner-spark ta-float-slow"
-                    style={{ bottom: 64, left: 22, background: "#2563EB", boxShadow: "0 0 10px rgba(37,99,235,0.65)" }}
-                    aria-hidden="true"
-                  />
-                  <img src={cv.image} alt={cv.title} />
-                  <div style={{ display: "flex", justifyContent: "center" }}>
-                    <div className="ta-corner-caption">
-                      <div className="ta-corner-title">{cv.title}</div>
-                      <div className="ta-corner-sub">{cv.subtitle}</div>
+              {/* 4 Corner 3D Visuals */}
+              {hero.cornerVisuals.map((cv, idx) => (
+                <div
+                  key={cv.id}
+                  data-anim="collage-card"
+                  data-from={cv.from}
+                  className="ta-corner-visual"
+                >
+                  <div className={`ta-corner-card ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}>
+                    <div className="ta-corner-aura" aria-hidden="true" />
+                    <span
+                      className="ta-corner-spark ta-float-alt"
+                      style={{ top: 18, right: 24 }}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="ta-corner-spark ta-float-slow"
+                      style={{ bottom: 64, left: 22, background: "#2563EB", boxShadow: "0 0 10px rgba(37,99,235,0.65)" }}
+                      aria-hidden="true"
+                    />
+                    <img src={cv.image} alt={cv.title} />
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                      <div className="ta-corner-caption">
+                        <div className="ta-corner-title">{cv.title}</div>
+                        <div className="ta-corner-sub">{cv.subtitle}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
 
-            <div className="ta-hero-grid">
-              <div data-hero-left>
-                <span className="ta-hero-badge">
-                  <span
-                    style={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: 999,
-                      background: "#F26A1B",
-                    }}
-                  />
-                  {hero.badge}
-                </span>
+              <div className="ta-hero-grid">
+                <div data-hero-left>
+                  <span className="ta-hero-badge">
+                    <span
+                      style={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: 999,
+                        background: "#F26A1B",
+                      }}
+                    />
+                    {hero.badge}
+                  </span>
 
-                <h1 className="ta-hero-title">
-                  {hero.headlineLines.map((line, i) => (
-                    <div key={line}>
-                      {i === hero.highlightLineIndex ? (
-                        <>
-                          <span className="ta-shimmer-text">{line}</span>
-                          <span className="ta-code-pill">{hero.inlineCodePill}</span>
-                        </>
-                      ) : (
-                        line
-                      )}
-                    </div>
-                  ))}
-                </h1>
-
-                <ul className="ta-hero-checklist">
-                  {hero.checklist.map((item, idx) => {
-                    const serviceIcons = [
-                      "globe",
-                      "smartphone",
-                      "code-2",
-                      "bar-chart-3",
-                      "sparkles",
-                      "briefcase",
-                      "layers",
-                      "settings",
-                      "package",
-                      "sparkles",
-                    ];
-                    return (
-                      <li key={item}>
-                        <span className="ta-check-badge">
-                          <IconGlyph
-                            name={serviceIcons[idx % serviceIcons.length]}
-                            color="#F26A1B"
-                            className="w-3.5 h-3.5"
-                          />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <p className="ta-hero-desc">{hero.description}</p>
-
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                  <a
-                    href={hero.primaryCta.href}
-                    data-magnetic
-                    className="ta-btn-primary ta-cta-glow"
-                  >
-                    <span>{hero.primaryCta.label}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={hero.secondaryCta.href}
-                    data-magnetic
-                    className="ta-btn-secondary"
-                    style={{ borderColor: "#0F1B4D", color: "#0F1B4D" }}
-                  >
-                    <span>{hero.secondaryCta.label}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-                </div>
-
-                <div className="ta-hero-mini-stats">
-                  {hero.miniStats.map((ms, i) => {
-                    const statIcons = ["sparkles", "users", "globe"];
-                    return (
-                      <div key={ms.label} className="ta-mini-stat">
-                        <span
-                          style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 999,
-                            border: "1.5px solid #0F1B4D",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
-                          }}
-                        >
-                          <IconGlyph name={statIcons[i % statIcons.length]} color="#0F1B4D" className="w-3.5 h-3.5" />
-                        </span>
-                        <div>
-                          <strong style={{ display: "block", lineHeight: 1.1 }}>{ms.value}</strong>
-                          <span style={{ fontSize: 11 }}>{ms.label}</span>
-                        </div>
+                  <h1 className="ta-hero-title">
+                    {hero.headlineLines.map((line, i) => (
+                      <div key={line}>
+                        {i === hero.highlightLineIndex ? (
+                          <>
+                            <span className="ta-shimmer-text">{line}</span>
+                            <span className="ta-code-pill">{hero.inlineCodePill}</span>
+                          </>
+                        ) : (
+                          line
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
+                    ))}
+                  </h1>
 
-              {/* Right Large Realistic Photo Cards Orbit (no whole-circle hover tilt) */}
-              <div className="ta-hero-hub-wrap">
-                <div data-hero-hub className="ta-hero-hub">
-                  <div className="ta-orbit-aura" aria-hidden="true" />
-                  <div data-hero-ring-outer className="ta-orbit-ring-outer">
-                    {[22, 68, 112, 158, 202, 248, 292, 338].map((deg) => {
-                      const r = (deg * Math.PI) / 180;
+                  <ul className="ta-hero-checklist">
+                    {hero.checklist.map((item, idx) => {
+                      const serviceIcons = [
+                        "globe",
+                        "smartphone",
+                        "code-2",
+                        "bar-chart-3",
+                        "sparkles",
+                        "briefcase",
+                        "layers",
+                        "settings",
+                        "package",
+                        "sparkles",
+                      ];
                       return (
-                        <span
-                          key={deg}
-                          className="ta-orbit-bead"
-                          style={{
-                            left: `${50 + Math.cos(r) * 50}%`,
-                            top: `${50 + Math.sin(r) * 50}%`,
-                          }}
-                        />
+                        <li key={item}>
+                          <span className="ta-check-badge">
+                            <IconGlyph
+                              name={serviceIcons[idx % serviceIcons.length]}
+                              color="#F26A1B"
+                              className="w-3.5 h-3.5"
+                            />
+                          </span>
+                          <span>{item}</span>
+                        </li>
                       );
                     })}
-                    {hero.orbitalIcons.map((orb, idx) => {
-                      const rad = (orb.angle * Math.PI) / 180;
-                      const x = 50 + Math.cos(rad) * 50;
-                      const y = 50 + Math.sin(rad) * 50;
-                      return (
-                        <a
-                          key={orb.id}
-                          href={orb.href || "/solutions"}
-                          data-hero-medallion
-                          className="ta-orbit-medallion"
-                          style={{ left: `${x}%`, top: `${y}%` }}
-                          title={orb.label}
-                        >
+                  </ul>
+
+                  <p className="ta-hero-desc">{hero.description}</p>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+                    <a
+                      href={hero.primaryCta.href}
+                      data-magnetic
+                      className="ta-btn-primary ta-cta-glow"
+                    >
+                      <span>{hero.primaryCta.label}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={hero.secondaryCta.href}
+                      data-magnetic
+                      className="ta-btn-secondary"
+                      style={{ borderColor: "#0F1B4D", color: "#0F1B4D" }}
+                    >
+                      <span>{hero.secondaryCta.label}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Right Large Realistic Photo Cards Orbit (no whole-circle hover tilt) */}
+                <div className="ta-hero-hub-wrap">
+                  <div data-hero-hub className="ta-hero-hub">
+                    <div className="ta-orbit-aura" aria-hidden="true" />
+                    <div data-hero-ring-outer className="ta-orbit-ring-outer">
+                      {[22, 68, 112, 158, 202, 248, 292, 338].map((deg) => {
+                        const r = (deg * Math.PI) / 180;
+                        return (
                           <span
-                            className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
+                            key={deg}
+                            className="ta-orbit-bead"
+                            style={{
+                              left: `${50 + Math.cos(r) * 50}%`,
+                              top: `${50 + Math.sin(r) * 50}%`,
+                            }}
+                          />
+                        );
+                      })}
+                      {hero.orbitalIcons.map((orb, idx) => {
+                        const rad = (orb.angle * Math.PI) / 180;
+                        const x = 50 + Math.cos(rad) * 50;
+                        const y = 50 + Math.sin(rad) * 50;
+                        return (
+                          <a
+                            key={orb.id}
+                            href={orb.href || "/solutions"}
+                            data-hero-medallion
+                            className="ta-orbit-medallion"
+                            style={{ left: `${x}%`, top: `${y}%` }}
+                            title={orb.label}
                           >
                             <span
-                              className="ta-orbit-icon-badge"
-                              style={{ background: orb.color }}
+                              className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
                             >
-                              <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
+                              <span
+                                className="ta-orbit-icon-badge"
+                                style={{ background: orb.color }}
+                              >
+                                <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
+                              </span>
+                              <span className="ta-orbit-pill-label">{orb.label}</span>
                             </span>
-                            <span className="ta-orbit-pill-label">{orb.label}</span>
-                          </span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                  <div data-hero-ring-inner className="ta-orbit-ring-inner" />
-                  <div className="ta-orbit-ring-core" />
-                  <div className="ta-orbit-center">
-                    <img
-                      src={brand.roundLogo}
-                      alt={brand.name}
-                      className="ta-orbit-center-logo"
-                    />
+                          </a>
+                        );
+                      })}
+                    </div>
+                    <div data-hero-ring-inner className="ta-orbit-ring-inner" />
+                    <div className="ta-orbit-ring-core" />
+                    <div className="ta-orbit-center">
+                      <img
+                        src={brand.roundLogo}
+                        alt={brand.name}
+                        className="ta-orbit-center-logo"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
           </div>
 
           {/* SECTION 2 — Stats & Service Strip */}
-          <section id="ta-stats-band" className="ta-stats-band">
-            <div className="ta-container">
-              <div className="ta-marquee-viewport">
-                <div data-velocity-marquee className="ta-marquee-track-left">
-                  {[...serviceMarquee, ...serviceMarquee, ...serviceMarquee].map((s, idx) => (
-                    <div key={`${s.label}-${idx}`} className="ta-service-pill">
-                      <IconGlyph name={s.icon} color="#F26A1B" className="w-4 h-4" />
-                      <span>{s.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="ta-stats-grid">
-                {stats.map((st) => (
-                  <div key={st.label} data-stat-card className="ta-stat-card">
-                    <div
-                      data-count-target={st.value}
-                      data-count-suffix={st.suffix}
-                      className="ta-stat-num"
-                    >
-                      0{st.suffix}
-                    </div>
-                    <div className="ta-stat-label">{st.label}</div>
-                  </div>
-                ))}
-              </div>
-
-              <p
-                data-anim="text-fill"
-                data-fill-color="#0F1B4D"
-                data-muted-color="#C8B6A8"
-                className="ta-quote-fill"
-              >
-                {statsQuote}
-              </p>
-            </div>
-          </section>
+          <StatsMarqueeSection
+            serviceMarquee={serviceMarquee}
+            stats={stats}
+            statsQuote={statsQuote}
+          />
 
           {/* SECTION 3 — Pinned Industry Solutions */}
           <section id="ta-solutions" className="ta-solutions">
@@ -680,132 +716,225 @@ export function App() {
                 </a>
               ))}
             </div>
+
+            <div className="ta-mob-slider-nav">
+              <button
+                type="button"
+                aria-label="Previous solution"
+                onClick={() => stepMobileSlider("solutions", -1)}
+                className="ta-mob-slider-btn"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next solution"
+                onClick={() => stepMobileSlider("solutions", 1)}
+                className="ta-mob-slider-btn ta-mob-slider-btn-next"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </section>
 
           {/* SECTION 4 — Pinned Horizontal Portfolio */}
           <div className="ta-pin-wrap">
-          <section id="ta-portfolio" className="ta-portfolio">
-            <div className="ta-portfolio-header">
-              <div>
-                <div className="ta-script" style={{ fontSize: 22, color: "#F26A1B" }}>
-                  {portfolioSection.scriptEyebrow}
-                </div>
-                <h2 className="ta-solutions-h2" style={{ margin: "2px 0 6px", textAlign: "left" }}>
-                  {portfolioSection.headlineBefore}{" "}
-                  <span className="ta-shimmer-text">{portfolioSection.headlineAccent}</span>
-                </h2>
-                <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>{portfolioSection.subtext}</p>
-              </div>
-
-              <div className="ta-filter-pills">
-                {portfolioSection.filters.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setActiveFilter(f)}
-                    className={`ta-filter-pill ${activeFilter === f ? "is-active" : ""}`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="ta-portfolio-viewport">
-              <div data-portfolio-track className="ta-portfolio-track">
-                {filteredProjects.length ? (
-                  filteredProjects.map((project) => {
-                    const tags = (project.tags || "")
-                      .split(",")
-                      .map((t) => t.trim())
-                      .filter(Boolean)
-                      .slice(0, 3);
-                    const href = `/portfolio-items/${project.id}`;
-                    return (
-                      <a
-                        key={project.id}
-                        href={href}
-                        data-portfolio-card
-                        data-cursor="portfolio"
-                        className="ta-portfolio-card"
-                      >
-                        <div className="ta-portfolio-thumb">
-                          <img
-                            src={project.thumbnail_url || "/placeholder.svg"}
-                            alt={project.title}
-                            loading="lazy"
-                          />
-                          {project.category ? (
-                            <span className="ta-portfolio-cat">
-                              {project.category.split(",")[0]?.trim()}
-                            </span>
-                          ) : null}
-                          {project.country ? (
-                            <span className="ta-portfolio-country">{project.country}</span>
-                          ) : null}
-                        </div>
-
-                        <div style={{ padding: "14px 4px 4px" }}>
-                          <div style={{ fontSize: 16, fontWeight: 700, color: "#0F1B4D" }}>
-                            {project.title}
-                          </div>
-                          <p
-                            style={{
-                              fontSize: 12.5,
-                              color: "#64748B",
-                              margin: "6px 0 14px",
-                              lineHeight: 1.5,
-                              display: "-webkit-box",
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {project.description || project.description_title || "Custom digital solution."}
-                          </p>
-
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: 8,
-                            }}
-                          >
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                              {tags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  style={{
-                                    fontSize: 11,
-                                    fontWeight: 600,
-                                    padding: "3px 9px",
-                                    borderRadius: 6,
-                                    background: "#F1F5F9",
-                                    color: "#475569",
-                                  }}
-                                >
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-
-                            <span className="ta-solution-arrow">
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </span>
-                          </div>
-                        </div>
-                      </a>
-                    );
-                  })
-                ) : (
-                  <div style={{ padding: "40px 24px", color: "#64748B", fontSize: 14 }}>
-                    No portfolio projects matched "{activeFilter}".
+            <section id="ta-portfolio" className="ta-portfolio">
+              <div className="ta-portfolio-header">
+                <div>
+                  <div className="ta-script" style={{ fontSize: 22, color: "#F26A1B" }}>
+                    {portfolioSection.scriptEyebrow}
                   </div>
-                )}
+                  <h2 className="ta-solutions-h2" style={{ margin: "2px 0 6px", textAlign: "left" }}>
+                    {portfolioSection.headlineBefore}{" "}
+                    <span className="ta-shimmer-text">{portfolioSection.headlineAccent}</span>
+                  </h2>
+                  <p style={{ fontSize: 14, color: "#475569", margin: 0 }}>{portfolioSection.subtext}</p>
+                </div>
+
+                <div className="ta-filter-pills">
+                  {portfolioSection.filters.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setActiveFilter(f)}
+                      className={`ta-filter-pill ${activeFilter === f ? "is-active" : ""}`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+
+              <div className="ta-portfolio-viewport">
+                <div data-portfolio-track className="ta-portfolio-track">
+                  {filteredProjects.length ? (
+                    filteredProjects.map((project) => {
+                      const tags = (project.tags || "")
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean)
+                        .slice(0, 3);
+                      const projSlug =
+                        (project as { slug?: string }).slug ||
+                        project.title
+                          .toLowerCase()
+                          .replace(/[0-9]+/g, " ")
+                          .replace(/[^a-z]+/g, "-")
+                          .replace(/^-+|-+$/g, "") ||
+                        String(project.id);
+                      const href = `/portfolio-items/${projSlug}`;
+                      return (
+                        <a
+                          key={project.id}
+                          href={href}
+                          data-portfolio-card
+                          data-cursor="portfolio"
+                          className="ta-portfolio-card"
+                          onMouseMove={(e) => {
+                            if (window.innerWidth < 768) return;
+                            const card = e.currentTarget;
+                            const rect = card.getBoundingClientRect();
+                            const circle = card.querySelector<HTMLElement>(".ta-portfolio-view-circle");
+                            if (circle) {
+                              circle.style.left = `${e.clientX - rect.left}px`;
+                              circle.style.top = `${e.clientY - rect.top}px`;
+                            }
+                          }}
+                        >
+                          <span className="ta-portfolio-view-circle" aria-hidden="true">
+                            View
+                            <br />
+                            Project
+                          </span>
+                          <div className="ta-portfolio-thumb">
+                            <img
+                              src={project.thumbnail_url || "/placeholder.svg"}
+                              alt={project.title}
+                              loading="lazy"
+                            />
+                            {project.category ? (
+                              <span className="ta-portfolio-cat">
+                                {project.category.split(",")[0]?.trim()}
+                              </span>
+                            ) : null}
+                            {project.country ? (() => {
+                              const isoMap: Record<string, string> = {
+                                india: "in", in: "in", bharat: "in",
+                                usa: "us", us: "us", "united states": "us",
+                                uk: "gb", gb: "gb", "united kingdom": "gb",
+                                uae: "ae", ae: "ae", "united arab emirates": "ae",
+                                australia: "au", au: "au", canada: "ca", ca: "ca",
+                                germany: "de", de: "de", france: "fr", fr: "fr",
+                                spain: "es", es: "es", italy: "it", it: "it",
+                                netherlands: "nl", nl: "nl", norway: "no", no: "no",
+                                brazil: "br", br: "br", oman: "om", om: "om",
+                                moldova: "md", md: "md", morocco: "ma", ma: "ma",
+                                singapore: "sg", sg: "sg", japan: "jp", jp: "jp",
+                                congo: "cg",
+                              };
+                              const cKey = project.country.trim().toLowerCase();
+                              const fUrl =
+                                (project.country_flag && project.country_flag.trim()) ||
+                                (isoMap[cKey] ? `https://flagcdn.com/w160/${isoMap[cKey]}.png` : null);
+                              return fUrl ? (
+                                <span
+                                  className="ta-portfolio-flag-badge"
+                                  title={project.country}
+                                  aria-label={project.country}
+                                >
+                                  <img src={fUrl} alt={project.country} loading="lazy" />
+                                </span>
+                              ) : (
+                                <span className="ta-portfolio-country">{project.country}</span>
+                              );
+                            })() : null}
+                          </div>
+
+                          <div style={{ padding: "14px 4px 4px" }}>
+                            <div style={{ fontSize: 16, fontWeight: 700, color: "#0F1B4D" }}>
+                              {project.title}
+                            </div>
+                            <p
+                              style={{
+                                fontSize: 12.5,
+                                color: "#64748B",
+                                margin: "6px 0 14px",
+                                lineHeight: 1.5,
+                                display: "-webkit-box",
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                              }}
+                            >
+                              {project.description || project.description_title || "Custom digital solution."}
+                            </p>
+
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 8,
+                              }}
+                            >
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                {tags.map((tag) => (
+                                  <span
+                                    key={tag}
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: 600,
+                                      padding: "3px 9px",
+                                      borderRadius: 6,
+                                      background: "#F1F5F9",
+                                      color: "#475569",
+                                    }}
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+
+                              <span className="ta-solution-arrow">
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </span>
+                            </div>
+                          </div>
+                        </a>
+                      );
+                    })
+                  ) : (
+                    <div style={{ padding: "40px 24px", color: "#64748B", fontSize: 14 }}>
+                      No portfolio projects matched "{activeFilter}".
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="ta-portfolio-progress" aria-hidden="true">
+                <span data-portfolio-progress className="ta-portfolio-progress-fill" />
+              </div>
+
+              <div className="ta-mob-slider-nav">
+                <button
+                  type="button"
+                  aria-label="Previous project"
+                  onClick={() => stepMobileSlider("portfolio", -1)}
+                  className="ta-mob-slider-btn"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next project"
+                  onClick={() => stepMobileSlider("portfolio", 1)}
+                  className="ta-mob-slider-btn ta-mob-slider-btn-next"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </section>
           </div>
 
           {/* SECTION 5 — Valuable Customers */}
@@ -933,11 +1062,27 @@ export function App() {
 
               <a
                 href={ctaBand.phoneHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-magnetic
                 className="ta-cta-btn-phone"
+                aria-label="Chat on WhatsApp +91 96 0129 6969"
               >
-                <span className="ta-phone-wiggle">
-                  <Phone className="w-4 h-4 text-[#0F1B4D]" />
+                <span className="ta-phone-wiggle" style={{ display: "inline-flex", alignItems: "center" }}>
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#16A34A"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                    <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+                  </svg>
                 </span>
                 <span>{ctaBand.phoneLabel}</span>
               </a>
@@ -946,82 +1091,8 @@ export function App() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="ta-footer">
-        <div
-          className="ta-container"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: 32,
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: "#FFFFFF" }}>{brand.name}</div>
-            <p style={{ fontSize: 13, color: "#94A3B8", lineHeight: 1.65, marginTop: 10 }}>
-              {footer.tagline}
-            </p>
-            <p style={{ fontSize: 13, color: "#F26A1B", fontWeight: 600, marginTop: 12 }}>
-              {brand.phone} · {brand.email}
-            </p>
-          </div>
-
-          {footer.columns.map((col) => (
-            <div key={col.title}>
-              <h4 style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", marginBottom: 12 }}>
-                {col.title}
-              </h4>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
-                {col.links.map((lnk) => (
-                  <li key={lnk.href}>
-                    <a
-                      href={lnk.href}
-                      style={{ color: "#CBD5E1", textDecoration: "none", fontSize: 13 }}
-                    >
-                      {lnk.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div
-          className="ta-container"
-          style={{
-            marginTop: 38,
-            paddingTop: 20,
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            fontSize: 12,
-            color: "#94A3B8",
-            display: "flex",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <span>{footer.copyright}</span>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <button
-              type="button"
-              onClick={() => setShowLogoAdmin(true)}
-              style={{
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.22)",
-                color: "#CBD5E1",
-                borderRadius: 999,
-                padding: "4px 12px",
-                fontSize: 11.5,
-                cursor: "pointer",
-              }}
-            >
-              Manage Customer Logos
-            </button>
-            <span>{brand.address}</span>
-          </div>
-        </div>
-      </footer>
+      {/* Classic Footer (matches legacy light footer across all pages) */}
+      <ClassicFooter onManageLogos={() => setShowLogoAdmin(true)} />
 
       {showLogoAdmin && (
         <CustomerLogosAdmin

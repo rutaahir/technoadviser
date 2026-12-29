@@ -191,6 +191,11 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ config }) => {
                   <img src="/favicon.webp" alt="" />
                 </div>
               </div>
+
+              <div className="ta-comp-bhargav-caption">
+                <div className="ta-comp-bhargav-cap-name">Mr. Bhargav Mehta</div>
+                <div className="ta-comp-bhargav-cap-role">Founder &amp; CEO</div>
+              </div>
             </div>
 
             {/* Right: Full Introduction */}
