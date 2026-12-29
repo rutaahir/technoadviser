@@ -147,19 +147,145 @@
       }
     }
 
-    // Update legacy footer office labels: remove Development Centre & rename Admin Office -> Office
+    // Replace legacy footer with exact ClassicFooter on public legacy pages
     var footer = document.querySelector("footer");
-    if (footer) {
-      var pTags = footer.querySelectorAll("p");
-      for (var p = 0; p < pTags.length; p++) {
-        var pt = (pTags[p].textContent || "").trim();
-        if (pt === "Admin Office") {
-          pTags[p].textContent = "Office";
-        } else if (pt === "Development Centre") {
-          var row = pTags[p].parentElement && pTags[p].parentElement.parentElement;
-          if (row) row.style.setProperty("display", "none", "important");
-        }
+    if (footer && !footer.classList.contains("ta-classic-footer") && !/^\/admin(\/|$)/i.test(window.location.pathname)) {
+      if (!document.getElementById("ta-legacy-classic-footer-css")) {
+        var fCss = document.createElement("style");
+        fCss.id = "ta-legacy-classic-footer-css";
+        fCss.textContent =
+          ".ta-classic-footer{position:relative;overflow:hidden;border-top:1px solid #f0e8e0;background:#ffffff;color:#0f1b4d;font-family:var(--font-sans,'Inter',sans-serif);}" +
+          ".ta-cf-top-bar{height:2px;width:100%;background:linear-gradient(90deg,transparent 0%,#ed6418 50%,transparent 100%);}" +
+          ".ta-cf-grid{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:clamp(28px,6vw,48px) clamp(16px,5vw,32px) clamp(24px,5vw,36px);display:grid;grid-template-columns:1.05fr 1.2fr 1.05fr;gap:clamp(24px,4vw,36px);align-items:start;}" +
+          "@media (max-width:980px){.ta-cf-grid{grid-template-columns:1fr;}}" +
+          ".ta-cf-logo{height:52px;width:auto;display:block;object-fit:contain;}" +
+          ".ta-cf-desc{font-size:13px;line-height:1.7;color:#555555;margin:0;}" +
+          ".ta-cf-know-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;padding:9px 18px;border-radius:6px;background:linear-gradient(90deg,#ed6418 0%,#f59340 100%);color:#ffffff !important;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-decoration:none;box-shadow:0 6px 16px rgba(237,100,24,0.28);}" +
+          ".ta-cf-socials{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;}" +
+          ".ta-cf-social-btn{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff7f2;border:1px solid #f0dfd1;color:#777777;text-decoration:none;transition:all .2s ease;}" +
+          ".ta-cf-social-btn:hover{background:#ed6418;border-color:#ed6418;color:#ffffff;transform:translateY(-2px);}" +
+          ".ta-cf-heading{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0f1b4d;text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px;}" +
+          ".ta-cf-bar{width:3px;height:14px;border-radius:2px;background:#ed6418;}" +
+          ".ta-cf-two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;}" +
+          "@media (max-width:520px){.ta-cf-two-col{gap:6px 12px;}.ta-cf-link,.ta-cf-sol-link{font-size:12px;}}" +
+          ".ta-cf-two-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}" +
+          ".ta-cf-link,.ta-cf-sol-link{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.5;color:#555555;text-decoration:none;transition:color .2s ease;}" +
+          ".ta-cf-link:hover,.ta-cf-sol-link:hover{color:#ed6418;}" +
+          ".ta-cf-dot{width:4px;height:4px;border-radius:50%;background:#ed6418;flex-shrink:0;}" +
+          ".ta-cf-outline-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:7px 14px;border-radius:6px;border:1px solid #d5c7bc;color:#555555;background:#ffffff;font-size:12px;font-weight:600;text-decoration:none;}" +
+          ".ta-cf-outline-btn:hover{border-color:#ed6418;color:#ed6418;}" +
+          ".ta-cf-divider{height:1px;background:#f0e8e0;margin:20px 0 16px;}" +
+          ".ta-cf-offices{display:flex;flex-direction:column;gap:14px;}" +
+          ".ta-cf-office-row{display:flex;align-items:flex-start;gap:10px;}" +
+          ".ta-cf-ico-circle{width:30px;height:30px;border-radius:50%;background:#fff3ea;border:1px solid #f7d9c4;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}" +
+          ".ta-cf-office-title{font-size:13px;font-weight:700;color:#0f1b4d;margin:0 0 2px;}" +
+          ".ta-cf-office-text{font-size:12px;line-height:1.6;color:#555555;margin:0;}" +
+          ".ta-cf-req-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#ed6418;text-decoration:none;}" +
+          ".ta-cf-phones{display:flex;flex-direction:column;gap:3px;}" +
+          ".ta-cf-represent-title{font-size:12px;font-weight:700;color:#ed6418;margin:0 0 3px;}" +
+          ".ta-cf-bottom-bar{border-top:1px solid #f0e8e0;background:linear-gradient(90deg,#ed6418 0%,#f59340 50%,#ed6418 100%);padding:13px 24px;display:flex;align-items:center;justify-content:center;}" +
+          ".ta-cf-copyright{font-size:12px;font-weight:500;color:#ffffff;margin:0;text-align:center;}" +
+          ".ta-phone-hover-wrap{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;}" +
+          ".ta-phone-hover-link{font-size:12.5px;line-height:1.5;color:#555555;text-decoration:none;transition:color .2s ease;}" +
+          ".ta-phone-hover-wrap:hover .ta-phone-hover-link{color:#ed6418;}" +
+          ".ta-phone-hover-actions{display:inline-flex;align-items:center;gap:5px;opacity:0;transform:translateX(-4px) scale(0.92);pointer-events:none;transition:opacity .22s ease,transform .22s ease;}" +
+          ".ta-phone-hover-wrap:hover .ta-phone-hover-actions,.ta-phone-hover-wrap:focus-within .ta-phone-hover-actions{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;}" +
+          "@media (hover:none){.ta-phone-hover-actions{opacity:1;transform:none;pointer-events:auto;}}";
+        document.head.appendChild(fCss);
       }
+
+      var callSvg =
+        '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">' +
+        '<circle cx="24" cy="24" r="22" fill="#2563EB"/>' +
+        '<path d="M17.2 13.5c-.6-.7-1.7-.7-2.4-.1l-2.3 2c-.9.8-1.2 2-.8 3.2 1.9 5.6 6.4 10.1 12 12 1.2.4 2.4.1 3.2-.8l2-2.3c.6-.7.6-1.8-.1-2.4l-3.1-2.6c-.6-.5-1.5-.5-2.1 0l-1.3 1.1c-.4.3-1 .3-1.4 0-1.6-1.2-3-2.6-4.2-4.2-.3-.4-.3-1 0-1.4l1.1-1.3c.5-.6.5-1.5 0-2.1l-2.6-3.1z" fill="#fff"/>' +
+        "</svg>";
+      var waSvg =
+        '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">' +
+        '<circle cx="24" cy="24" r="22" fill="#16A34A"/>' +
+        '<path d="M24 12.2c-6.5 0-11.8 5.2-11.8 11.7 0 2.1.6 4.2 1.6 6L12 36l6.3-1.7c1.8 1 3.7 1.5 5.7 1.5 6.5 0 11.8-5.3 11.8-11.8S30.5 12.2 24 12.2zm6.8 16.5c-.3.8-1.7 1.5-2.4 1.6-.6.1-1.4.2-2.3-.1-.5-.2-1.2-.4-2.1-.8-3.7-1.6-6.1-5.4-6.3-5.6-.2-.3-1.5-2-1.5-3.8 0-1.8.9-2.7 1.3-3.1.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.7 2.2 2.7 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.9-.1.2-.3 1-1.2 1.3-1.6.3-.4.6-.3 1-.2.4.2 2.4 1.1 2.8 1.3.4.2.7.3.8.5.1.2.1 1-.2 1.8z" fill="#fff"/>' +
+        "</svg>";
+      function phoneRow(lbl, num, raw) {
+        return (
+          '<span class="ta-phone-hover-wrap">' +
+          '<a href="tel:' + raw + '" class="ta-phone-hover-link">' + lbl + ": " + num + "</a>" +
+          '<span class="ta-phone-hover-actions">' +
+          '<a href="tel:' + raw + '" aria-label="Call ' + lbl + '" title="Call ' + lbl + '">' + callSvg + "</a>" +
+          '<a href="https://wa.me/' + raw.replace(/\+/g, "") + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ' + lbl + '" title="WhatsApp ' + lbl + '">' + waSvg + "</a>" +
+          "</span></span>"
+        );
+      }
+      function liArrow(label, href) {
+        return '<li><a href="' + href + '" class="ta-cf-link"><span style="color:#ED6418;font-weight:700;">→</span><span>' + label + "</span></a></li>";
+      }
+      function liDot(label, href) {
+        return '<li><a href="' + href + '" class="ta-cf-sol-link"><span class="ta-cf-dot"></span><span>' + label + "</span></a></li>";
+      }
+
+      var newFooter = document.createElement("footer");
+      newFooter.className = "ta-classic-footer";
+      newFooter.innerHTML =
+        '<div class="ta-cf-top-bar" aria-hidden="true"></div>' +
+        '<div class="ta-cf-grid">' +
+          '<div>' +
+            '<img src="/technoadviser_media/images/techno-logo.png" alt="TechnoAdviser" class="ta-cf-logo" width="220" height="52" loading="lazy" />' +
+            '<p class="ta-cf-desc" style="margin-top:16px;">Dynamic and compelling software and web development Company. Our vision is to give our global clientele with an unparalleled service through our bespoke Web and Mobile Application Development.</p>' +
+            '<p class="ta-cf-desc" style="margin-top:10px;">We are committed to creating visually stunning web &amp; mobile applications utilizing all the most advanced technologies.</p>' +
+            '<a href="/about-us" class="ta-cf-know-btn">KNOW MORE</a>' +
+          '</div>' +
+          '<div>' +
+            '<h4 class="ta-cf-heading"><span class="ta-cf-bar"></span>Services We Offer</h4>' +
+            '<div class="ta-cf-two-col">' +
+              '<ul>' +
+                liArrow("Dedicated Team", "/service/dedicated-development-team") +
+                liArrow("Annual Maintenance", "/service/annual-maintenance") +
+                liArrow("Web Development", "/service/web-development") +
+                liArrow("Mobile Applications", "/service/mobile-application-development") +
+                liArrow("SEO &amp; Digital Marketing", "/service/seo-digital-marketing") +
+              '</ul>' +
+              '<ul>' +
+                liArrow("Business Consulting", "/service/business-consulting") +
+                liArrow("Product Promotion", "/service/product-promotional") +
+                liArrow("Creative Logo Design", "/service/creative-logo-design") +
+                liArrow("UI &amp; UX Designing", "/service/ui-ux-design") +
+              '</ul>' +
+            '</div>' +
+            '<a href="/service" class="ta-cf-outline-btn">View All Services</a>' +
+            '<div class="ta-cf-divider"></div>' +
+            '<h4 class="ta-cf-heading"><span class="ta-cf-bar"></span>Solutions We Serve</h4>' +
+            '<div class="ta-cf-two-col">' +
+              '<ul>' +
+                liDot("Corporate Website", "/solutions/corporate-websites") +
+                liDot("eCommerce Portal", "/solutions/ecommerce-portals") +
+                liDot("ERP", "/solutions/erp") +
+                liDot("CRM", "/solutions/crm") +
+                liDot("Hotel Management", "/solutions/hotel-management") +
+              '</ul>' +
+              '<ul>' +
+                liDot("Restaurant Management", "/solutions/restaurant-management") +
+                liDot("Hospital Management", "/solutions/hospital-management") +
+                liDot("Tours &amp; Travel Management", "/solutions/tours-and-travel-management") +
+                liDot("Education Online", "/solutions/education-online") +
+                liDot("Real Estate Management", "/solutions/real-estate-management") +
+              '</ul>' +
+            '</div>' +
+            '<a href="/solutions" class="ta-cf-outline-btn">View More</a>' +
+          '</div>' +
+          '<div>' +
+            '<h4 class="ta-cf-heading"><span class="ta-cf-bar"></span>Our Offices</h4>' +
+            '<div class="ta-cf-offices">' +
+              '<div class="ta-cf-office-row"><div class="ta-cf-ico-circle">📍</div><div><p class="ta-cf-office-title">Registered Address (Non-Premise)</p><a href="https://wa.me/918490911181" target="_blank" rel="noopener noreferrer" class="ta-cf-req-link">Request for access →</a></div></div>' +
+              '<div class="ta-cf-office-row"><div class="ta-cf-ico-circle">📍</div><div><p class="ta-cf-office-title">Office</p><p class="ta-cf-office-text">B - 1003, Titanium Business Park,<br/>near Makarba Railway Underpass/Crossing, Off. S. G. Road,<br/>Makarba, Ahmedabad - 380051, Gujarat - India</p></div></div>' +
+              '<div class="ta-cf-office-row"><div class="ta-cf-ico-circle">📞</div><div><p class="ta-cf-office-title" style="margin-bottom:6px;">Phone</p><div class="ta-cf-phones">' +
+                phoneRow("Sales", "+91 84 9091 1181", "+918490911181") +
+                phoneRow("Admin", "+91 79 4592 7828", "+917945927828") +
+                phoneRow("Career", "+91 96 0129 6969", "+919601296969") +
+              '</div></div></div>' +
+              '<div class="ta-cf-office-row"><div class="ta-cf-ico-circle" style="visibility:hidden;"></div><div><p class="ta-cf-represent-title">We also represent at</p><p class="ta-cf-office-text">USA | UK | Australia | Moldova | Morocco | UAE | Oman | Spain | Norway | Brazil | Germany | France</p></div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ta-cf-bottom-bar"><p class="ta-cf-copyright">&copy; Copyright 2015 &ndash; 2026 | TECHNOADVISER TECHNOLOGIES PRIVATE LIMITED | All Rights Reserved</p></div>';
+      footer.parentNode.replaceChild(newFooter, footer);
     }
   }
 

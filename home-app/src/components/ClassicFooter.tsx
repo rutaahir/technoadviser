@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
 } from "lucide-react";
+import { PhoneHoverActions } from "./PhoneHoverActions";
 
 interface ClassicFooterProps {
   onManageLogos?: () => void;
@@ -262,9 +263,27 @@ export const ClassicFooter: React.FC<ClassicFooterProps> = () => {
                   Phone
                 </p>
                 <div className="ta-cf-phones">
-                  <a href="tel:+918490911181">Sales: +91 84 9091 1181</a>
-                  <a href="tel:+917945927828">Admin: +91 79 4592 7828</a>
-                  <a href="tel:+919601296969">Career: +91 96 0129 6969</a>
+                  <PhoneHoverActions
+                    telHref="tel:+918490911181"
+                    whatsappHref="https://wa.me/918490911181"
+                    label="Sales +91 84 9091 1181"
+                  >
+                    Sales: +91 84 9091 1181
+                  </PhoneHoverActions>
+                  <PhoneHoverActions
+                    telHref="tel:+917945927828"
+                    whatsappHref="https://wa.me/917945927828"
+                    label="Admin +91 79 4592 7828"
+                  >
+                    Admin: +91 79 4592 7828
+                  </PhoneHoverActions>
+                  <PhoneHoverActions
+                    telHref="tel:+919601296969"
+                    whatsappHref="https://wa.me/919601296969"
+                    label="Career +91 96 0129 6969"
+                  >
+                    Career: +91 96 0129 6969
+                  </PhoneHoverActions>
                 </div>
               </div>
             </div>

@@ -13,6 +13,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { PhoneHoverActions } from "./PhoneHoverActions";
 import { submitQuickEnquiry } from "../api/homeApi";
 
 const SERVICE_OPTIONS = [
@@ -149,10 +150,16 @@ export function InquiryModal({
 
           <div className="ta-inquiry-direct">
             <div className="ta-inquiry-direct-label">Direct Connect</div>
-            <a href="tel:+918490911181" className="ta-inquiry-direct-link">
+            <div className="ta-inquiry-direct-link">
               <Phone className="w-3.5 h-3.5" />
-              <span>+91 84 9091 1181</span>
-            </a>
+              <PhoneHoverActions
+                telHref="tel:+918490911181"
+                whatsappHref="https://wa.me/918490911181"
+                label="+91 84 9091 1181"
+              >
+                +91 84 9091 1181
+              </PhoneHoverActions>
+            </div>
             <a href="mailto:Enquiry@technoadviser.com" className="ta-inquiry-direct-link">
               <Mail className="w-3.5 h-3.5" />
               <span>Enquiry@technoadviser.com</span>

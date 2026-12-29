@@ -16,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { submitQuickEnquiry } from "../api/homeApi";
+import { PhoneHoverActions } from "./PhoneHoverActions";
 
 const CONTACT_CHANNELS = [
   {
@@ -159,10 +160,10 @@ export const ContactSection: React.FC = () => {
         <div className="ta-cnt-channels-grid">
           {CONTACT_CHANNELS.map((ch) => {
             const IconComp = ch.icon;
+            const waNum = ch.phone.replace(/\D/g, "");
             return (
-              <a
+              <div
                 key={ch.label}
-                href={ch.href}
                 data-cnt-channel
                 data-ta-tilt
                 className="ta-cnt-channel-card"
@@ -176,11 +177,21 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div className="ta-cnt-channel-body">
                   <div className="ta-cnt-channel-lbl">{ch.label}</div>
-                  <div className="ta-cnt-channel-phone">{ch.phone}</div>
-                  <div className="ta-cnt-channel-email">{ch.email}</div>
+                  <div className="ta-cnt-channel-phone">
+                    <PhoneHoverActions
+                      telHref={ch.href}
+                      whatsappHref={`https://wa.me/${waNum}`}
+                      label={`${ch.label} ${ch.phone}`}
+                    >
+                      {ch.phone}
+                    </PhoneHoverActions>
+                  </div>
+                  <a href={`mailto:${ch.email}`} className="ta-cnt-channel-email" style={{ textDecoration: "none" }}>
+                    {ch.email}
+                  </a>
                 </div>
                 <ChevronRight className="w-5 h-5 text-[#F26A1B] flex-shrink-0" />
-              </a>
+              </div>
             );
           })}
         </div>
