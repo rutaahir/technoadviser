@@ -4,16 +4,10 @@ import { buildCollageSequence } from "./collage";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function initHeroChoreography(heroEl: HTMLElement, isDesktop: boolean): void {
-  const wordmark = heroEl.querySelector<HTMLElement>("[data-hero-wordmark]");
-  const leftCol = heroEl.querySelector<HTMLElement>("[data-hero-left]");
-  const hub = heroEl.querySelector<HTMLElement>("[data-hero-hub]");
+export function startHeroAmbientOrbit(heroEl: HTMLElement): void {
   const outerRing = heroEl.querySelector<HTMLElement>("[data-hero-ring-outer]");
   const innerRing = heroEl.querySelector<HTMLElement>("[data-hero-ring-inner]");
   const medallions = heroEl.querySelectorAll<HTMLElement>("[data-hero-medallion]");
-  const cornerCards = Array.from(
-    heroEl.querySelectorAll<HTMLElement>('[data-anim="collage-card"]')
-  );
 
   // Continuous ambient orbital rotation (slower, ultra-smooth so labels stay easy to read)
   if (outerRing) {
@@ -40,6 +34,15 @@ export function initHeroChoreography(heroEl: HTMLElement, isDesktop: boolean): v
       ease: "none",
     });
   }
+}
+
+export function initHeroChoreography(heroEl: HTMLElement, isDesktop: boolean): void {
+  const wordmark = heroEl.querySelector<HTMLElement>("[data-hero-wordmark]");
+  const leftCol = heroEl.querySelector<HTMLElement>("[data-hero-left]");
+  const hub = heroEl.querySelector<HTMLElement>("[data-hero-hub]");
+  const cornerCards = Array.from(
+    heroEl.querySelectorAll<HTMLElement>('[data-anim="collage-card"]')
+  );
 
   // Compute horizontal distance to viewport center for the orbital hub
   const getHubCenterShiftX = () => {
@@ -63,6 +66,7 @@ export function initHeroChoreography(heroEl: HTMLElement, isDesktop: boolean): v
       scrub: 0.9,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      refreshPriority: 10,
     },
   });
 
@@ -81,7 +85,7 @@ export function initHeroChoreography(heroEl: HTMLElement, isDesktop: boolean): v
       hub,
       {
         x: () => getHubCenterShiftX(),
-        scale: isDesktop ? 1.15 : 1.0,
+        scale: isDesktop ? 0.96 : 1.0,
         duration: 0.55,
         ease: "power2.out",
       },

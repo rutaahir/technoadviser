@@ -4,7 +4,6 @@ import {
   BarChart3,
   Briefcase,
   Building2,
-  CheckCircle2,
   Clock,
   Code2,
   Gift,
@@ -13,11 +12,9 @@ import {
   Search,
   Sparkles,
   TrendingUp,
-  Upload,
   Users,
-  X,
 } from "lucide-react";
-import { fetchJobs, submitJobApplication } from "../api/homeApi";
+import { fetchJobs } from "../api/homeApi";
 import type { JobListingItem } from "../types/home";
 
 const PERKS = [
@@ -46,16 +43,6 @@ const PERKS = [
 export const CareerSection: React.FC = () => {
   const [jobs, setJobs] = useState<JobListingItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [applyJob, setApplyJob] = useState<JobListingItem | null>(null);
-  const [openGeneralModal, setOpenGeneralModal] = useState(false);
-
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [coverNote, setCoverNote] = useState("");
-  const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -78,52 +65,6 @@ export const CareerSection: React.FC = () => {
         .includes(q)
     );
   }, [jobs, searchQuery]);
-
-  const openModalFor = (job: JobListingItem | null) => {
-    setApplyJob(job);
-    setOpenGeneralModal(job === null);
-    setStatusMsg(null);
-  };
-
-  const closeModal = () => {
-    setApplyJob(null);
-    setOpenGeneralModal(false);
-  };
-
-  const handleApplySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatusMsg(null);
-    if (!fullName.trim() || !email.trim()) {
-      setStatusMsg({ type: "err", text: "Please enter your name and email address." });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const fd = new FormData();
-      if (applyJob?.id) fd.append("job_id", String(applyJob.id));
-      fd.append("job_title", applyJob?.title || "General Application");
-      fd.append("name", fullName.trim());
-      fd.append("email", email.trim());
-      fd.append("phone", phone.trim());
-      fd.append("message", coverNote.trim());
-      if (resumeFile) fd.append("resume", resumeFile);
-
-      const res = await submitJobApplication(fd);
-      setStatusMsg({ type: "ok", text: res.message || "Application submitted!" });
-      setFullName("");
-      setEmail("");
-      setPhone("");
-      setCoverNote("");
-      setResumeFile(null);
-    } catch (err) {
-      setStatusMsg({
-        type: "err",
-        text: err instanceof Error ? err.message : "Failed to submit application.",
-      });
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <section id="ta-career-page" className="ta-car-page">
@@ -259,14 +200,14 @@ export const CareerSection: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openModalFor(job)}
+                  <a
+                    href={`/career/apply/${job.id}`}
                     className="ta-car-apply-btn"
+                    style={{ textDecoration: "none" }}
                   >
                     <span>Apply Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
                 </div>
               ))}
 
@@ -282,14 +223,14 @@ export const CareerSection: React.FC = () => {
                     how you&apos;d contribute — we&apos;ll reach out if there&apos;s a fit.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openModalFor(null)}
+                <a
+                  href="/career/apply/general"
                   className="ta-car-apply-btn"
+                  style={{ textDecoration: "none" }}
                 >
                   <span>Apply now</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -318,82 +259,6 @@ export const CareerSection: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Job Application Modal */}
-      {(applyJob || openGeneralModal) && (
-        <div className="ta-car-modal-overlay" onClick={closeModal}>
-          <div className="ta-car-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="ta-car-modal-head">
-              <div>
-                <h3>Apply for {applyJob ? applyJob.title : "Open Role"}</h3>
-                <p>Submit your details and resume below.</p>
-              </div>
-              <button type="button" onClick={closeModal} aria-label="Close modal">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleApplySubmit} className="ta-cnt-form">
-              <div className="ta-cnt-field">
-                <input
-                  type="text"
-                  required
-                  placeholder="Full Name *"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </div>
-              <div className="ta-cnt-field">
-                <input
-                  type="email"
-                  required
-                  placeholder="Email *"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="ta-cnt-field">
-                <input
-                  type="tel"
-                  placeholder="Phone Number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-              <div className="ta-cnt-field">
-                <textarea
-                  rows={3}
-                  placeholder="Cover Note / Portfolio URL"
-                  value={coverNote}
-                  onChange={(e) => setCoverNote(e.target.value)}
-                />
-              </div>
-              <label className="ta-car-upload-label">
-                <Upload className="w-4 h-4 text-[#F26A1B]" />
-                <span>{resumeFile ? resumeFile.name : "Upload Resume (PDF/DOCX)"}</span>
-                <input
-                  type="file"
-                  accept=".pdf,.doc,.docx"
-                  style={{ display: "none" }}
-                  onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
-                />
-              </label>
-
-              {statusMsg && (
-                <div className={`ta-cnt-feedback ${statusMsg.type === "ok" ? "is-ok" : "is-err"}`}>
-                  {statusMsg.type === "ok" && <CheckCircle2 className="w-4 h-4" />}
-                  <span>{statusMsg.text}</span>
-                </div>
-              )}
-
-              <button type="submit" disabled={submitting} className="ta-cnt-submit-btn">
-                <span>{submitting ? "Submitting..." : "Submit Application"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

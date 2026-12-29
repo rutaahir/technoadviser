@@ -1,18 +1,32 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Home,
   Layers,
   Maximize2,
+  Play,
   ShieldCheck,
   Sparkles,
   X,
   Zap,
 } from "lucide-react";
-import { fetchSaasProducts, type SaasProductItem } from "../api/homeApi";
+import {
+  fetchSaasProducts,
+  type SaasProductItem,
+  type SaasProductMediaVideo,
+} from "../api/homeApi";
+
+function extractYoutubeId(url: string): string | null {
+  const m = String(url || "").match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i
+  );
+  return m ? m[1] : null;
+}
 
 interface ProductDetailSectionProps {
   slug: string;
@@ -110,6 +124,10 @@ const ARCHITECTURE_PILLARS = [
 export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug }) => {
   const [products, setProducts] = useState<SaasProductItem[]>(DEFAULT_PRODUCTS);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [sliderPaused, setSliderPaused] = useState(false);
+  const [activeVideo, setActiveVideo] = useState<SaasProductMediaVideo | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -123,15 +141,6 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
     };
   }, []);
 
-  useEffect(() => {
-    if (!previewOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPreviewOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [previewOpen]);
-
   const normSlug = slug.trim().toLowerCase();
   const product =
     products.find(
@@ -139,6 +148,52 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
         p.id.toLowerCase() === normSlug ||
         p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === normSlug
     ) || products[0];
+
+  const slideImages = useMemo(() => {
+    const imgs = (product.images || [])
+      .filter((im) => im && im.url && im.visible !== false)
+      .map((im) => im.url);
+    if (imgs.length > 0) return imgs;
+    return [product.image || "/placeholder.svg"];
+  }, [product]);
+
+  const visibleVideos = useMemo(
+    () => (product.videos || []).filter((v) => v && v.url && v.visible !== false),
+    [product]
+  );
+
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [product.id, slideImages.length]);
+
+  useEffect(() => {
+    if (slideImages.length <= 1 || sliderPaused || previewOpen) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % slideImages.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [slideImages.length, sliderPaused, previewOpen]);
+
+  useEffect(() => {
+    if (!previewOpen && !activeVideo) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPreviewOpen(false);
+        setActiveVideo(null);
+      } else if (previewOpen && slideImages.length > 1) {
+        if (e.key === "ArrowLeft") {
+          setSlideIdx((prev) => (prev - 1 + slideImages.length) % slideImages.length);
+        } else if (e.key === "ArrowRight") {
+          setSlideIdx((prev) => (prev + 1) % slideImages.length);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previewOpen, activeVideo, slideImages.length]);
+
+  const currentSlide = slideImages[slideIdx % slideImages.length] || "/placeholder.svg";
 
   const others = products.filter((p) => p.id !== product.id);
   const accent = product.accent || "#F26A1B";
@@ -218,14 +273,30 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
               </div>
             </div>
 
-            {/* Interactive Browser Mockup with Hover-Scroll & Fullscreen Zoom */}
-            <div data-pdet-visual className="ta-pdet-visual-wrap">
+            {/* Interactive Browser Mockup with Image Slider & Fullscreen Zoom */}
+            <div
+              data-pdet-visual
+              className="ta-pdet-visual-wrap"
+              onMouseEnter={() => setSliderPaused(true)}
+              onMouseLeave={() => setSliderPaused(false)}
+            >
               <div
                 className="ta-pdet-visual-glow"
                 style={{ background: `radial-gradient(circle, ${accent}26 0%, transparent 70%)` }}
                 aria-hidden="true"
               />
-              <div className="ta-pdet-browser">
+              <div
+                className="ta-pdet-browser"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (slideImages.length <= 1) return;
+                  if (e.key === "ArrowLeft") {
+                    setSlideIdx((prev) => (prev - 1 + slideImages.length) % slideImages.length);
+                  } else if (e.key === "ArrowRight") {
+                    setSlideIdx((prev) => (prev + 1) % slideImages.length);
+                  }
+                }}
+              >
                 <div className="ta-pdet-browser-bar">
                   <div className="ta-pdet-dots">
                     <span style={{ background: "#EF4444" }} />
@@ -244,23 +315,161 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
                   </button>
                 </div>
                 <div
-                  className="ta-pdet-browser-viewport"
+                  className="ta-pdet-browser-viewport ta-pdet-slider-viewport"
                   onClick={() => setPreviewOpen(true)}
+                  onTouchStart={(e) => {
+                    touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (touchStartX.current === null || slideImages.length <= 1) return;
+                    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+                    touchStartX.current = null;
+                    if (Math.abs(dx) > 40) {
+                      setSlideIdx((prev) =>
+                        dx < 0
+                          ? (prev + 1) % slideImages.length
+                          : (prev - 1 + slideImages.length) % slideImages.length
+                      );
+                    }
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter") setPreviewOpen(true); }}
-                  title="Hover to scroll or click to expand"
+                  title="Click to expand"
                 >
-                  <img
-                    src={product.image || "/placeholder.svg"}
-                    alt={product.name}
-                  />
+                  {slideImages.map((src, i) => (
+                    <img
+                      key={`${src}-${i}`}
+                      src={src}
+                      alt={`${product.name} screenshot ${i + 1}`}
+                      className={`ta-pdet-slide-img ${i === slideIdx % slideImages.length ? "is-active" : ""}`}
+                    />
+                  ))}
+                  {slideImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className="ta-pdet-slide-arrow is-prev"
+                        aria-label="Previous image"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSlideIdx((prev) => (prev - 1 + slideImages.length) % slideImages.length);
+                        }}
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        className="ta-pdet-slide-arrow is-next"
+                        aria-label="Next image"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSlideIdx((prev) => (prev + 1) % slideImages.length);
+                        }}
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <div className="ta-pdet-slide-dots" onClick={(e) => e.stopPropagation()}>
+                        {slideImages.map((_, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            aria-label={`Go to slide ${i + 1}`}
+                            className={`ta-pdet-slide-dot ${i === slideIdx % slideImages.length ? "is-active" : ""}`}
+                            onClick={() => setSlideIdx(i)}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Project Videos Marquee / Row (hidden when no videos) */}
+      {visibleVideos.length > 0 && (
+        <div className="ta-pdet-videos-band">
+          <div className="ta-pdet-inner">
+            <div className="ta-pdet-sec-head">
+              <div className="ta-script" style={{ fontSize: 22, color: "#F26A1B" }}>
+                Product Walkthroughs
+              </div>
+              <h2>
+                See <span className="ta-shimmer-text">{product.name}</span> in Action
+              </h2>
+            </div>
+          </div>
+
+          {visibleVideos.length <= 3 ? (
+            <div className="ta-pdet-inner">
+              <div className="ta-pdet-vid-row">
+                {visibleVideos.map((vid, idx) => {
+                  const ytId = vid.type === "youtube" ? extractYoutubeId(vid.url) : null;
+                  return (
+                    <button
+                      key={`${vid.url}-${idx}`}
+                      type="button"
+                      className="ta-pdet-vid-card"
+                      onClick={() => setActiveVideo(vid)}
+                    >
+                      <div className="ta-pdet-vid-thumb">
+                        {ytId ? (
+                          <img
+                            src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                            alt={vid.title || product.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <video src={vid.url} muted playsInline preload="metadata" />
+                        )}
+                        <span className="ta-pdet-vid-play">
+                          <Play className="w-5 h-5" fill="#fff" />
+                        </span>
+                      </div>
+                      <div className="ta-pdet-vid-title">{vid.title || `${product.name} Demo`}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="ta-pdet-vid-marquee">
+              <div className="ta-pdet-vid-track">
+                {[...visibleVideos, ...visibleVideos].map((vid, idx) => {
+                  const ytId = vid.type === "youtube" ? extractYoutubeId(vid.url) : null;
+                  return (
+                    <button
+                      key={`${vid.url}-${idx}`}
+                      type="button"
+                      className="ta-pdet-vid-card"
+                      onClick={() => setActiveVideo(vid)}
+                    >
+                      <div className="ta-pdet-vid-thumb">
+                        {ytId ? (
+                          <img
+                            src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                            alt={vid.title || product.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <video src={vid.url} muted playsInline preload="metadata" />
+                        )}
+                        <span className="ta-pdet-vid-play">
+                          <Play className="w-5 h-5" fill="#fff" />
+                        </span>
+                      </div>
+                      <div className="ta-pdet-vid-title">{vid.title || `${product.name} Demo`}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Key Capabilities & Architecture */}
       <div className="ta-pdet-inner ta-pdet-body">
@@ -372,8 +581,66 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
           >
             <X className="w-5 h-5" />
           </button>
+          {slideImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="ta-pdet-lightbox-nav is-prev"
+                aria-label="Previous image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSlideIdx((prev) => (prev - 1 + slideImages.length) % slideImages.length);
+                }}
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                className="ta-pdet-lightbox-nav is-next"
+                aria-label="Next image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSlideIdx((prev) => (prev + 1) % slideImages.length);
+                }}
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
           <div className="ta-pdet-lightbox-inner" onClick={(e) => e.stopPropagation()}>
-            <img src={product.image || "/placeholder.svg"} alt={product.name} />
+            <img src={currentSlide} alt={product.name} />
+          </div>
+        </div>
+      )}
+
+      {/* Video Player Popup */}
+      {activeVideo && (
+        <div
+          className="ta-pdet-lightbox"
+          onClick={() => setActiveVideo(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeVideo.title || `${product.name} video`}
+        >
+          <button
+            type="button"
+            className="ta-pdet-lightbox-close"
+            onClick={() => setActiveVideo(null)}
+            aria-label="Close video"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <div className="ta-pdet-vid-modal" onClick={(e) => e.stopPropagation()}>
+            {activeVideo.type === "youtube" ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${extractYoutubeId(activeVideo.url)}?autoplay=1&rel=0`}
+                title={activeVideo.title || product.name}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <video src={activeVideo.url} controls autoPlay playsInline />
+            )}
           </div>
         </div>
       )}

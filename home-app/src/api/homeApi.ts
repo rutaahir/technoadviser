@@ -44,7 +44,7 @@ const UPDATED_STATS: HomePageData["stats"] = [
   { value: 12, suffix: "+", label: "YEARS OF EXPERIENCE" },
   { value: 600, suffix: "+", label: "PROJECTS DELIVERED" },
   { value: 99, suffix: "%", label: "CLIENT SATISFACTION" },
-  { value: 30, suffix: "+", label: "PRESENCE IN COUNTRIES" },
+  { value: 30, suffix: "+", label: "COUNTRIES SERVED" },
 ];
 
 export async function fetchHomeData(): Promise<HomePageData> {
@@ -62,23 +62,56 @@ export async function fetchHomeData(): Promise<HomePageData> {
   }
 
   if (data.hero?.cornerVisuals) {
-    data.hero.cornerVisuals = data.hero.cornerVisuals.map((cv) =>
-      cv.id === "web-dev"
-        ? {
-            ...cv,
-            title: "Web Development",
-            subtitle: "Web Development, Web Applications, APIs",
-          }
-        : cv
-    );
+    const heroImageById: Record<string, string> = {
+      "web-dev": "/client/hero/technoadviser-hero-web-dev.png",
+      "mobile-apps": "/client/hero/technoadviser-hero-mobile-apps.png",
+      "digital-marketing": "/client/hero/technoadviser-hero-digital-marketing.png",
+      "data-scraping": "/client/hero/technoadviser-hero-data-scraping.png",
+    };
+
+    data.hero.cornerVisuals = data.hero.cornerVisuals.map((cv) => {
+      const nextImg = heroImageById[cv.id] || cv.image;
+      if (cv.id === "web-dev") {
+        return {
+          ...cv,
+          title: "Web Development",
+          subtitle: "Web Development, Web Applications, APIs",
+          image: nextImg,
+        };
+      }
+      return { ...cv, image: nextImg };
+    });
+  }
+
+  if (data.hero?.orbitalIcons) {
+    data.hero.orbitalIcons = data.hero.orbitalIcons.map((orb) => {
+      if (/digital\s*marketing/i.test(orb.label || "")) {
+        return {
+          ...orb,
+          label: "Custom Portals",
+          icon: "layers",
+          href: "/service/custom-web-solution",
+        };
+      }
+      if (/e-?commerce/i.test(orb.label || "")) {
+        return {
+          ...orb,
+          label: "E-Commerce",
+        };
+      }
+      return orb;
+    });
   }
 
   data.serviceMarquee = ALL_SERVICES_MARQUEE;
   data.stats = UPDATED_STATS;
 
   if (data.ctaBand) {
-    data.ctaBand.phoneLabel = "+91 96 0129 6969";
-    data.ctaBand.phoneHref = "https://wa.me/919601296969";
+    data.ctaBand.phoneLabel = "+91 84 9091 1181";
+    data.ctaBand.phoneHref = "https://wa.me/918490911181";
+    if (data.ctaBand.primaryCta) {
+      data.ctaBand.primaryCta.label = "Send Inquiry";
+    }
   }
 
   return data;
@@ -144,6 +177,18 @@ export async function fetchReviewVideos(): Promise<
   return Array.isArray(data?.items) ? data.items : [];
 }
 
+export interface SaasProductMediaImage {
+  url: string;
+  visible?: boolean;
+}
+
+export interface SaasProductMediaVideo {
+  type: "upload" | "youtube";
+  url: string;
+  title?: string;
+  visible?: boolean;
+}
+
 export interface SaasProductItem {
   id: string;
   name: string;
@@ -152,6 +197,8 @@ export interface SaasProductItem {
   description: string;
   accent?: string;
   image?: string;
+  images?: SaasProductMediaImage[];
+  videos?: SaasProductMediaVideo[];
   demoUrl?: string;
   highlights?: string[];
 }
@@ -215,7 +262,7 @@ export async function submitQuickEnquiry(payload: {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data?.message || "Failed to send enquiry");
+    throw new Error(data?.error || data?.message || "Failed to send enquiry");
   }
   return { ok: true, message: data?.message || "Thank you! Our team will contact you shortly." };
 }

@@ -64,6 +64,11 @@ function sendFile(req, res, filePath) {
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
 
+  if (urlPath === "/favicon.ico") {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    return sendFile(req, res, path.join(ROOT, "favicon.jpg"));
+  }
+
   // Proxy /api requests to Django backend on port 5000
   if (urlPath.startsWith("/api")) {
     const proxyReq = http.request(
@@ -79,9 +84,14 @@ const server = http.createServer((req, res) => {
         proxyRes.pipe(res);
       }
     );
+    proxyReq.setTimeout(120000, () => {
+      proxyReq.destroy(new Error("API proxy timeout"));
+    });
     proxyReq.on("error", (err) => {
-      res.writeHead(502, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ message: "API proxy error", error: err.message }));
+      if (!res.headersSent) {
+        res.writeHead(502, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: "API proxy error", error: err.message }));
+      }
     });
     req.pipe(proxyReq);
     return;
@@ -107,12 +117,21 @@ const server = http.createServer((req, res) => {
     urlPath === "/service/" ||
     urlPath === "/services" ||
     urlPath === "/services/" ||
+    urlPath === "/preview/service/flutter" ||
+    urlPath === "/preview/service/flutter/" ||
+    /^\/service\/(web-scraping|app-scraping|data-mapping|data-analytics)\/?$/i.test(urlPath) ||
+    /^\/service\/(react-js-development|node-js-development)\/?$/i.test(urlPath) ||
     urlPath === "/solutions" ||
     urlPath === "/solutions/" ||
+    /^\/solutions\/[^/]+\/?$/i.test(urlPath) ||
     urlPath === "/contact-us" ||
     urlPath === "/contact-us/" ||
+    urlPath === "/products" ||
+    urlPath === "/products/" ||
+    /^\/products\/[^/]+\/?$/i.test(urlPath) ||
     urlPath === "/career" ||
     urlPath === "/career/" ||
+    /^\/career\/apply\/[^/]+\/?$/i.test(urlPath) ||
     urlPath === "/blog" ||
     urlPath === "/blog/" ||
     /^\/blog\/[^/]+\/?$/i.test(urlPath) ||

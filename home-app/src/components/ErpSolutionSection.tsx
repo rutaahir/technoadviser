@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from "react";
 import { ArrowRight, Check, Play, X } from "lucide-react";
 import solutionsDataRaw from "../data/solutionsData.json";

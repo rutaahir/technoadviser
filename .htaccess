@@ -26,7 +26,6 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^\.git - [F,L]
   RewriteRule ^index\.html$ - [L]
   RewriteRule ^home/?$ /home/index.html [L]
   RewriteRule ^about-us/?$ /home/index.html [L]
@@ -35,9 +34,12 @@
   RewriteRule ^work/?$ /home/index.html [L]
   RewriteRule ^client-reviews/?$ /home/index.html [L]
   RewriteRule ^service/?$ /home/index.html [L]
+  RewriteRule ^service/(web-scraping|app-scraping|data-mapping|data-analytics)/?$ /home/index.html [L]
+  RewriteRule ^service/(react-js-development|node-js-development)/?$ /home/index.html [L]
   RewriteRule ^solutions/?$ /home/index.html [L]
   RewriteRule ^contact-us/?$ /home/index.html [L]
   RewriteRule ^career/?$ /home/index.html [L]
+  RewriteRule ^career/apply/[^/]+/?$ /home/index.html [L]
   RewriteRule ^blog/?$ /home/index.html [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

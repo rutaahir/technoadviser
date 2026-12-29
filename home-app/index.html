@@ -18,6 +18,34 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     />
+    <script>
+      (function () {
+        try {
+          var p = window.location.pathname.replace(/\/+$/, "") || "/";
+          var isHome = p === "/" || p === "/home";
+          if (!isHome) return;
+          var force = /[?&]intro=1(?:&|$)/.test(window.location.search);
+          var reduced =
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
+          var scrolled =
+            (window.scrollY || document.documentElement.scrollTop || 0) > 10;
+          var done =
+            !force &&
+            window.sessionStorage.getItem("ta_hero_intro_3d_done") === "1";
+          if (!reduced && !hasHash && !scrolled && !done) {
+            var root = document.documentElement;
+            root.classList.add("ta-intro-pending");
+            window.setTimeout(function () {
+              if (root.classList.contains("ta-intro-pending")) {
+                root.classList.remove("ta-intro-pending");
+              }
+            }, 5200);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

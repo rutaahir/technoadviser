@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Rocket,
@@ -34,6 +35,8 @@ import { WorkPortfolioSection } from "./components/WorkPortfolioSection";
 import { ClientReviewsSection } from "./components/ClientReviewsSection";
 import { ClassicNavbar } from "./components/ClassicNavbar";
 import { ClassicFooter } from "./components/ClassicFooter";
+import { InquiryModal } from "./components/InquiryModal";
+import { HomeProductsShowcase } from "./components/HomeProductsShowcase";
 import { ServicesSection } from "./components/ServicesSection";
 import { SolutionsSection } from "./components/SolutionsSection";
 import { ProductsSection } from "./components/ProductsSection";
@@ -41,9 +44,14 @@ import { ProductDetailSection } from "./components/ProductDetailSection";
 import { StatsMarqueeSection } from "./components/StatsMarqueeSection";
 import { ContactSection } from "./components/ContactSection";
 import { CareerSection } from "./components/CareerSection";
+import { CareerApplySection } from "./components/CareerApplySection";
 import { BlogSection } from "./components/BlogSection";
 import { ErpSolutionSection } from "./components/ErpSolutionSection";
 import { FlutterServiceSection } from "./components/FlutterServiceSection";
+import { DataServiceDetailSection } from "./components/DataServiceDetailSection";
+import type { DataScrapingSlug } from "./data/dataScrapingPages";
+import { WebTechServiceSection } from "./components/WebTechServiceSection";
+import type { WebTechSlug } from "./data/webTechPages";
 import { WorkDetailSection } from "./components/WorkDetailSection";
 import { BlogDetailSection } from "./components/BlogDetailSection";
 import { LegalInfoSection } from "./components/LegalInfoSection";
@@ -54,7 +62,12 @@ import { initSmoothScroll } from "./motion/smoothScroll";
 import { initDesktopCursor } from "./motion/cursor";
 import { initTextFillAnimations } from "./motion/textFill";
 import { initGlobalRevealsAndPhysics } from "./motion/reveal";
-import { initHeroChoreography } from "./motion/hero";
+import { initHeroChoreography, startHeroAmbientOrbit } from "./motion/hero";
+import {
+  HeroIntroOverlay,
+  initHeroMouseParallax,
+  runHero3DIntro,
+} from "./components/HeroIntroOverlay";
 import { initSectionChoreography } from "./motion/sections";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -127,10 +140,20 @@ export function App() {
     typeof window !== "undefined" && /^\/contact-us\/?$/i.test(window.location.pathname);
   const isCareerPage =
     typeof window !== "undefined" && /^\/career\/?$/i.test(window.location.pathname);
+  const careerApplyMatch =
+    typeof window !== "undefined"
+      ? window.location.pathname.match(/^\/career\/apply\/([^/]+)\/?$/i)
+      : null;
   const isBlogPage =
     typeof window !== "undefined" && /^\/blog\/?$/i.test(window.location.pathname);
 
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const dataScrapingMatch = pathname.match(
+    /^\/service\/(web-scraping|app-scraping|data-mapping|data-analytics)\/?$/i
+  );
+  const webTechMatch = pathname.match(
+    /^\/service\/(react-js-development|node-js-development)\/?$/i
+  );
   const workDetailMatch = pathname.match(/^\/work\/([^/]+)\/?$/i);
   const blogDetailMatch = pathname.match(/^\/blog\/([^/]+)\/?$/i);
   const legalMatch = pathname.match(/^\/(privacy-policy|terms|cookies)\/?$/i);
@@ -145,6 +168,8 @@ export function App() {
     new URLSearchParams(window.location.search).get("manage") === "customers"
   );
   const [activeFilter, setActiveFilter] = useState("All");
+  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
+  const [inquiryDefaultService, setInquiryDefaultService] = useState("General Enquiry");
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -212,6 +237,9 @@ export function App() {
       let cleanupTextFill: (() => void) | undefined;
       let cleanupReveals: (() => void) | undefined;
       let cleanupSections: (() => void) | undefined;
+      let cleanupIntro: (() => void) | undefined;
+      let cleanupParallax: (() => void) | undefined;
+      let heroScrollCtx: gsap.Context | undefined;
 
       mm.add(
         {
@@ -226,14 +254,58 @@ export function App() {
             reduceMotion: boolean;
           };
 
-          if (cond.reduceMotion) return;
-
+          let active = true;
           const heroEl = root.querySelector<HTMLElement>("#ta-hero");
-          if (heroEl) initHeroChoreography(heroEl, cond.isDesktop);
 
-          cleanupTextFill = initTextFillAnimations(root);
-          cleanupReveals = initGlobalRevealsAndPhysics(root);
-          cleanupSections = initSectionChoreography(root, cond.isDesktop);
+          if (heroEl) {
+            cleanupIntro = runHero3DIntro({
+              heroEl,
+              isDesktop: cond.isDesktop,
+              reduceMotion: cond.reduceMotion,
+              lenis: smooth.lenis,
+              onStartOrbit: () => {
+                if (!active || cond.reduceMotion) return;
+                heroScrollCtx = gsap.context(() => {
+                  startHeroAmbientOrbit(heroEl);
+                }, root);
+              },
+              onComplete: () => {
+                if (!active || cond.reduceMotion) return;
+                const scrollInit = gsap.context(() => {
+                  initHeroChoreography(heroEl, cond.isDesktop);
+                  cleanupParallax = initHeroMouseParallax(
+                    heroEl,
+                    cond.isDesktop,
+                    cond.reduceMotion
+                  );
+                  cleanupTextFill = initTextFillAnimations(root);
+                  cleanupReveals = initGlobalRevealsAndPhysics(root);
+                  cleanupSections = initSectionChoreography(root, cond.isDesktop);
+                }, root);
+                const prevCtx = heroScrollCtx;
+                heroScrollCtx = {
+                  revert: () => {
+                    prevCtx?.revert();
+                    scrollInit.revert();
+                  },
+                } as gsap.Context;
+                ScrollTrigger.sort();
+                ScrollTrigger.refresh();
+              },
+            });
+          } else if (!cond.reduceMotion) {
+            cleanupTextFill = initTextFillAnimations(root);
+            cleanupReveals = initGlobalRevealsAndPhysics(root);
+            cleanupSections = initSectionChoreography(root, cond.isDesktop);
+            ScrollTrigger.refresh();
+          }
+
+          return () => {
+            active = false;
+            cleanupIntro?.();
+            cleanupParallax?.();
+            heroScrollCtx?.revert();
+          };
         }
       );
 
@@ -409,6 +481,26 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           <FlutterServiceSection />
         </div>
+      ) : dataScrapingMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <DataServiceDetailSection
+            slug={dataScrapingMatch[1].toLowerCase() as DataScrapingSlug}
+            onOpenInquiry={(svc) => {
+              setInquiryDefaultService(svc);
+              setInquiryModalOpen(true);
+            }}
+          />
+        </div>
+      ) : webTechMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <WebTechServiceSection
+            slug={webTechMatch[1].toLowerCase() as WebTechSlug}
+            onOpenInquiry={(svc) => {
+              setInquiryDefaultService(svc);
+              setInquiryModalOpen(true);
+            }}
+          />
+        </div>
       ) : solutionDetailMatch ? (
         <div style={{ paddingTop: 68 }}>
           <ErpSolutionSection slug={solutionDetailMatch[1]} />
@@ -428,6 +520,10 @@ export function App() {
       ) : isContactPage ? (
         <div style={{ paddingTop: 68 }}>
           <ContactSection />
+        </div>
+      ) : careerApplyMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <CareerApplySection jobId={careerApplyMatch[1]} />
         </div>
       ) : isCareerPage ? (
         <div style={{ paddingTop: 68 }}>
@@ -453,11 +549,14 @@ export function App() {
         </div>
       ) : (
         <>
+          <HeroIntroOverlay wordmark={brand.wordmark} />
           {/* SECTION 1 — Pinned Hero */}
           <div className="ta-pin-wrap">
             <section id="ta-hero" className="ta-hero">
-              <div data-hero-wordmark className="ta-hero-wordmark" aria-hidden="true">
-                {brand.wordmark}
+              <div data-hero-wordmark-parallax className="ta-hero-wordmark-parallax">
+                <div data-hero-wordmark className="ta-hero-wordmark">
+                  {brand.wordmark}
+                </div>
               </div>
 
               {/* 4 Corner 3D Visuals */}
@@ -507,14 +606,25 @@ export function App() {
 
                   <h1 className="ta-hero-title">
                     {hero.headlineLines.map((line, i) => (
-                      <div key={line}>
+                      <div key={line} className="ta-hero-title-row">
                         {i === hero.highlightLineIndex ? (
                           <>
-                            <span className="ta-shimmer-text">{line}</span>
+                            <span className="ta-hero-title-mask">
+                              <span
+                                data-hero-title-line
+                                className="ta-hero-title-line ta-shimmer-text"
+                              >
+                                {line}
+                              </span>
+                            </span>
                             <span className="ta-code-pill">{hero.inlineCodePill}</span>
                           </>
                         ) : (
-                          line
+                          <span className="ta-hero-title-mask">
+                            <span data-hero-title-line className="ta-hero-title-line">
+                              {line}
+                            </span>
+                          </span>
                         )}
                       </div>
                     ))}
@@ -551,7 +661,7 @@ export function App() {
 
                   <p className="ta-hero-desc">{hero.description}</p>
 
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+                  <div data-hero-ctas style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                     <a
                       href={hero.primaryCta.href}
                       data-magnetic
@@ -574,7 +684,8 @@ export function App() {
 
                 {/* Right Large Realistic Photo Cards Orbit (no whole-circle hover tilt) */}
                 <div className="ta-hero-hub-wrap">
-                  <div data-hero-hub className="ta-hero-hub">
+                  <div data-hero-hub-parallax className="ta-hero-hub-parallax">
+                    <div data-hero-hub className="ta-hero-hub">
                     <div className="ta-orbit-aura" aria-hidden="true" />
                     <div data-hero-ring-outer className="ta-orbit-ring-outer">
                       {[22, 68, 112, 158, 202, 248, 292, 338].map((deg) => {
@@ -603,16 +714,22 @@ export function App() {
                             style={{ left: `${x}%`, top: `${y}%` }}
                             title={orb.label}
                           >
-                            <span
-                              className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
-                            >
+                            <span data-hero-card-pop className="ta-orbit-card-pop">
                               <span
-                                className="ta-orbit-icon-badge"
-                                style={{ background: orb.color }}
+                                className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
                               >
-                                <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
+                                <span
+                                  className="ta-orbit-icon-badge"
+                                  style={{ background: orb.color }}
+                                >
+                                  <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
+                                </span>
+                                <span
+                                  className={`ta-orbit-pill-label${/e-?commerce/i.test(orb.label || "") ? " ta-orbit-pill-label--nowrap" : ""}`}
+                                >
+                                  {orb.label}
+                                </span>
                               </span>
-                              <span className="ta-orbit-pill-label">{orb.label}</span>
                             </span>
                           </a>
                         );
@@ -628,6 +745,7 @@ export function App() {
                       />
                     </div>
                   </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -639,6 +757,9 @@ export function App() {
             stats={stats}
             statsQuote={statsQuote}
           />
+
+          {/* Swapable SaaS Products Showcase Below Stats */}
+          <HomeProductsShowcase />
 
           {/* SECTION 3 — Pinned Industry Solutions */}
           <section id="ta-solutions" className="ta-solutions">
@@ -916,6 +1037,25 @@ export function App() {
                 <span data-portfolio-progress className="ta-portfolio-progress-fill" />
               </div>
 
+              <div className="ta-portfolio-down-wrap">
+                <button
+                  type="button"
+                  className="ta-portfolio-down-btn"
+                  aria-label="Scroll down to next section"
+                  onClick={() => {
+                    const next = document.getElementById("ta-customers");
+                    if (next) {
+                      next.scrollIntoView({ behavior: "smooth", block: "start" });
+                    } else {
+                      window.scrollBy({ top: window.innerHeight * 0.75, behavior: "smooth" });
+                    }
+                  }}
+                >
+                  <span className="ta-portfolio-down-ring" aria-hidden="true" />
+                  <ChevronDown className="ta-portfolio-down-ico w-5 h-5" />
+                </button>
+              </div>
+
               <div className="ta-mob-slider-nav">
                 <button
                   type="button"
@@ -1051,14 +1191,15 @@ export function App() {
             <p className="ta-cta-desc">{ctaBand.headline}</p>
 
             <div className="ta-cta-actions">
-              <a
-                href={ctaBand.primaryCta.href}
+              <button
+                type="button"
+                onClick={() => setInquiryModalOpen(true)}
                 data-magnetic
                 className="ta-cta-btn-orange ta-cta-glow"
               >
                 <Send className="w-4 h-4" />
-                <span>{ctaBand.primaryCta.label}</span>
-              </a>
+                <span>Send Inquiry</span>
+              </button>
 
               <a
                 href={ctaBand.phoneHref}
@@ -1066,7 +1207,7 @@ export function App() {
                 rel="noopener noreferrer"
                 data-magnetic
                 className="ta-cta-btn-phone"
-                aria-label="Chat on WhatsApp +91 96 0129 6969"
+                aria-label="Chat on WhatsApp +91 84 9091 1181"
               >
                 <span className="ta-phone-wiggle" style={{ display: "inline-flex", alignItems: "center" }}>
                   <svg
@@ -1111,6 +1252,13 @@ export function App() {
       >
         <Rocket className="w-5 h-5" />
       </button>
+
+      {/* Inquiry Popup Modal */}
+      <InquiryModal
+        open={inquiryModalOpen}
+        onClose={() => setInquiryModalOpen(false)}
+        defaultService={inquiryDefaultService}
+      />
 
       {/* Floating Canvas Presenter + 3-Tab Contact Hub */}
       <Suspense fallback={null}>

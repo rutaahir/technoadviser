@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import {
   ArrowRight,
   Building2,
+  CheckCircle2,
   ClipboardList,
   Download,
   FolderKanban,
   Globe,
   Handshake,
   Headset,
+  Loader2,
   Mail,
   MessageCircle,
   Phone,
+  Send,
   User,
   Volume2,
   VolumeX,
@@ -21,6 +24,7 @@ import {
   TECHNO_GUIDE_CONFIG,
   type TechnoGuideConfig,
 } from "../config/techno-guide.config";
+import { submitQuickEnquiry } from "../api/homeApi";
 
 type GuideState =
   | "HIDDEN_PRE"
@@ -53,11 +57,57 @@ function isStudioBgPixel(r: number, g: number, b: number): boolean {
   return isWhite || isGreen;
 }
 
+function WhatsAppSvg({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="#25D366" />
+      <path
+        fill="#FFFFFF"
+        d="M16 6.8a9.1 9.1 0 0 0-7.85 13.72L7 25l4.6-1.18A9.1 9.1 0 1 0 16 6.8Zm5.24 12.9c-.22.62-1.28 1.18-1.78 1.25-.46.07-1.05.1-1.7-.1-.4-.13-.9-.3-1.54-.58-2.7-1.17-4.46-3.9-4.6-4.08-.13-.18-1.1-1.46-1.1-2.79s.7-1.98.95-2.25c.25-.27.55-.34.73-.34h.53c.17 0 .4-.06.62.47.22.54.76 1.86.83 2 .07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.54.15.27.68 1.12 1.46 1.81 1 .9 1.84 1.18 2.11 1.31.27.13.42.11.58-.07.15-.18.67-.78.85-1.05.18-.27.36-.22.6-.13.25.09 1.56.74 1.83.87.27.14.44.2.5.31.07.11.07.65-.15 1.27Z"
+      />
+    </svg>
+  );
+}
+
+function RealisticPhoneSvg({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="#F26A1B" />
+      <path
+        fill="#FFFFFF"
+        d="M22.2 19.6c-.8-.6-1.8-.9-2.7-.3l-.9.6c-.5.3-1.1.3-1.6 0-1.6-.9-3-2.3-3.9-3.9-.3-.5-.3-1.1 0-1.6l.6-.9c.6-.9.3-1.9-.3-2.7l-.9-1.2c-.6-.8-1.7-.9-2.5-.2-.9.8-1.5 1.9-1.5 3.1 0 5.9 4.8 10.7 10.7 10.7 1.2 0 2.3-.6 3.1-1.5.7-.8.6-1.9-.2-2.5l-.9-.6Z"
+      />
+    </svg>
+  );
+}
+
+const GUIDE_SERVICE_OPTIONS = [
+  "General Enquiry",
+  "Web Development",
+  "E-Commerce Solutions",
+  "Mobile Application",
+  "Data Scraping & Analytics",
+  "Digital Marketing & SEO",
+  "Custom Software / ERP / CRM",
+  "UI / UX Design",
+  "Dedicated Team / Hire Experts",
+  "Annual Maintenance Contract",
+];
+
 export function TechnoGuide({
   config = TECHNO_GUIDE_CONFIG,
 }: {
   config?: TechnoGuideConfig;
 }) {
+  const [panelTab, setPanelTab] = useState<"talk" | "inquiry">("talk");
+  const [inqName, setInqName] = useState("");
+  const [inqEmail, setInqEmail] = useState("");
+  const [inqPhone, setInqPhone] = useState("");
+  const [inqService, setInqService] = useState("General Enquiry");
+  const [inqMessage, setInqMessage] = useState("");
+  const [inqSubmitting, setInqSubmitting] = useState(false);
+  const [inqError, setInqError] = useState<string | null>(null);
+  const [inqSuccess, setInqSuccess] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const presenterRef = useRef<HTMLCanvasElement | null>(null) as unknown as React.MutableRefObject<HTMLDivElement | null>;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -729,62 +779,280 @@ export function TechnoGuide({
             })}
           </div>
 
-          {/* Main Frosted Let's Talk Card */}
+          {/* Main Frosted Let's Talk / Send Inquiry Card */}
           <div data-fab-anim className="ta-fab-talk-card">
-            <div className="ta-fab-talk-head">
-              <MessageCircle className="w-4 h-4 text-[#F26A1B]" />
-              <span>LET&apos;S TALK</span>
+            <div className="ta-fab-talk-tabs" role="tablist" aria-label="Contact options">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={panelTab === "talk"}
+                className={`ta-fab-talk-tab ${panelTab === "talk" ? "is-active" : ""}`}
+                onClick={() => setPanelTab("talk")}
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>LET&apos;S TALK</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={panelTab === "inquiry"}
+                className={`ta-fab-talk-tab ${panelTab === "inquiry" ? "is-active" : ""}`}
+                onClick={() => {
+                  setInqError(null);
+                  setInqSuccess(null);
+                  setPanelTab("inquiry");
+                }}
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>SEND INQUIRY</span>
+              </button>
             </div>
 
-            <div className="ta-fab-talk-rows">
-              <div className="ta-fab-talk-row">
-                <span className="ta-fab-talk-ico">
-                  <Phone className="w-3.5 h-3.5 text-[#F26A1B]" />
-                </span>
-                <div>
-                  <div className="ta-fab-talk-label">Phone</div>
-                  <div className="ta-fab-talk-phones">
-                    <a href="tel:+918490911181">Sales: +91 84 9091 1181</a>
-                    <a href="tel:+917945927828">Admin: +91 79 4592 7828</a>
-                    <a href="tel:+919601296969">Career: +91 96 0129 6969</a>
+            {panelTab === "talk" ? (
+              <>
+                <div className="ta-fab-talk-rows">
+                  <div className="ta-fab-talk-row">
+                    <span className="ta-fab-talk-ico">
+                      <Phone className="w-3.5 h-3.5 text-[#F26A1B]" />
+                    </span>
+                    <div style={{ flex: 1 }}>
+                      <div className="ta-fab-talk-label">Phone</div>
+                      <div className="ta-fab-talk-phones">
+                        {/* Sales: hover reveals Call + WhatsApp realistic icons */}
+                        <div className="ta-fab-phone-line">
+                          <a href="tel:+918490911181" className="ta-fab-phone-txt">
+                            Sales: +91 84 9091 1181
+                          </a>
+                          <span className="ta-fab-phone-actions">
+                            <a
+                              href="tel:+918490911181"
+                              className="ta-fab-ico-pill is-call"
+                              aria-label="Call Sales +91 84 9091 1181"
+                              title="Call Sales"
+                            >
+                              <RealisticPhoneSvg className="w-6 h-6" />
+                            </a>
+                            <a
+                              href="https://wa.me/918490911181"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ta-fab-ico-pill is-wa"
+                              aria-label="WhatsApp Sales +91 84 9091 1181"
+                              title="WhatsApp Sales"
+                            >
+                              <WhatsAppSvg className="w-6 h-6" />
+                            </a>
+                          </span>
+                        </div>
+
+                        {/* Admin: hover reveals Call icon */}
+                        <div className="ta-fab-phone-line">
+                          <a href="tel:+917945927828" className="ta-fab-phone-txt">
+                            Admin: +91 79 4592 7828
+                          </a>
+                          <span className="ta-fab-phone-actions">
+                            <a
+                              href="tel:+917945927828"
+                              className="ta-fab-ico-pill is-call"
+                              aria-label="Call Admin +91 79 4592 7828"
+                              title="Call Admin"
+                            >
+                              <RealisticPhoneSvg className="w-6 h-6" />
+                            </a>
+                          </span>
+                        </div>
+
+                        {/* Career: hover reveals Call + WhatsApp icons */}
+                        <div className="ta-fab-phone-line">
+                          <a href="tel:+919601296969" className="ta-fab-phone-txt">
+                            Career: +91 96 0129 6969
+                          </a>
+                          <span className="ta-fab-phone-actions">
+                            <a
+                              href="tel:+919601296969"
+                              className="ta-fab-ico-pill is-call"
+                              aria-label="Call Career +91 96 0129 6969"
+                              title="Call Career"
+                            >
+                              <RealisticPhoneSvg className="w-6 h-6" />
+                            </a>
+                            <a
+                              href="https://wa.me/919601296969"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ta-fab-ico-pill is-wa"
+                              aria-label="WhatsApp Career +91 96 0129 6969"
+                              title="WhatsApp Career"
+                            >
+                              <WhatsAppSvg className="w-6 h-6" />
+                            </a>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ta-fab-talk-row">
+                    <span className="ta-fab-talk-ico">
+                      <Mail className="w-3.5 h-3.5 text-[#F26A1B]" />
+                    </span>
+                    <div>
+                      <div className="ta-fab-talk-label">Email</div>
+                      <a href="mailto:info@technoadviser.com" className="ta-fab-talk-email">
+                        info@technoadviser.com
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="ta-fab-talk-row">
+                    <span className="ta-fab-talk-ico">
+                      <Globe className="w-3.5 h-3.5 text-[#F26A1B]" />
+                    </span>
+                    <div>
+                      <div className="ta-fab-talk-label">We also represent at</div>
+                      <div className="ta-fab-talk-countries">
+                        USA | UK | Australia | Moldova | Morocco | UAE | Oman | Spain | Norway |
+                        Brazil | Germany | France
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="ta-fab-talk-row">
-                <span className="ta-fab-talk-ico">
-                  <Mail className="w-3.5 h-3.5 text-[#F26A1B]" />
-                </span>
-                <div>
-                  <div className="ta-fab-talk-label">Email</div>
-                  <a href="mailto:info@technoadviser.com" className="ta-fab-talk-email">
-                    info@technoadviser.com
-                  </a>
-                </div>
+                <button
+                  type="button"
+                  className="ta-fab-talk-cta"
+                  onClick={() => {
+                    setInqError(null);
+                    setInqSuccess(null);
+                    setPanelTab("inquiry");
+                  }}
+                >
+                  <span>Send Contact Inquiry</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </>
+            ) : inqSuccess ? (
+              <div className="ta-fab-inq-success">
+                <CheckCircle2 className="w-9 h-9 text-[#16A34A]" />
+                <h4>Inquiry Sent!</h4>
+                <p>{inqSuccess}</p>
+                <button
+                  type="button"
+                  className="ta-fab-talk-cta"
+                  onClick={() => {
+                    setInqSuccess(null);
+                    setPanelTab("talk");
+                  }}
+                >
+                  <span>Back to Let&apos;s Talk</span>
+                </button>
               </div>
-
-              <div className="ta-fab-talk-row">
-                <span className="ta-fab-talk-ico">
-                  <Globe className="w-3.5 h-3.5 text-[#F26A1B]" />
-                </span>
-                <div>
-                  <div className="ta-fab-talk-label">We also represent at</div>
-                  <div className="ta-fab-talk-countries">
-                    USA | UK | Australia | Moldova | Morocco | UAE | Oman | Spain | Norway |
-                    Brazil | Germany | France
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <a
-              href="/contact-us"
-              className="ta-fab-talk-cta"
-              onClick={() => setGuideState("FAB_ONLY")}
-            >
-              <span>Full contact form &amp; map</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
+            ) : (
+              <form
+                className="ta-fab-inq-form"
+                noValidate
+                onSubmit={async (e: FormEvent) => {
+                  e.preventDefault();
+                  setInqError(null);
+                  const payload = {
+                    name: inqName.trim(),
+                    email: inqEmail.trim(),
+                    phone: inqPhone.trim(),
+                    service: inqService.trim() || "General Enquiry",
+                    message: inqMessage.trim(),
+                  };
+                  if (!payload.name || !payload.email || !payload.phone || !payload.message) {
+                    setInqError("Please fill all required fields.");
+                    return;
+                  }
+                  setInqSubmitting(true);
+                  try {
+                    const res = await submitQuickEnquiry(payload);
+                    setInqSuccess(res.message || "Thank you! Your inquiry has been sent.");
+                    setInqName("");
+                    setInqEmail("");
+                    setInqPhone("");
+                    setInqService("General Enquiry");
+                    setInqMessage("");
+                  } catch (err) {
+                    setInqError(
+                      err instanceof Error ? err.message : "Failed to send inquiry."
+                    );
+                  } finally {
+                    setInqSubmitting(false);
+                  }
+                }}
+              >
+                <label className="ta-fab-inq-field">
+                  <span>Full Name *</span>
+                  <input
+                    type="text"
+                    value={inqName}
+                    onChange={(e) => setInqName(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="ta-fab-inq-field">
+                  <span>Email *</span>
+                  <input
+                    type="email"
+                    value={inqEmail}
+                    onChange={(e) => setInqEmail(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="ta-fab-inq-field">
+                  <span>Phone / WhatsApp *</span>
+                  <input
+                    type="tel"
+                    value={inqPhone}
+                    onChange={(e) => setInqPhone(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className="ta-fab-inq-field">
+                  <span>Service *</span>
+                  <select
+                    value={inqService}
+                    onChange={(e) => setInqService(e.target.value)}
+                    required
+                  >
+                    {GUIDE_SERVICE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ta-fab-inq-field">
+                  <span>Message *</span>
+                  <textarea
+                    rows={2}
+                    value={inqMessage}
+                    onChange={(e) => setInqMessage(e.target.value)}
+                    required
+                  />
+                </label>
+                {inqError && <div className="ta-fab-inq-err">{inqError}</div>}
+                <button
+                  type="submit"
+                  className="ta-fab-talk-cta"
+                  disabled={inqSubmitting}
+                >
+                  {inqSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Submit Inquiry</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}

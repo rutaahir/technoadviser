@@ -43,9 +43,9 @@ interface ClassicNavbarProps {
 const TOP_LINKS = [
   { label: "Home", href: "/", menu: null as "about" | "services" | "solutions" | null },
   { label: "About US", href: "/about-us", menu: "about" as const },
+  { label: "Products", href: "/products", menu: null },
   { label: "Services", href: "/service", menu: "services" as const },
   { label: "Solutions", href: "/solutions", menu: "solutions" as const },
-  { label: "Products", href: "/products", menu: null },
   { label: "Career", href: "/career", menu: null },
   { label: "Blog", href: "/blog", menu: null },
 ];
@@ -87,6 +87,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   "ai-ml": Activity,
   codeigniter: Code2,
   python: Code2,
+  "react js": Code2,
+  "node js": Code2,
   woocommerce: ShoppingCart,
   magento: ShoppingCart,
   shopify: ShoppingCart,
@@ -129,6 +131,8 @@ const SERVICE_COLUMNS = [
           { label: "AI-ML", href: "/service/aiml-development" },
           { label: "CodeIgniter", href: "/service/codeigniter-development" },
           { label: "python", href: "/service/python-development" },
+          { label: "React JS", href: "/service/react-js-development" },
+          { label: "Node JS", href: "/service/node-js-development" },
         ],
       },
       {

@@ -142,12 +142,12 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
     return () => window.clearInterval(timer);
   }, [totalReviews, reviewHovered]);
 
-  // Auto-rotate Video Slider every 6.5s (paused on hover or while actively playing)
+  // Auto-rotate Video Slider every 4.2s (paused on hover or while actively playing)
   useEffect(() => {
     if (totalVideos <= 1 || videoHovered || isPlaying) return;
     const timer = window.setInterval(() => {
       setVideoIndex((i) => (i + 1) % totalVideos);
-    }, 6500);
+    }, 4200);
     return () => window.clearInterval(timer);
   }, [totalVideos, videoHovered, isPlaying]);
 
@@ -170,13 +170,16 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
       setCurrentSec((prev) => {
         if (prev + 1 >= totalDurationSec) {
           setIsPlaying(false);
+          if (totalVideos > 1) {
+            setVideoIndex((i) => (i + 1) % totalVideos);
+          }
           return 0;
         }
         return prev + 1;
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, activeVideo?.videoUrl, totalDurationSec]);
+  }, [isPlaying, activeVideo?.videoUrl, totalDurationSec, totalVideos]);
 
   const handleTogglePlay = () => {
     if (activeVideo?.videoUrl && videoRef.current) {
@@ -412,7 +415,12 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                     onTimeUpdate={() => {
                       if (videoRef.current) setCurrentSec(videoRef.current.currentTime);
                     }}
-                    onEnded={() => setIsPlaying(false)}
+                    onEnded={() => {
+                      setIsPlaying(false);
+                      if (totalVideos > 1) {
+                        setVideoIndex((i) => (i + 1) % totalVideos);
+                      }
+                    }}
                     className="ta-testi-video-media"
                   />
                 ) : (

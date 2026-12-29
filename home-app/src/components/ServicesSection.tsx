@@ -78,6 +78,20 @@ export const SERVICES_LIST: ServiceItem[] = [
     tone: "#0D9488",
   },
   {
+    title: "React JS Development",
+    desc: "Single-page applications, reusable UI components, dashboards, and PWAs.",
+    href: "/service/react-js-development",
+    icon: Code2,
+    tone: "#0284C7",
+  },
+  {
+    title: "Node JS Development",
+    desc: "Scalable REST and GraphQL APIs, real-time apps, and microservice backends.",
+    href: "/service/node-js-development",
+    icon: Cpu,
+    tone: "#16A34A",
+  },
+  {
     title: "AI / ML Development",
     desc: "Intelligent automation, predictive analytics, and custom LLM integrations.",
     href: "/service/ai-ml-development",

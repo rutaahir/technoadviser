@@ -41,7 +41,51 @@ const COUNTRY_ISO_FALLBACK: Record<string, string> = {
   qatar: "qa", qa: "qa",
   "new zealand": "nz", nz: "nz",
   "south africa": "za", za: "za",
+  congo: "cg", cg: "cg", "republic of the congo": "cg",
+  "dr congo": "cd", drc: "cd", cd: "cd", "democratic republic of the congo": "cd",
 };
+
+const ISO_TO_FULL_COUNTRY: Record<string, string> = {
+  in: "India",
+  us: "United States",
+  gb: "United Kingdom",
+  ae: "United Arab Emirates",
+  au: "Australia",
+  ca: "Canada",
+  de: "Germany",
+  fr: "France",
+  es: "Spain",
+  it: "Italy",
+  nl: "Netherlands",
+  no: "Norway",
+  se: "Sweden",
+  ch: "Switzerland",
+  br: "Brazil",
+  om: "Oman",
+  md: "Moldova",
+  ma: "Morocco",
+  sg: "Singapore",
+  jp: "Japan",
+  cn: "China",
+  kr: "South Korea",
+  sa: "Saudi Arabia",
+  qa: "Qatar",
+  nz: "New Zealand",
+  za: "South Africa",
+  cg: "Republic of the Congo",
+  cd: "DR Congo",
+};
+
+function normalizeCountryName(country?: string | null): string {
+  if (!country) return "";
+  const trimmed = country.trim();
+  if (!trimmed) return "";
+  const iso = COUNTRY_ISO_FALLBACK[trimmed.toLowerCase()];
+  if (iso && ISO_TO_FULL_COUNTRY[iso]) {
+    return ISO_TO_FULL_COUNTRY[iso];
+  }
+  return trimmed;
+}
 
 function resolveCountryFlagUrl(country?: string | null, countryFlag?: string | null): string | null {
   if (countryFlag && countryFlag.trim()) return countryFlag.trim();
@@ -71,12 +115,10 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
   const countries = useMemo(() => {
     const set = new Set<string>();
     projects.forEach((p) => {
-      if (p.country) {
-        const trimmed = p.country.trim();
-        if (trimmed) set.add(trimmed);
-      }
+      const full = normalizeCountryName(p.country);
+      if (full) set.add(full);
     });
-    return ["All", ...Array.from(set)];
+    return ["All", ...Array.from(set).sort((a, b) => a.localeCompare(b))];
   }, [projects]);
 
   const filtered = useMemo(() => {
@@ -87,7 +129,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
         if (!cats.includes(selectedCategory.toLowerCase())) return false;
       }
       if (selectedCountry !== "All") {
-        if ((p.country || "").trim().toLowerCase() !== selectedCountry.toLowerCase()) return false;
+        const full = normalizeCountryName(p.country).toLowerCase();
+        if (full !== selectedCountry.toLowerCase()) return false;
       }
       if (q) {
         const hay = `${p.title} ${p.description || ""} ${p.description_title || ""} ${p.category || ""} ${p.tags || ""}`.toLowerCase();

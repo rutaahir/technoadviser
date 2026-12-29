@@ -100,6 +100,8 @@ STATIC_URL = "/static/"
 UPLOADS_DIR = Path(
     os.environ.get("UPLOADS_DIR", str(BASE_DIR.parent / "uploads"))
 ).resolve()
+DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
 
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or 587)

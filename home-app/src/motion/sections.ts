@@ -153,7 +153,24 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
     const cards = Array.from(trackEl.querySelectorAll<HTMLElement>("[data-portfolio-card]"));
     const progressFill = portfolioEl.querySelector<HTMLElement>("[data-portfolio-progress]");
 
-    if (isDesktop && getScrollDist() > 40) {
+    gsap.fromTo(
+      cards,
+      { y: 28, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: portfolioEl,
+          start: "top 82%",
+          toggleActions: "play none none none",
+        },
+      }
+    );
+
+    if (isDesktop) {
       const updateCenterFocus = () => {
         const vpCenter = window.innerWidth / 2;
         cards.forEach((card) => {
@@ -161,8 +178,8 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
           const cardCenter = r.left + r.width / 2;
           const dist = Math.abs(cardCenter - vpCenter);
           const norm = Math.min(dist / (window.innerWidth * 0.5), 1);
-          const scale = 1.03 - norm * 0.06; // 1.03 -> 0.97
-          const y = -4 + norm * 8; // -4px -> +4px
+          const scale = 1.03 - norm * 0.06;
+          const y = -4 + norm * 8;
           gsap.set(card, {
             scale,
             y,
@@ -171,44 +188,69 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
         });
       };
 
-      gsap.to(trackEl, {
-        x: () => -getScrollDist(),
-        ease: "none",
-        force3D: true,
-        scrollTrigger: {
-          trigger: portfolioEl,
-          start: "top top",
-          end: () => "+=" + Math.max(window.innerHeight * 1.1, getScrollDist() * 0.9),
-          pin: true,
-          scrub: 1.5,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            updateCenterFocus();
-            if (progressFill) {
-              gsap.set(progressFill, { scaleX: Math.max(0.06, self.progress), transformOrigin: "left center" });
-            }
-          },
-        },
-      });
-      updateCenterFocus();
-    } else {
-      gsap.fromTo(
-        cards,
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: portfolioEl,
-            start: "top 82%",
-            toggleActions: "play none none none",
-          },
+      let targetX = 0;
+      let isHovered = false;
+      const syncProgress = () => {
+        const maxDist = getScrollDist();
+        if (progressFill && maxDist > 0) {
+          gsap.set(progressFill, {
+            scaleX: Math.max(0.06, Math.min(1, targetX / maxDist)),
+            transformOrigin: "left center",
+          });
         }
-      );
+      };
+
+      const quickX = gsap.quickTo(trackEl, "x", {
+        duration: 0.45,
+        ease: "power3.out",
+        onUpdate: updateCenterFocus,
+      });
+
+      const onEnter = () => {
+        isHovered = true;
+        portfolioEl.classList.add("is-hover-horizontal");
+      };
+
+      const onLeave = () => {
+        isHovered = false;
+        portfolioEl.classList.remove("is-hover-horizontal");
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        if (!isHovered && !portfolioEl.matches(":hover")) return;
+        const maxDist = getScrollDist();
+        if (maxDist <= 40) return;
+
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(delta) < 0.5) return;
+
+        const atStart = targetX <= 0.5 && delta < 0;
+        const atEnd = targetX >= maxDist - 0.5 && delta > 0;
+        if (atStart || atEnd) {
+          // Allow vertical page scrolling once horizontal bounds are reached
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        targetX = Math.max(0, Math.min(maxDist, targetX + delta * 1.15));
+        quickX(-targetX);
+        syncProgress();
+      };
+
+      portfolioEl.addEventListener("pointerenter", onEnter, { passive: true });
+      portfolioEl.addEventListener("pointerleave", onLeave, { passive: true });
+      portfolioEl.addEventListener("wheel", onWheel, { passive: false });
+      updateCenterFocus();
+      syncProgress();
+
+      cleanups.push(() => {
+        portfolioEl.classList.remove("is-hover-horizontal");
+        portfolioEl.removeEventListener("pointerenter", onEnter);
+        portfolioEl.removeEventListener("pointerleave", onLeave);
+        portfolioEl.removeEventListener("wheel", onWheel);
+        gsap.set(trackEl, { clearProps: "transform" });
+      });
     }
   }
 

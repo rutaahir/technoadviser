@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 from core.permissions import require_permission
 from core.serialization import format_iso_datetime
-from core.uploads import UploadValidationError, save_uploaded_image
+from core.uploads import UploadValidationError, save_uploaded_image, save_uploaded_video
 
 
 def _dictfetchall(cur) -> list[dict]:
@@ -26,8 +26,16 @@ def _normalize_thumb(url):
     return url
 
 
+def _project_slug(title: str | None) -> str:
+    s = re.sub(r"\d+", " ", str(title or "").lower())
+    s = re.sub(r"[^a-z]+", "-", s).strip("-")
+    s = re.sub(r"-{2,}", "-", s)
+    return s or "project"
+
+
 def _normalize_project(row: dict) -> dict:
     out = dict(row)
+    out["slug"] = _project_slug(out.get("title"))
     out["thumbnail_url"] = _normalize_thumb(out.get("thumbnail_url"))
     out["country_flag"] = _normalize_thumb(out.get("country_flag"))
     if "created_at" in out:
@@ -92,11 +100,14 @@ def portfolio_root_view(request):
     gallery_files = request.FILES.getlist("gallery_images")
     try:
         thumb_url = (
-            f"/api/uploads/images/{save_uploaded_image(thumb_files[0])}"
+            f"/api/uploads/images/{save_uploaded_image(thumb_files[0], prefix_name=title)}"
             if thumb_files
             else (body.get("thumbnail_url") or None)
         )
-        uploaded_gallery = [f"/api/uploads/images/{save_uploaded_image(f)}" for f in gallery_files]
+        uploaded_gallery = [
+            f"/api/uploads/images/{save_uploaded_image(f, prefix_name=f'{title}-gallery')}"
+            for f in gallery_files
+        ]
     except UploadValidationError as exc:
         return Response({"message": str(exc)}, status=400)
 
@@ -191,11 +202,19 @@ def portfolio_reorder_view(request):
 def portfolio_detail_view(request, project_id):
     if request.method == "GET":
         with connection.cursor() as cur:
-            cur.execute(
-                "SELECT * FROM portfolio_projects WHERE id = %s AND status = 'published' LIMIT 1",
-                [project_id],
-            )
-            rows = _dictfetchall(cur)
+            if str(project_id).isdigit():
+                cur.execute(
+                    "SELECT * FROM portfolio_projects WHERE id = %s AND status = 'published' LIMIT 1",
+                    [project_id],
+                )
+                rows = _dictfetchall(cur)
+            else:
+                cur.execute(
+                    "SELECT * FROM portfolio_projects WHERE status = 'published' ORDER BY priority ASC, created_at DESC"
+                )
+                all_rows = _dictfetchall(cur)
+                target_slug = str(project_id).strip().lower()
+                rows = [r for r in all_rows if _project_slug(r.get("title")) == target_slug][:1]
         if not rows:
             return Response({"message": "Project not found"}, status=404)
         return Response(_normalize_project(rows[0]))
@@ -219,15 +238,19 @@ def portfolio_detail_view(request, project_id):
     existing = rows[0]
 
     body = request.data
+    title_for_img = str(body.get("title") if "title" in body else existing["title"]).strip()
     thumb_files = request.FILES.getlist("thumbnail")
     gallery_files = request.FILES.getlist("gallery_images")
     try:
         thumb_url = (
-            f"/api/uploads/images/{save_uploaded_image(thumb_files[0])}"
+            f"/api/uploads/images/{save_uploaded_image(thumb_files[0], prefix_name=title_for_img)}"
             if thumb_files
             else (body.get("thumbnail_url") if "thumbnail_url" in body else existing.get("thumbnail_url"))
         )
-        uploaded_gallery = [f"/api/uploads/images/{save_uploaded_image(f)}" for f in gallery_files]
+        uploaded_gallery = [
+            f"/api/uploads/images/{save_uploaded_image(f, prefix_name=f'{title_for_img}-gallery')}"
+            for f in gallery_files
+        ]
     except UploadValidationError as exc:
         return Response({"message": str(exc)}, status=400)
 
@@ -647,3 +670,473 @@ def review_videos_item_view(request, idx):
     home_data["testimonialsSection"] = t_sec
     _write_home_data_dict(home_data)
     return Response({"ok": True, "removed": removed, "items": videos})
+
+
+DEFAULT_TEAM_GALLERY = {
+    "clientsMeetUp": [
+        {"src": "/client/team/client-meet-1.webp", "fallback": "/client/team/client-meet-1.jpeg", "title": "Client Strategy Session", "tag": "Meet Up"},
+        {"src": "/client/team/client-meet-2.webp", "fallback": "/client/team/client-meet-2.jpeg", "title": "Leadership Collaboration", "tag": "Partnership"},
+        {"src": "/client/team/client-meet-3.webp", "fallback": "/client/team/client-meet-3.jpeg", "title": "Global Client Visit", "tag": "Meet Up"},
+        {"src": "/client/team/client-meet-5.webp", "fallback": "/client/team/client-meet-5.png", "title": "Product Roadmap Meet", "tag": "Clients"},
+    ],
+    "specialDay": [
+        {"src": "/client/team/special-day-3.webp", "fallback": "/client/team/special-day-3.jpg", "title": "Festive Team Celebration", "tag": "Team Spirit"},
+        {"src": "/client/team/special-day-1.webp", "fallback": "/client/team/special-day-1.jpg", "title": "Milestone Moments", "tag": "Culture"},
+        {"src": "/client/team/special-day-6.webp", "fallback": "/client/team/special-day-6.jpg", "title": "Together at TechnoAdviser", "tag": "Celebration"},
+        {"src": "/client/team/special-day-12.webp", "fallback": "/client/team/special-day-12.jpeg", "title": "Special Day Memories", "tag": "Highlights"},
+        {"src": "/client/team/special-day-9.webp", "fallback": "/client/team/special-day-9.jpg", "title": "Joyful Gatherings", "tag": "Moments"},
+        {"src": "/client/team/special-day-16.webp", "fallback": "/client/team/special-day-16.jpg", "title": "Festive Traditions", "tag": "Together"},
+    ],
+    "teamOuting": [
+        {"src": "/client/team/team-outing-1.webp", "fallback": "/client/team/team-outing-1.jpg", "title": "Annual Team Retreat", "tag": "Adventure"},
+        {"src": "/client/team/team-outing-2.webp", "fallback": "/client/team/team-outing-2.jpg", "title": "Bonding Beyond Work", "tag": "Teamwork"},
+        {"src": "/client/team/team-outing-4.webp", "fallback": "/client/team/team-outing-4.jpeg", "title": "Outdoor Fun & Games", "tag": "Memories"},
+        {"src": "/client/team/team-outing-5.webp", "fallback": "/client/team/team-outing-5.jpeg", "title": "Unforgettable Journeys", "tag": "Explore"},
+    ],
+}
+
+VALID_GALLERY_CATEGORIES = ("clientsMeetUp", "specialDay", "teamOuting")
+
+
+def _get_team_gallery(home_data: dict) -> dict:
+    stored = dict(home_data.get("teamGallery") or {})
+    result = {}
+    for cat in VALID_GALLERY_CATEGORIES:
+        items = stored.get(cat)
+        if isinstance(items, list) and len(items) > 0:
+            result[cat] = list(items)
+        else:
+            result[cat] = list(DEFAULT_TEAM_GALLERY[cat])
+    return result
+
+
+@api_view(["GET", "POST", "PUT"])
+@permission_classes([AllowAny])
+@parser_classes([MultiPartParser, FormParser, JSONParser])
+def team_gallery_view(request):
+    """Public GET and Superadmin/Admin POST/PUT (upload or reorder) for team gallery."""
+    home_data = _read_home_data_dict()
+    gallery = _get_team_gallery(home_data)
+
+    if request.method == "GET":
+        return Response(gallery)
+
+    perm = require_permission("portfolio")()
+    if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
+        return Response({"message": "Unauthorized"}, status=401)
+    if not perm.has_permission(request, None):
+        return Response({"message": "Forbidden"}, status=403)
+
+    if request.method == "PUT":
+        category = str(request.data.get("category") or "").strip()
+        raw_items = request.data.get("items")
+        if category not in VALID_GALLERY_CATEGORIES or not isinstance(raw_items, list):
+            return Response({"message": "Valid category and items array are required"}, status=400)
+        gallery[category] = raw_items
+        home_data["teamGallery"] = gallery
+        _write_home_data_dict(home_data)
+        return Response({"ok": True, "gallery": gallery})
+
+    category = str(request.data.get("category") or "").strip()
+    if category not in VALID_GALLERY_CATEGORIES:
+        return Response({"message": "Valid category is required (clientsMeetUp, specialDay, teamOuting)"}, status=400)
+
+    default_tag = {
+        "clientsMeetUp": "Clients Meet Up",
+        "specialDay": "Special Day",
+        "teamOuting": "Team Outing",
+    }[category]
+    title = str(request.data.get("title") or "").strip()
+    tag = str(request.data.get("tag") or "").strip() or default_tag
+
+    files = list(request.FILES.getlist("images")) + list(request.FILES.getlist("image"))
+    if not files:
+        return Response({"message": "Please select at least one image to upload"}, status=400)
+
+    added = []
+    for f in files:
+        try:
+            fname = save_uploaded_image(f)
+            url = f"/api/uploads/images/{fname}"
+            item = {"src": url, "fallback": url, "title": title, "tag": tag}
+            gallery[category].append(item)
+            added.append(item)
+        except UploadValidationError as exc:
+            return Response({"message": str(exc)}, status=400)
+
+    home_data["teamGallery"] = gallery
+    _write_home_data_dict(home_data)
+    return Response({"ok": True, "added": len(added), "gallery": gallery}, status=201)
+
+
+@api_view(["DELETE"])
+@permission_classes([AllowAny])
+def team_gallery_item_view(request, category, idx):
+    """Superadmin/Admin DELETE a gallery photo by category and index."""
+    perm = require_permission("portfolio")()
+    if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
+        return Response({"message": "Unauthorized"}, status=401)
+    if not perm.has_permission(request, None):
+        return Response({"message": "Forbidden"}, status=403)
+
+    if category not in VALID_GALLERY_CATEGORIES:
+        return Response({"message": "Invalid gallery category"}, status=400)
+
+    home_data = _read_home_data_dict()
+    gallery = _get_team_gallery(home_data)
+    try:
+        index = int(idx)
+    except ValueError:
+        return Response({"message": "Invalid photo index"}, status=400)
+    if index < 0 or index >= len(gallery[category]):
+        return Response({"message": "Photo not found"}, status=404)
+
+    removed = gallery[category].pop(index)
+    home_data["teamGallery"] = gallery
+    _write_home_data_dict(home_data)
+    return Response({"ok": True, "removed": removed, "gallery": gallery})
+
+
+DEFAULT_SAAS_PRODUCTS = [
+    {
+        "id": "quesols",
+        "name": "Quesols",
+        "category": "Queue & Token SaaS",
+        "tagline": "Smart Queue & Customer Flow Automation",
+        "description": "Eliminate waiting-room friction with real-time digital tokens, live counter displays, automated SMS/WhatsApp alerts, and multi-branch queue analytics.",
+        "accent": "#F26A1B",
+        "image": "/placeholder.svg",
+        "demoUrl": "/contact-us",
+        "highlights": [
+            "Digital Token & Live TV Display",
+            "WhatsApp & SMS Turn Alerts",
+            "Multi-Branch Counter Routing",
+            "Wait-Time & Staff Analytics",
+        ],
+    },
+    {
+        "id": "bizpot",
+        "name": "Bizpot",
+        "category": "Business Platform",
+        "tagline": "One Platform. Endless Business Possibilities.",
+        "description": "A scalable business listing and discovery ecosystem connecting verified local enterprises, service providers, and customers with smart search and lead capture.",
+        "accent": "#2563EB",
+        "image": "/uploads/images/1797925041348-BizPot.png",
+        "demoUrl": "/contact-us",
+        "highlights": [
+            "Verified Business Directory",
+            "Geo & Category Smart Search",
+            "Direct Lead & Enquiry Inbox",
+            "Featured Brand Promotions",
+        ],
+    },
+    {
+        "id": "coinsnnotes",
+        "name": "Coinsnnotes",
+        "category": "Specialty Marketplace",
+        "tagline": "Numismatics, Collectibles & Rare Currency Hub",
+        "description": "Purpose-built digital platform for collectors and dealers to catalog, authenticate, showcase, and trade rare coins, banknotes, and heritage collectibles.",
+        "accent": "#D97706",
+        "image": "/placeholder.svg",
+        "demoUrl": "/contact-us",
+        "highlights": [
+            "Structured Coin & Note Catalog",
+            "Rarity, Era & Grade Filters",
+            "Secure Collector Marketplace",
+            "High-Resolution Zoom Gallery",
+        ],
+    },
+    {
+        "id": "gujju-ni-dukan",
+        "name": "Gujju Ni Dukan",
+        "category": "Commerce SaaS",
+        "tagline": "Modern Regional & D2C Online Storefront",
+        "description": "A fast, mobile-first commerce platform crafted for authentic regional brands, featuring effortless product discovery, GST billing, and seamless checkout.",
+        "accent": "#16A34A",
+        "image": "/placeholder.svg",
+        "demoUrl": "/contact-us",
+        "highlights": [
+            "Mobile-First Shopping UX",
+            "Instant Cart & COD / UPI Pay",
+            "Order & Inventory Tracking",
+            "Festival Offers & Promo Engine",
+        ],
+    },
+]
+
+
+def _extract_youtube_id(url: str) -> str | None:
+    s = str(url or "").strip()
+    if not s:
+        return None
+    m = re.search(
+        r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})",
+        s,
+        re.I,
+    )
+    return m.group(1) if m else None
+
+
+def _normalize_product_media(p: dict) -> dict:
+    out = dict(p)
+    raw_imgs = out.get("images")
+    norm_imgs = []
+    if isinstance(raw_imgs, list):
+        for entry in raw_imgs:
+            if isinstance(entry, str) and entry.strip():
+                norm_imgs.append({"url": _normalize_thumb(entry.strip()), "visible": True})
+            elif isinstance(entry, dict) and str(entry.get("url") or "").strip():
+                norm_imgs.append({
+                    "url": _normalize_thumb(str(entry["url"]).strip()),
+                    "visible": bool(entry.get("visible", True)),
+                })
+    if not norm_imgs and out.get("image") and out.get("image") != "/placeholder.svg":
+        norm_imgs = [{"url": _normalize_thumb(str(out["image"])), "visible": True}]
+    out["images"] = norm_imgs
+    first_vis = next((x["url"] for x in norm_imgs if x.get("visible", True)), None)
+    if first_vis:
+        out["image"] = first_vis
+    elif out.get("image"):
+        out["image"] = _normalize_thumb(str(out["image"]))
+
+    raw_vids = out.get("videos")
+    norm_vids = []
+    if isinstance(raw_vids, list):
+        for v in raw_vids:
+            if isinstance(v, dict) and str(v.get("url") or "").strip():
+                vtype = "youtube" if v.get("type") == "youtube" else "upload"
+                norm_vids.append({
+                    "type": vtype,
+                    "url": str(v["url"]).strip(),
+                    "title": str(v.get("title") or "").strip(),
+                    "visible": bool(v.get("visible", True)),
+                })
+    out["videos"] = norm_vids
+    return out
+
+
+def _get_saas_products(home_data: dict) -> list:
+    stored = home_data.get("products")
+    if isinstance(stored, list) and len(stored) > 0:
+        return [_normalize_product_media(p) for p in stored]
+    return [_normalize_product_media(p) for p in DEFAULT_SAAS_PRODUCTS]
+
+
+def _parse_highlights(raw) -> list:
+    if isinstance(raw, list):
+        return [str(x).strip() for x in raw if str(x).strip()]
+    txt = str(raw or "").strip()
+    if not txt:
+        return []
+    if txt.startswith("["):
+        try:
+            parsed = json.loads(txt)
+            if isinstance(parsed, list):
+                return [str(x).strip() for x in parsed if str(x).strip()]
+        except Exception:
+            pass
+    parts = [p.strip() for p in re.split(r"[\r\n,]+", txt) if p.strip()]
+    return parts
+
+
+@api_view(["GET", "POST", "PUT"])
+@permission_classes([AllowAny])
+@parser_classes([MultiPartParser, FormParser, JSONParser])
+def products_view(request):
+    """Public GET and Superadmin/Admin POST/PUT for SaaS products stored in MySQL settings."""
+    home_data = _read_home_data_dict()
+    items = _get_saas_products(home_data)
+
+    if request.method == "GET":
+        return Response({"items": items})
+
+    perm = require_permission("portfolio")()
+    if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
+        return Response({"message": "Unauthorized"}, status=401)
+    if not perm.has_permission(request, None):
+        return Response({"message": "Forbidden"}, status=403)
+
+    if request.method == "PUT":
+        raw_items = request.data.get("items")
+        if isinstance(raw_items, list):
+            home_data["products"] = raw_items
+            _write_home_data_dict(home_data)
+            return Response({"ok": True, "items": raw_items})
+        return Response({"message": "items array is required"}, status=400)
+
+    name = str(request.data.get("name") or "").strip()
+    if not name:
+        return Response({"message": "Product name is required"}, status=400)
+
+    edit_idx_raw = request.data.get("editIndex")
+    img_url = str(request.data.get("image") or "").strip()
+    img_file = request.FILES.get("image_file") or request.FILES.get("image")
+    if img_file and hasattr(img_file, "chunks"):
+        try:
+            fname = save_uploaded_image(img_file, prefix_name=name)
+            img_url = f"/api/uploads/images/{fname}"
+        except UploadValidationError as exc:
+            return Response({"message": str(exc)}, status=400)
+
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "product"
+    existing_item = None
+    edit_idx = None
+    if edit_idx_raw not in (None, "", "null"):
+        try:
+            edit_idx = int(edit_idx_raw)
+            if 0 <= edit_idx < len(items):
+                existing_item = items[edit_idx]
+        except ValueError:
+            edit_idx = None
+
+    # Process multiple images (existing/URL entries + newly uploaded image_files)
+    images_list = None
+    raw_images_meta = request.data.get("images_meta")
+    uploaded_image_files = request.FILES.getlist("image_files")
+    if raw_images_meta not in (None, ""):
+        try:
+            parsed_imgs = json.loads(raw_images_meta) if isinstance(raw_images_meta, str) else raw_images_meta
+        except Exception:
+            return Response({"message": "Invalid images metadata"}, status=400)
+        if not isinstance(parsed_imgs, list):
+            return Response({"message": "Invalid images metadata"}, status=400)
+        images_list = []
+        for entry in parsed_imgs:
+            if not isinstance(entry, dict):
+                continue
+            visible = bool(entry.get("visible", True))
+            fidx = entry.get("fileIndex")
+            if fidx is not None:
+                try:
+                    fi = int(fidx)
+                    fobj = uploaded_image_files[fi]
+                    fname = save_uploaded_image(fobj, prefix_name=name)
+                    images_list.append({"url": f"/api/uploads/images/{fname}", "visible": visible})
+                except (ValueError, IndexError):
+                    return Response({"message": "Missing uploaded image file"}, status=400)
+                except UploadValidationError as exc:
+                    return Response({"message": str(exc)}, status=400)
+            else:
+                u = str(entry.get("url") or "").strip()
+                if u:
+                    images_list.append({"url": _normalize_thumb(u), "visible": visible})
+    elif uploaded_image_files:
+        images_list = list((existing_item or {}).get("images") or [])
+        for fobj in uploaded_image_files:
+            try:
+                fname = save_uploaded_image(fobj, prefix_name=name)
+                images_list.append({"url": f"/api/uploads/images/{fname}", "visible": True})
+            except UploadValidationError as exc:
+                return Response({"message": str(exc)}, status=400)
+    else:
+        images_list = list((existing_item or {}).get("images") or [])
+
+    if img_url and not any(x.get("url") == img_url for x in images_list):
+        images_list.insert(0, {"url": img_url, "visible": True})
+
+    primary_img = next((x["url"] for x in images_list if x.get("visible", True)), None) or img_url or (existing_item or {}).get("image") or "/placeholder.svg"
+
+    # Process multiple videos (uploaded MP4/WebM files + YouTube URLs)
+    videos_list = None
+    raw_videos_meta = request.data.get("videos_meta")
+    uploaded_video_files = request.FILES.getlist("video_files")
+    if raw_videos_meta not in (None, ""):
+        try:
+            parsed_vids = json.loads(raw_videos_meta) if isinstance(raw_videos_meta, str) else raw_videos_meta
+        except Exception:
+            return Response({"message": "Invalid videos metadata"}, status=400)
+        if not isinstance(parsed_vids, list):
+            return Response({"message": "Invalid videos metadata"}, status=400)
+        videos_list = []
+        for entry in parsed_vids:
+            if not isinstance(entry, dict):
+                continue
+            vtype = "youtube" if entry.get("type") == "youtube" else "upload"
+            title = str(entry.get("title") or "").strip()
+            visible = bool(entry.get("visible", True))
+            fidx = entry.get("fileIndex")
+            if vtype == "upload" and fidx is not None:
+                try:
+                    fi = int(fidx)
+                    vobj = uploaded_video_files[fi]
+                    vname = save_uploaded_video(vobj, prefix_name=name)
+                    videos_list.append({
+                        "type": "upload",
+                        "url": f"/api/uploads/videos/{vname}",
+                        "title": title or Path(vobj.name).stem,
+                        "visible": visible,
+                    })
+                except (ValueError, IndexError):
+                    return Response({"message": "Missing uploaded video file"}, status=400)
+                except UploadValidationError as exc:
+                    return Response({"message": str(exc)}, status=400)
+            elif vtype == "youtube":
+                raw_url = str(entry.get("url") or "").strip()
+                yt_id = _extract_youtube_id(raw_url)
+                if not yt_id:
+                    return Response({"message": f"Invalid YouTube URL: {raw_url}"}, status=400)
+                videos_list.append({
+                    "type": "youtube",
+                    "url": f"https://www.youtube.com/watch?v={yt_id}",
+                    "title": title or "Product Video",
+                    "visible": visible,
+                })
+            else:
+                raw_url = str(entry.get("url") or "").strip()
+                if raw_url:
+                    videos_list.append({
+                        "type": "upload",
+                        "url": raw_url,
+                        "title": title or "Product Video",
+                        "visible": visible,
+                    })
+    else:
+        videos_list = list((existing_item or {}).get("videos") or [])
+
+    item = {
+        "id": (existing_item or {}).get("id") or slug,
+        "name": name,
+        "category": str(request.data.get("category") or "SaaS Product").strip(),
+        "tagline": str(request.data.get("tagline") or "").strip(),
+        "description": str(request.data.get("description") or "").strip(),
+        "accent": str(request.data.get("accent") or "#F26A1B").strip(),
+        "image": primary_img,
+        "images": images_list,
+        "videos": videos_list,
+        "demoUrl": str(request.data.get("demoUrl") or "/contact-us").strip() or "/contact-us",
+        "highlights": _parse_highlights(request.data.get("highlights")),
+    }
+
+    if edit_idx is not None and existing_item is not None:
+        items[edit_idx] = item
+    else:
+        items.append(item)
+
+    home_data["products"] = items
+    _write_home_data_dict(home_data)
+    return Response({"ok": True, "items": items}, status=201)
+
+
+@api_view(["DELETE"])
+@permission_classes([AllowAny])
+def products_item_view(request, idx):
+    """Superadmin/Admin DELETE a SaaS product by index."""
+    perm = require_permission("portfolio")()
+    if not getattr(request, "user", None) or not getattr(request.user, "is_authenticated", False):
+        return Response({"message": "Unauthorized"}, status=401)
+    if not perm.has_permission(request, None):
+        return Response({"message": "Forbidden"}, status=403)
+
+    home_data = _read_home_data_dict()
+    items = _get_saas_products(home_data)
+    try:
+        index = int(idx)
+    except ValueError:
+        return Response({"message": "Invalid product index"}, status=400)
+    if index < 0 or index >= len(items):
+        return Response({"message": "Product not found"}, status=404)
+
+    removed = items.pop(index)
+    home_data["products"] = items
+    _write_home_data_dict(home_data)
+    return Response({"ok": True, "removed": removed, "items": items})
