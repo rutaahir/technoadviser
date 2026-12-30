@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Home,
   Layers,
@@ -85,6 +88,7 @@ export const ProductsSection: React.FC = () => {
   const [products, setProducts] = useState<SaasProductItem[]>(FALLBACK_PRODUCTS);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [pageIdx, setPageIdx] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -123,7 +127,17 @@ export const ProductsSection: React.FC = () => {
   const handleClear = () => {
     setSelectedCategory("All");
     setSearchQuery("");
+    setPageIdx(0);
   };
+
+  useEffect(() => {
+    setPageIdx(0);
+  }, [selectedCategory, searchQuery]);
+
+  const perPage = 4;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const safePage = pageIdx % totalPages;
+  const visibleProducts = filtered.slice(safePage * perPage, safePage * perPage + perPage);
 
   return (
     <section id="ta-products-page" className="ta-work-page">
@@ -206,75 +220,101 @@ export const ProductsSection: React.FC = () => {
           </button>
         </div>
 
-        {/* 4-Column Dynamic Database Product Cards with Hover-Scroll Preview */}
-        <div className="ta-work-grid">
-          {filtered.length > 0 ? (
-            filtered.map((prod) => (
-              <article
-                key={prod.id}
-                data-prod-card
-                data-ta-tilt
-                className="ta-work-card ta-prod-work-card"
-              >
-                <div data-ta-glare className="ta-glare-layer" />
-                <span className="ta-work-card-wave" aria-hidden="true" />
+        {/* 4-Column Dynamic Database Product Cards Carousel with Hover-Scroll Preview */}
+        <div className="ta-blog-carousel">
+          {totalPages > 1 && (
+            <button
+              type="button"
+              onClick={() => setPageIdx((p) => (p - 1 + totalPages) % totalPages)}
+              aria-label="Previous products"
+              className="ta-blog-nav-btn ta-blog-nav-prev"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
 
-                <div className="ta-work-card-top">
-                  <span className="ta-work-cat-pill">{prod.category}</span>
-                </div>
+          <div className="ta-work-grid">
+            {visibleProducts.length > 0 ? (
+              visibleProducts.map((prod) => (
+                <a
+                  key={prod.id}
+                  href={`/products/${prod.id}`}
+                  data-prod-card
+                  data-ta-tilt
+                  className="ta-work-card ta-prod-work-card"
+                  style={{ textDecoration: "none", color: "inherit" }}
+                >
+                  <div data-ta-glare className="ta-glare-layer" />
+                  <span className="ta-work-card-wave" aria-hidden="true" />
 
-                {/* Hover-Scroll Website Preview Viewport */}
-                <div className="ta-prod-scroll-thumb">
-                  <img
-                    src={prod.image || "/placeholder.svg"}
-                    alt={prod.name}
-                    loading="lazy"
-                  />
-                </div>
+                  <div className="ta-work-card-top">
+                    <span className="ta-work-cat-pill">{prod.category}</span>
+                  </div>
 
-                {/* Product Details */}
-                <div className="ta-prod-work-body">
-                  <h2 className="ta-prod-work-name">{prod.name}</h2>
-                  {prod.tagline && (
-                    <div
-                      className="ta-prod-work-tagline"
-                      style={{ color: prod.accent || "#F26A1B" }}
-                    >
-                      {prod.tagline}
-                    </div>
-                  )}
-                  <p className="ta-prod-work-desc">{prod.description}</p>
-                  {prod.highlights && prod.highlights.length > 0 && (
-                    <ul className="ta-prod-work-list">
-                      {prod.highlights.slice(0, 4).map((h) => (
-                        <li key={h}>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#F26A1B] flex-shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                  {/* Hover-Scroll Website Preview Viewport */}
+                  <div className="ta-prod-scroll-thumb">
+                    <img
+                      src={prod.image || "/placeholder.svg"}
+                      alt={prod.name}
+                      loading="lazy"
+                    />
+                  </div>
 
-                <div className="ta-work-card-foot">
-                  <a href={`/products/${prod.id}`} className="ta-work-title-pill" style={{ textDecoration: "none" }}>
-                    <LayoutGrid className="w-3.5 h-3.5 text-[#F26A1B]" />
-                    <span>View Details</span>
-                  </a>
-                  <a
-                    href={`/products/${prod.id}`}
-                    className="ta-work-ext-btn"
-                    aria-label={`Open ${prod.name} details`}
-                  >
-                    <ExternalLink className="w-4 h-4 text-[#0F1B4D]" />
-                  </a>
-                </div>
-              </article>
-            ))
-          ) : (
-            <div className="ta-work-empty">
-              No products matched your filter. Click <strong>Clear</strong> to view all products.
-            </div>
+                  {/* Product Details */}
+                  <div className="ta-prod-work-body">
+                    <h2 className="ta-prod-work-name">{prod.name}</h2>
+                    {prod.tagline && (
+                      <div
+                        className="ta-prod-work-tagline"
+                        style={{ color: prod.accent || "#F26A1B" }}
+                      >
+                        {prod.tagline}
+                      </div>
+                    )}
+                    <p className="ta-prod-work-desc ta-prod-desc-clamp">{prod.description}</p>
+                    <span className="ta-prod-view-more-link">
+                      <span>View More</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                    {prod.highlights && prod.highlights.length > 0 && (
+                      <ul className="ta-prod-work-list">
+                        {prod.highlights.slice(0, 4).map((h) => (
+                          <li key={h}>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#F26A1B] flex-shrink-0" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="ta-work-card-foot">
+                    <span className="ta-work-title-pill">
+                      <LayoutGrid className="w-3.5 h-3.5 text-[#F26A1B]" />
+                      <span>View Details</span>
+                    </span>
+                    <span className="ta-work-ext-btn" aria-hidden="true">
+                      <ExternalLink className="w-4 h-4 text-[#0F1B4D]" />
+                    </span>
+                  </div>
+                </a>
+              ))
+            ) : (
+              <div className="ta-work-empty">
+                No products matched your filter. Click <strong>Clear</strong> to view all products.
+              </div>
+            )}
+          </div>
+
+          {totalPages > 1 && (
+            <button
+              type="button"
+              onClick={() => setPageIdx((p) => (p + 1) % totalPages)}
+              aria-label="Next products"
+              className="ta-blog-nav-btn ta-blog-nav-next"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           )}
         </div>
       </div>

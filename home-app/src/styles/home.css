@@ -16372,3 +16372,48 @@ body {
   background: #fff7ed;
   transform: translateY(-1px);
 }
+
+/* Products Card 3-Row Description Clamp + View More Link */
+.ta-prod-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 4px !important;
+}
+
+.ta-prod-view-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f26a1b;
+  margin-bottom: 10px;
+}
+
+/* Product Detail Single-Row Core Capabilities Strip */
+.ta-pdet-feat-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 6px 4px 14px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 106, 27, 0.35) transparent;
+}
+
+.ta-pdet-feat-row::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ta-pdet-feat-row::-webkit-scrollbar-thumb {
+  background: rgba(242, 106, 27, 0.35);
+  border-radius: 999px;
+}
+
+.ta-pdet-feat-card--row {
+  flex: 0 0 245px;
+  scroll-snap-align: start;
+}

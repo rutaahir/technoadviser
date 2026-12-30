@@ -487,10 +487,10 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
               </h2>
             </div>
 
-            <div className="ta-pdet-feat-grid">
+            <div className="ta-pdet-feat-row">
               {product.highlights.map((feat, idx) => (
-                <div key={feat} data-pdet-card className="ta-pdet-feat-card">
-                  <span className="ta-pdet-feat-num">0{idx + 1}</span>
+                <div key={feat} data-pdet-card className="ta-pdet-feat-card ta-pdet-feat-card--row">
+                  <span className="ta-pdet-feat-num">{idx + 1 < 10 ? `0${idx + 1}` : idx + 1}</span>
                   <div className="ta-pdet-feat-ico">
                     <CheckCircle2 className="w-5 h-5" style={{ color: accent }} />
                   </div>

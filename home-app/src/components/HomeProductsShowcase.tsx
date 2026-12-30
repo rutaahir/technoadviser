@@ -106,8 +106,16 @@ export const HomeProductsShowcase: React.FC = () => {
   useEffect(() => {
     if (total <= 1 || hovered) return;
     const id = window.setInterval(() => {
+      const el = trackRef.current;
+      if (el) {
+        const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+        if (maxScroll > 4 && el.scrollLeft >= maxScroll - 8) {
+          setActiveIdx(0);
+          return;
+        }
+      }
       setActiveIdx((prev) => (prev + 1) % total);
-    }, 4400);
+    }, 3600);
     return () => window.clearInterval(id);
   }, [total, hovered]);
 
@@ -116,8 +124,10 @@ export const HomeProductsShowcase: React.FC = () => {
     if (!el) return;
     const card = el.children[activeIdx] as HTMLElement | undefined;
     if (card) {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      const targetLeft = Math.min(maxScroll, Math.max(0, card.offsetLeft - 12));
       el.scrollTo({
-        left: Math.max(0, card.offsetLeft - 12),
+        left: targetLeft,
         behavior: "smooth",
       });
     }
