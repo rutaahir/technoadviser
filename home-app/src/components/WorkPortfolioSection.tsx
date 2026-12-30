@@ -206,7 +206,7 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
               onChange={(e) => setSelectedType(e.target.value)}
               className="ta-work-select"
             >
-              <option value="All">All Types (Website &amp; App)</option>
+              <option value="All">All Types</option>
               <option value="website">Website</option>
               <option value="mobile_app">Mobile Application</option>
             </select>
@@ -305,13 +305,29 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
                     )}
                   </div>
 
-                  <div className="ta-work-thumb">
-                    <ImageWithFallback
-                      src={project.thumbnail_url}
-                      alt={project.title}
-                      loading="lazy"
-                    />
-                  </div>
+                  {isMobileApp ? (
+                    <div className="ta-work-mobile-thumb">
+                      <div className="ta-work-phone-frame">
+                        <div className="ta-work-phone-notch" aria-hidden="true" />
+                        <div className="ta-work-phone-screen">
+                          <ImageWithFallback
+                            src={project.thumbnail_url || "/api/uploads/images/mobile-app-demo-screen.jpg"}
+                            alt={project.title}
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="ta-work-phone-homebar" aria-hidden="true" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="ta-work-thumb">
+                      <ImageWithFallback
+                        src={project.thumbnail_url}
+                        alt={project.title}
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
 
                   <div className="ta-work-card-foot">
                     <div className="ta-work-title-wrap">

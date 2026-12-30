@@ -17618,3 +17618,91 @@ body {
   color: #ffffff;
   transform: translateX(3px);
 }
+
+
+/* Single-Row Filter Bar on Desktop + Mobile App Frame Cards on /work */
+@media (min-width: 1024px) {
+  .ta-work-filter-bar {
+    max-width: 1180px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .ta-work-filter-badge,
+  .ta-work-select-wrap,
+  .ta-work-clear-btn {
+    flex-shrink: 0;
+  }
+  .ta-work-search-wrap {
+    flex: 1 1 auto;
+    min-width: 140px;
+  }
+}
+
+.ta-work-mobile-thumb {
+  height: 220px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 55%, #fef3c7 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.ta-work-phone-frame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 9 / 18.6;
+  border-radius: 20px;
+  padding: 5px;
+  background: linear-gradient(145deg, #2b2f3a 0%, #111318 60%, #272b36 100%);
+  box-shadow: 0 14px 26px rgba(15, 27, 77, 0.22);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ta-work-card:hover .ta-work-phone-frame {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.ta-work-phone-notch {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
+  height: 8px;
+  border-radius: 999px;
+  background: #0d0f14;
+  z-index: 3;
+}
+
+.ta-work-phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ta-work-phone-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.ta-work-phone-homebar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 3;
+}
