@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { PortfolioProject } from "../types/home";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 interface WorkPortfolioSectionProps {
   projects: PortfolioProject[];
@@ -286,8 +287,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
                   </div>
 
                   <div className="ta-work-thumb">
-                    <img
-                      src={project.thumbnail_url || "/placeholder.svg"}
+                    <ImageWithFallback
+                      src={project.thumbnail_url}
                       alt={project.title}
                       loading="lazy"
                     />

@@ -272,7 +272,6 @@ export const ClassicFooter: React.FC<ClassicFooterProps> = () => {
                   </PhoneHoverActions>
                   <PhoneHoverActions
                     telHref="tel:+917945927828"
-                    whatsappHref="https://wa.me/917945927828"
                     label="Admin +91 79 4592 7828"
                   >
                     Admin: +91 79 4592 7828

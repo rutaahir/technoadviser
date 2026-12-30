@@ -1,39 +1,67 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  Apple,
+  Atom,
   Award,
   BarChart3,
   BookOpen,
+  Bot,
+  Boxes,
+  Braces,
   Briefcase,
   Building2,
   CalendarCheck,
   ChevronDown,
   Code2,
+  Cpu,
+  Database,
   Download,
+  FileCode2,
   FileText,
+  Flame,
   FolderKanban,
+  Gauge,
+  GitBranch,
   Globe,
   GraduationCap,
   Handshake,
   HeartPulse,
   Home,
+  Hotel,
   Images,
   Layers,
+  LayoutTemplate,
   Megaphone,
   MessageSquareQuote,
+  Network,
   Newspaper,
   Package,
+  Palette,
+  PenTool,
   Phone,
   Plane,
   Printer,
   Radio,
   Scissors,
+  Search,
+  Server,
   Settings,
+  Share2,
+  ShoppingBag,
   ShoppingCart,
   Smartphone,
+  Sparkles,
+  Store,
+  Tablet,
+  Target,
+  Terminal,
+  TrendingUp,
   Truck,
   Users,
   Utensils,
+  Wrench,
+  Zap,
 } from "lucide-react";
 
 interface ClassicNavbarProps {
@@ -60,12 +88,13 @@ const ABOUT_ITEMS = [
 ];
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  "corporate website": Globe,
-  "multi-level marketing": Users,
+  // Solutions
+  "corporate website": Building2,
+  "multi-level marketing": Network,
   "ecommerce portals": ShoppingCart,
   ecatalogue: BookOpen,
-  erp: Layers,
-  crm: Briefcase,
+  erp: Boxes,
+  crm: Handshake,
   "utility mobile app": Smartphone,
   "restaurant management": Utensils,
   "inventory management": Package,
@@ -73,48 +102,99 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   "appointment management": CalendarCheck,
   "hospital management": HeartPulse,
   "tours & travel management": Plane,
-  "real estate management": Building2,
+  "real estate management": Home,
   "saloon management": Scissors,
   "delivery management": Truck,
-  "hotel management": Award,
-  "apartment management": Home,
+  "hotel management": Hotel,
+  "apartment management": Building2,
   "document management": FileText,
   "online printing solution": Printer,
   "live audio-video streaming": Radio,
-  wordpress: Globe,
-  laravel: Code2,
-  "core php": Code2,
-  "ai-ml": Activity,
-  codeigniter: Code2,
-  python: Code2,
-  "react js": Code2,
-  "node js": Code2,
+  // Services: Web Development
+  wordpress: LayoutTemplate,
+  laravel: Flame,
+  "core php": FileCode2,
+  "ai-ml": Bot,
+  codeigniter: Braces,
+  python: Terminal,
+  "react js": Atom,
+  "node js": Server,
+  // Services: Ecommerce
   woocommerce: ShoppingCart,
-  magento: ShoppingCart,
-  shopify: ShoppingCart,
+  magento: Store,
+  shopify: ShoppingBag,
+  // Services: Mobile Application
   android: Smartphone,
-  flutter: Smartphone,
-  ios: Smartphone,
-  "react native": Smartphone,
+  flutter: Sparkles,
+  ios: Apple,
+  "react native": Tablet,
+  // Services: Data Scraping
   "web scraping": Globe,
-  "app scraping": Smartphone,
-  "data mapping": Layers,
+  "app scraping": Cpu,
+  "data mapping": GitBranch,
   "data analytics": BarChart3,
-  "seo service": Globe,
-  "seo packages": Award,
-  "social media marketing": Megaphone,
+  // Services: Digital Marketing
+  "seo service": Search,
+  "seo packages": TrendingUp,
+  "social media marketing": Share2,
   "smm packages": Megaphone,
-  "google ads": Megaphone,
-  "web optimization": Activity,
-  "product promotional": Package,
+  "google ads": Target,
+  "web optimization": Gauge,
+  "product promotional": Award,
+  // Services: Specialize Services
   "expert it business consultation": Briefcase,
   "hire an experts": Users,
-  "annual maintenance contracts": Settings,
+  "annual maintenance contracts": Wrench,
   "custom web solution": Code2,
+  // Legacy / fallback keys
+  "digital marketing": Megaphone,
+  "ui-ux": PenTool,
+  design: Palette,
+  "data": Database,
+  fast: Zap,
+  settings: Settings,
+  activity: Activity,
 };
 
 function getItemIcon(label: string) {
   return ICON_MAP[label.trim().toLowerCase()] || Layers;
+}
+
+const SERVICE_SVG_MAP: Record<string, string> = {
+  wordpress: "/client/icons/services/wordpress.svg",
+  laravel: "/client/icons/services/laravel.svg",
+  "core php": "/client/icons/services/php.svg",
+  "ai-ml": "/client/icons/services/ai-ml.svg",
+  codeigniter: "/client/icons/services/codeigniter.svg",
+  python: "/client/icons/services/python.svg",
+  "react js": "/client/icons/services/react.svg",
+  "node js": "/client/icons/services/nodejs.svg",
+  woocommerce: "/client/icons/services/woocommerce.svg",
+  magento: "/client/icons/services/magento.svg",
+  shopify: "/client/icons/services/shopify.svg",
+  android: "/client/icons/services/android.svg",
+  flutter: "/client/icons/services/flutter.svg",
+  ios: "/client/icons/services/apple.svg",
+  "react native": "/client/icons/services/react.svg",
+  "web scraping": "/client/icons/services/web-scraping.svg",
+  "app scraping": "/client/icons/services/app-scraping.svg",
+  "data mapping": "/client/icons/services/data-mapping.svg",
+  "data analytics": "/client/icons/services/data-analytics.svg",
+  "seo service": "/client/icons/services/seo-service.svg",
+  "seo packages": "/client/icons/services/seo-packages.svg",
+  "social media marketing": "/client/icons/services/social-media-marketing.svg",
+  "smm packages": "/client/icons/services/smm-packages.svg",
+  "google ads": "/client/icons/services/google-ads.svg",
+  "web optimization": "/client/icons/services/web-optimization.svg",
+  "product promotional": "/client/icons/services/product-promotional.svg",
+  "expert it business consultation": "/client/icons/services/business-consultation.svg",
+  "hire an experts": "/client/icons/services/hire-experts.svg",
+  "annual maintenance contracts": "/client/icons/services/amc.svg",
+  "custom web solution": "/client/icons/services/custom-web-solution.svg",
+};
+
+function getServiceSvg(label: string): string | null {
+  return SERVICE_SVG_MAP[label.trim().toLowerCase()] || null;
 }
 
 const SERVICE_COLUMNS = [
@@ -576,6 +656,7 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                             >
                               {grp.items.map((sub, sIdx) => {
                                 const SubIcon = getItemIcon(sub.label);
+                                const svgSrc = getServiceSvg(sub.label);
                                 return (
                                   <li
                                     key={sub.href}
@@ -584,7 +665,17 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                                   >
                                     <a href={sub.href} className="ta-old-srv-sub">
                                       <span className="ta-old-ring-ico">
-                                        <SubIcon className="w-3.5 h-3.5" />
+                                        {svgSrc ? (
+                                          <img
+                                            src={svgSrc}
+                                            alt=""
+                                            className="ta-old-srv-svg-ico"
+                                            width={18}
+                                            height={18}
+                                          />
+                                        ) : (
+                                          <SubIcon className="w-3.5 h-3.5" />
+                                        )}
                                       </span>
                                       <span>{sub.label}</span>
                                     </a>
@@ -618,6 +709,7 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                             <ul className="ta-old-srv-list">
                               {grp.items.map((sub, sIdx) => {
                                 const SubIcon = getItemIcon(sub.label);
+                                const svgSrc = getServiceSvg(sub.label);
                                 return (
                                   <li
                                     key={sub.href}
@@ -626,7 +718,17 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                                   >
                                     <a href={sub.href} className="ta-old-srv-sub">
                                       <span className="ta-old-ring-ico">
-                                        <SubIcon className="w-3.5 h-3.5" />
+                                        {svgSrc ? (
+                                          <img
+                                            src={svgSrc}
+                                            alt=""
+                                            className="ta-old-srv-svg-ico"
+                                            width={18}
+                                            height={18}
+                                          />
+                                        ) : (
+                                          <SubIcon className="w-3.5 h-3.5" />
+                                        )}
                                       </span>
                                       <span>{sub.label}</span>
                                     </a>
@@ -717,15 +819,30 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                             {item.menu === "services" &&
                               SERVICE_COLUMNS.flatMap((c) => c.groups)
                                 .flatMap((g) => g.items)
-                                .map((sub) => (
-                                  <a
-                                    key={sub.href}
-                                    href={sub.href}
-                                    onClick={() => setMobileOpen(false)}
-                                  >
-                                    {sub.label}
-                                  </a>
-                                ))}
+                                .map((sub) => {
+                                  const svgSrc = getServiceSvg(sub.label);
+                                  return (
+                                    <a
+                                      key={sub.href}
+                                      href={sub.href}
+                                      className="ta-old-mob-srv-link"
+                                      onClick={() => setMobileOpen(false)}
+                                    >
+                                      {svgSrc && (
+                                        <span className="ta-old-ring-ico ta-old-ring-ico-mob">
+                                          <img
+                                            src={svgSrc}
+                                            alt=""
+                                            className="ta-old-srv-svg-ico"
+                                            width={16}
+                                            height={16}
+                                          />
+                                        </span>
+                                      )}
+                                      <span>{sub.label}</span>
+                                    </a>
+                                  );
+                                })}
                             {item.menu === "solutions" &&
                               SOLUTION_ITEMS.map((sub) => (
                                 <a

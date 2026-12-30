@@ -20,6 +20,7 @@ import {
   type SaasProductItem,
   type SaasProductMediaVideo,
 } from "../api/homeApi";
+import { ShareButton } from "./ShareButton";
 
 function extractYoutubeId(url: string): string | null {
   const m = String(url || "").match(
@@ -264,6 +265,8 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
                 <a href="/contact-us" className="ta-pdet-sec-btn">
                   <span>Get Custom Pricing</span>
                 </a>
+
+                <ShareButton title={product.name} description={product.tagline || product.description} />
               </div>
 
               <div className="ta-pdet-trust-strip">
@@ -398,7 +401,7 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
                 Product Walkthroughs
               </div>
               <h2>
-                See <span className="ta-shimmer-text">{product.name}</span> in Action
+                <span className="ta-shimmer-text">{product.name}</span> Video Demos
               </h2>
             </div>
           </div>

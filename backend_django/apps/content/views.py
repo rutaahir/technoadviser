@@ -1,5 +1,6 @@
+import json
 import re
-from django.db import connection
+from django.db import connection, transaction
 from rest_framework.decorators import api_view, parser_classes, permission_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -158,6 +159,42 @@ def blog_public_categories_view(_request):
     return Response([_serialize_dates(r) for r in rows])
 
 
+def _read_blog_media_map() -> dict:
+    try:
+        with connection.cursor() as cur:
+            cur.execute("SELECT `value` FROM settings WHERE `key` = 'blog_post_media' LIMIT 1")
+            row = cur.fetchone()
+        if row and row[0]:
+            parsed = json.loads(row[0])
+            if isinstance(parsed, dict):
+                return parsed
+    except Exception:
+        pass
+    return {}
+
+
+def _write_blog_media_map(media_map: dict):
+    payload = json.dumps(media_map)
+    with connection.cursor() as cur:
+        cur.execute(
+            "INSERT INTO settings (`key`, `value`) VALUES ('blog_post_media', %s) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)",
+            [payload],
+        )
+
+
+def _attach_blog_media(row: dict, media_map: dict) -> dict:
+    out = _serialize_dates(row)
+    pid = str(out.get("id") or "")
+    entry = media_map.get(pid) if isinstance(media_map, dict) else None
+    if not isinstance(entry, dict):
+        entry = {}
+    banner = str(entry.get("banner_image_url") or "").strip() or None
+    gallery = [str(u).strip() for u in (entry.get("gallery_images") or []) if str(u).strip()]
+    out["banner_image_url"] = banner
+    out["gallery_images"] = gallery
+    return out
+
+
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def blog_public_posts_view(request):
@@ -181,7 +218,8 @@ def blog_public_posts_view(request):
             params,
         )
         rows = _dictfetchall(cur)
-    return Response([_serialize_dates(r) for r in rows])
+    media_map = _read_blog_media_map()
+    return Response([_attach_blog_media(r, media_map) for r in rows])
 
 
 @api_view(["GET"])
@@ -203,7 +241,7 @@ def blog_public_post_detail_view(_request, slug):
         rows = _dictfetchall(cur)
     if not rows:
         return Response({"message": "Post not found"}, status=404)
-    return Response(_serialize_dates(rows[0]))
+    return Response(_attach_blog_media(rows[0], _read_blog_media_map()))
 
 
 @api_view(["GET"])
@@ -271,7 +309,19 @@ def blog_categories_detail_view(request, cat_id):
         )
         cur.execute("SELECT * FROM blog_categories WHERE id = %s", [cat_id])
         row = _dictfetchall(cur)[0]
-    return Response(_serialize_dates(row))
+    media_map = _read_blog_media_map()
+    if "banner_image_url" in body or "gallery_images" in body:
+        prev = media_map.get(str(post_id)) if isinstance(media_map.get(str(post_id)), dict) else {}
+        media_map[str(post_id)] = {
+            "banner_image_url": str(body.get("banner_image_url", prev.get("banner_image_url") or "")).strip(),
+            "gallery_images": [
+                str(u).strip()
+                for u in (body.get("gallery_images") if "gallery_images" in body else (prev.get("gallery_images") or []))
+                if str(u).strip()
+            ],
+        }
+        _write_blog_media_map(media_map)
+    return Response(_attach_blog_media(row, media_map))
 
 
 @api_view(["POST"])
@@ -301,7 +351,8 @@ def blog_posts_all_view(_request):
             """
         )
         rows = _dictfetchall(cur)
-    return Response([_serialize_dates(r) for r in rows])
+    media_map = _read_blog_media_map()
+    return Response([_attach_blog_media(r, media_map) for r in rows])
 
 
 @api_view(["POST"])
@@ -312,38 +363,46 @@ def blog_posts_create_view(request):
     if not title:
         return Response({"message": "title is required"}, status=400)
     final_slug = str(body.get("slug") or "").strip() or _slugify(title)
-    with connection.cursor() as cur:
-        cur.execute("SELECT id FROM blog_posts WHERE slug = %s", [final_slug])
-        if cur.fetchone():
-            return Response({"message": "Slug already exists"}, status=400)
-        cur.execute(
-            """
-            INSERT INTO blog_posts (category_id, title, slug, excerpt, body, featured_image_url, status, published_at, sort_order)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """,
-            [
-                body.get("category_id") or None,
-                title,
-                final_slug,
-                body.get("excerpt") or None,
-                body.get("body") or None,
-                body.get("featured_image_url") or None,
-                body.get("status") or "draft",
-                body.get("published_at") or None,
-                int(body.get("sort_order") or 0),
-            ],
-        )
-        new_id = cur.lastrowid
-        cur.execute(
-            """
-            SELECT p.*, c.name AS category_name FROM blog_posts p
-            LEFT JOIN blog_categories c ON c.id = p.category_id
-            WHERE p.id = %s
-            """,
-            [new_id],
-        )
-        row = _dictfetchall(cur)[0]
-    return Response(_serialize_dates(row), status=201)
+    with transaction.atomic():
+        with connection.cursor() as cur:
+            cur.execute("SELECT id FROM blog_posts WHERE slug = %s", [final_slug])
+            if cur.fetchone():
+                return Response({"message": "Slug already exists"}, status=400)
+            cur.execute(
+                """
+                INSERT INTO blog_posts (category_id, title, slug, excerpt, body, featured_image_url, status, published_at, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                [
+                    body.get("category_id") or None,
+                    title,
+                    final_slug,
+                    body.get("excerpt") or None,
+                    body.get("body") or None,
+                    body.get("featured_image_url") or None,
+                    body.get("status") or "draft",
+                    body.get("published_at") or None,
+                    int(body.get("sort_order") or 0),
+                ],
+            )
+            new_id = cur.lastrowid
+            cur.execute(
+                """
+                SELECT p.*, c.name AS category_name FROM blog_posts p
+                LEFT JOIN blog_categories c ON c.id = p.category_id
+                WHERE p.id = %s
+                """,
+                [new_id],
+            )
+            row = _dictfetchall(cur)[0]
+        media_map = _read_blog_media_map()
+        if "banner_image_url" in body or "gallery_images" in body:
+            media_map[str(new_id)] = {
+                "banner_image_url": str(body.get("banner_image_url") or "").strip(),
+                "gallery_images": [str(u).strip() for u in (body.get("gallery_images") or []) if str(u).strip()],
+            }
+            _write_blog_media_map(media_map)
+    return Response(_attach_blog_media(row, media_map), status=201)
 
 
 @api_view(["PUT", "DELETE"])
@@ -354,6 +413,10 @@ def blog_posts_detail_view(request, post_id):
             cur.execute("DELETE FROM blog_posts WHERE id = %s", [post_id])
             if cur.rowcount == 0:
                 return Response({"message": "Post not found"}, status=404)
+        media_map = _read_blog_media_map()
+        if str(post_id) in media_map:
+            media_map.pop(str(post_id), None)
+            _write_blog_media_map(media_map)
         return Response({"ok": True})
 
     with connection.cursor() as cur:
@@ -396,4 +459,16 @@ def blog_posts_detail_view(request, post_id):
             [post_id],
         )
         row = _dictfetchall(cur)[0]
-    return Response(_serialize_dates(row))
+    media_map = _read_blog_media_map()
+    if "banner_image_url" in body or "gallery_images" in body:
+        prev = media_map.get(str(post_id)) if isinstance(media_map.get(str(post_id)), dict) else {}
+        media_map[str(post_id)] = {
+            "banner_image_url": str(body.get("banner_image_url", prev.get("banner_image_url") or "")).strip(),
+            "gallery_images": [
+                str(u).strip()
+                for u in (body.get("gallery_images") if "gallery_images" in body else (prev.get("gallery_images") or []))
+                if str(u).strip()
+            ],
+        }
+        _write_blog_media_map(media_map)
+    return Response(_attach_blog_media(row, media_map))

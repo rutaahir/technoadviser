@@ -1,6 +1,6 @@
 
-import React, { useMemo, useState } from "react";
-import { ArrowRight, Check, Play, X } from "lucide-react";
+import React, { useMemo } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import solutionsDataRaw from "../data/solutionsData.json";
 
 interface ErpBullet {
@@ -195,7 +195,6 @@ const ERP_MODULES: ErpModule[] = [
 ];
 
 export const ErpSolutionSection: React.FC<{ slug?: string }> = ({ slug = "erp" }) => {
-  const [demoOpen, setDemoOpen] = useState(false);
 
   const activeSolution = useMemo<SolutionContent>(() => {
     const clean = slug.replace(/^\/+|\/+$/g, "").toLowerCase();
@@ -272,16 +271,6 @@ export const ErpSolutionSection: React.FC<{ slug?: string }> = ({ slug = "erp" }
                 <span>Enquiry Us</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
-              <button
-                type="button"
-                onClick={() => setDemoOpen(true)}
-                className="ta-erp-demo-btn"
-              >
-                <span>Watch Demo</span>
-                <span className="ta-erp-demo-play">
-                  <Play className="w-3 h-3" fill="#0F1B4D" color="#0F1B4D" />
-                </span>
-              </button>
             </div>
           </div>
         </div>
@@ -318,37 +307,6 @@ export const ErpSolutionSection: React.FC<{ slug?: string }> = ({ slug = "erp" }
         </div>
       </div>
 
-      {/* Interactive ERP Video Demo Modal */}
-      {demoOpen && (
-        <div
-          className="ta-erp-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="ERP Platform Demo"
-          onClick={() => setDemoOpen(false)}
-        >
-          <div className="ta-erp-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="ta-erp-modal-head">
-              <h3>TechnoAdviser {activeSolution.title} Preview</h3>
-              <button
-                type="button"
-                onClick={() => setDemoOpen(false)}
-                aria-label="Close demo"
-                className="ta-erp-modal-close"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <video
-              src="/videos/web_development.mp4"
-              controls
-              autoPlay
-              playsInline
-              className="ta-erp-modal-video"
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 };

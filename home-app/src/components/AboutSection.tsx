@@ -139,12 +139,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ config }) => {
                 {para}
               </p>
             ))}
-            <a href={data.ctaHref} data-magnetic className="ta-about-cta-btn ta-cta-glow">
-              <span>{data.ctaLabel}</span>
-              <span className="ta-about-cta-circle">
-                <ArrowRight className="w-3.5 h-3.5 text-[#F26A1B]" />
-              </span>
-            </a>
           </div>
 
           <div data-about-timeline className="ta-about-timeline-card">

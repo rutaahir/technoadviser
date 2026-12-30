@@ -306,6 +306,8 @@ export interface BlogPostItem {
   content?: string | null;
   cover_image_url?: string | null;
   featured_image_url?: string | null;
+  banner_image_url?: string | null;
+  gallery_images?: string[] | null;
   category_name?: string | null;
   published_at?: string | null;
   created_at?: string | null;

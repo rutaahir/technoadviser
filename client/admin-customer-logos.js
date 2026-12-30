@@ -1929,6 +1929,7 @@
 
     if (!activeTab) {
       enhanceBlogPostsTable();
+      enhanceBlogPostModal();
       enhanceAdminDashboard();
       enhancePortfolioEditor();
     }
@@ -1979,6 +1980,219 @@
         applyThumbs(blogPostsCache);
       })
       .catch(function () {});
+  }
+
+  function enhanceBlogPostModal() {
+    if (!/^\/admin\/blog\/posts\/?$/i.test(window.location.pathname)) {
+      window.__taActiveBlogMedia = null;
+      return;
+    }
+
+    if (!window.__taBlogFetchPatched) {
+      window.__taBlogFetchPatched = true;
+      var origFetch = window.fetch;
+      window.fetch = function (input, init) {
+        var urlStr = typeof input === "string" ? input : (input && input.url) || "";
+        var method = ((init && init.method) || "GET").toUpperCase();
+        if (
+          window.__taActiveBlogMedia &&
+          /\/api\/blog\/posts(\/\d+)?\/?$/i.test(urlStr) &&
+          (method === "POST" || method === "PUT") &&
+          init &&
+          typeof init.body === "string"
+        ) {
+          try {
+            var parsed = JSON.parse(init.body);
+            parsed.banner_image_url = window.__taActiveBlogMedia.banner || "";
+            parsed.gallery_images = window.__taActiveBlogMedia.gallery || [];
+            init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+            blogPostsCache = null;
+            window.__taBlogPostsAllCache = null;
+          } catch (e) {}
+        }
+        return origFetch.call(this, input, init);
+      };
+    }
+
+    var allLabels = document.querySelectorAll("div, label, span, p");
+    var featuredBox = null;
+    for (var i = 0; i < allLabels.length; i++) {
+      if (
+        allLabels[i].children.length === 0 &&
+        (allLabels[i].textContent || "").trim().toUpperCase() === "FEATURED IMAGE"
+      ) {
+        featuredBox = allLabels[i].parentElement;
+        break;
+      }
+    }
+    if (!featuredBox) {
+      window.__taActiveBlogMedia = null;
+      return;
+    }
+    if (featuredBox.dataset.taBlogMedia === "1") return;
+    featuredBox.dataset.taBlogMedia = "1";
+
+    var modalRoot = featuredBox.closest("form") || featuredBox.parentElement;
+    var titleInput = modalRoot ? modalRoot.querySelector('input[placeholder="Title"], input[type="text"]') : null;
+    var state = { banner: "", gallery: [] };
+    window.__taActiveBlogMedia = state;
+
+    var box = document.createElement("div");
+    box.id = "ta-blog-extra-media-box";
+    box.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:12px;";
+    box.innerHTML =
+      '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">Banner Image</span>' +
+          '<button type="button" id="ta-bm-banner-clear" style="display:none;border:none;background:none;color:#dc2626;font-size:11.5px;font-weight:700;cursor:pointer;">Remove</button>' +
+        '</div>' +
+        '<input id="ta-bm-banner-file" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:7px 10px;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;font-size:12px;box-sizing:border-box;" />' +
+        '<div id="ta-bm-banner-preview" style="margin-top:8px;"></div>' +
+      '</div>' +
+      '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;">Multiple Gallery Images</span>' +
+          '<span id="ta-bm-status" style="font-size:11.5px;color:#64748b;"></span>' +
+        '</div>' +
+        '<input id="ta-bm-gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;padding:7px 10px;border:1px dashed #fb923c;border-radius:10px;background:#fff7ed;font-size:12px;box-sizing:border-box;" />' +
+        '<div id="ta-bm-gallery-preview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px;"></div>' +
+      '</div>';
+
+    featuredBox.parentNode.insertBefore(box, featuredBox.nextSibling);
+
+    var bannerPrev = box.querySelector("#ta-bm-banner-preview");
+    var bannerClear = box.querySelector("#ta-bm-banner-clear");
+    var galleryPrev = box.querySelector("#ta-bm-gallery-preview");
+    var statusEl = box.querySelector("#ta-bm-status");
+
+    function renderMedia() {
+      if (state.banner) {
+        bannerClear.style.display = "inline-block";
+        bannerPrev.innerHTML = '<img src="' + escapeHtml(state.banner) + '" alt="Banner" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;display:block;" />';
+      } else {
+        bannerClear.style.display = "none";
+        bannerPrev.innerHTML = "";
+      }
+
+      if (!state.gallery.length) {
+        galleryPrev.innerHTML = '<div style="grid-column:1/-1;font-size:11.5px;color:#64748b;">No extra gallery images added.</div>';
+        return;
+      }
+      galleryPrev.innerHTML = state.gallery.map(function (u, idx) {
+        return (
+          '<div style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff;">' +
+            '<img src="' + escapeHtml(u) + '" alt="" style="width:100%;height:60px;object-fit:cover;display:block;" />' +
+            '<div style="display:flex;justify-content:space-between;padding:3px 4px;gap:2px;">' +
+              '<span>' +
+                (idx > 0 ? '<button type="button" data-bm-l="' + idx + '" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;padding:1px 4px;font-size:10px;cursor:pointer;">←</button>' : '') +
+                (idx < state.gallery.length - 1 ? '<button type="button" data-bm-r="' + idx + '" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;padding:1px 4px;font-size:10px;cursor:pointer;margin-left:2px;">→</button>' : '') +
+              '</span>' +
+              '<button type="button" data-bm-del="' + idx + '" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;cursor:pointer;">×</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      Array.prototype.forEach.call(galleryPrev.querySelectorAll("[data-bm-l]"), function (b) {
+        b.onclick = function () {
+          var idx = parseInt(b.getAttribute("data-bm-l"), 10);
+          var t = state.gallery[idx - 1]; state.gallery[idx - 1] = state.gallery[idx]; state.gallery[idx] = t;
+          renderMedia();
+        };
+      });
+      Array.prototype.forEach.call(galleryPrev.querySelectorAll("[data-bm-r]"), function (b) {
+        b.onclick = function () {
+          var idx = parseInt(b.getAttribute("data-bm-r"), 10);
+          var t = state.gallery[idx + 1]; state.gallery[idx + 1] = state.gallery[idx]; state.gallery[idx] = t;
+          renderMedia();
+        };
+      });
+      Array.prototype.forEach.call(galleryPrev.querySelectorAll("[data-bm-del]"), function (b) {
+        b.onclick = function () {
+          var idx = parseInt(b.getAttribute("data-bm-del"), 10);
+          state.gallery.splice(idx, 1);
+          renderMedia();
+        };
+      });
+    }
+
+    function uploadBlogImg(file) {
+      var fd = new FormData();
+      fd.append("image", file);
+      return fetch("/api/blog/posts/upload", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        credentials: "include",
+        body: fd,
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.d.message || "Upload failed");
+          return res.d.featured_image_url;
+        });
+    }
+
+    bannerClear.onclick = function () {
+      state.banner = "";
+      renderMedia();
+    };
+
+    box.querySelector("#ta-bm-banner-file").onchange = function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      statusEl.textContent = "Uploading banner...";
+      uploadBlogImg(f)
+        .then(function (u) {
+          state.banner = u;
+          statusEl.textContent = "";
+          renderMedia();
+        })
+        .catch(function (err) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = err.message;
+        });
+      ev.target.value = "";
+    };
+
+    box.querySelector("#ta-bm-gallery-files").onchange = function (ev) {
+      var files = ev.target.files ? Array.prototype.slice.call(ev.target.files) : [];
+      if (!files.length) return;
+      statusEl.style.color = "#0f172a";
+      statusEl.textContent = "Uploading " + files.length + " image(s)...";
+      Promise.all(files.map(uploadBlogImg))
+        .then(function (urls) {
+          urls.forEach(function (u) { if (u) state.gallery.push(u); });
+          statusEl.textContent = "";
+          renderMedia();
+        })
+        .catch(function (err) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = err.message;
+        });
+      ev.target.value = "";
+    };
+
+    renderMedia();
+
+    // If editing an existing post, hydrate banner_image_url & gallery_images from backend
+    var initTitle = titleInput ? (titleInput.value || "").trim().toLowerCase() : "";
+    if (initTitle) {
+      var loadAll = window.__taBlogPostsAllCache
+        ? Promise.resolve(window.__taBlogPostsAllCache)
+        : fetch("/api/blog/posts/all", { headers: getAuthHeaders(), credentials: "include" })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (d) { window.__taBlogPostsAllCache = Array.isArray(d) ? d : []; return window.__taBlogPostsAllCache; });
+      loadAll
+        .then(function (list) {
+          var match = list.find(function (p) { return (p.title || "").trim().toLowerCase() === initTitle; });
+          if (match) {
+            state.banner = match.banner_image_url || "";
+            state.gallery = Array.isArray(match.gallery_images) ? match.gallery_images.slice() : [];
+            renderMedia();
+          }
+        })
+        .catch(function () {});
+    }
   }
 
   function enhanceAdminDashboard() {

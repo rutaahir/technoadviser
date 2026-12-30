@@ -192,12 +192,9 @@ export const StatsMarqueeSection: React.FC<StatsMarqueeSectionProps> = ({
                 <div className="ta-stat-ico-circle">
                   <StatIcon className="w-6 h-6" />
                 </div>
-                <div
-                  data-count-target={st.value}
-                  data-count-suffix={st.suffix}
-                  className="ta-stat-num"
-                >
-                  0{st.suffix}
+                <div className="ta-stat-num">
+                  {st.value}
+                  {st.suffix}
                 </div>
                 <div className="ta-stat-label">{st.label}</div>
                 <span className="ta-stat-underline" aria-hidden="true" />

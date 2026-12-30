@@ -46,6 +46,7 @@ import { ContactSection } from "./components/ContactSection";
 import { CareerSection } from "./components/CareerSection";
 import { CareerApplySection } from "./components/CareerApplySection";
 import { BlogSection } from "./components/BlogSection";
+import { ImageWithFallback } from "./components/ImageWithFallback";
 import { ErpSolutionSection } from "./components/ErpSolutionSection";
 import { FlutterServiceSection } from "./components/FlutterServiceSection";
 import { DataServiceDetailSection } from "./components/DataServiceDetailSection";
@@ -922,8 +923,8 @@ export function App() {
                             Project
                           </span>
                           <div className="ta-portfolio-thumb">
-                            <img
-                              src={project.thumbnail_url || "/placeholder.svg"}
+                            <ImageWithFallback
+                              src={project.thumbnail_url}
                               alt={project.title}
                               loading="lazy"
                             />

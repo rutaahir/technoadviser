@@ -106,6 +106,16 @@ export async function fetchHomeData(): Promise<HomePageData> {
   data.serviceMarquee = ALL_SERVICES_MARQUEE;
   data.stats = UPDATED_STATS;
 
+  if (data.companySection) {
+    data.companySection.achievements = [
+      { icon: "trophy", value: "12+", label: "Years of Experience" },
+      { icon: "users", value: "40+", label: "Skilled Professionals" },
+      { icon: "rocket", value: "600+", label: "Projects Delivered" },
+      { icon: "smile", value: "99%", label: "Client Satisfaction" },
+      { icon: "globe", value: "30+", label: "Countries Served" },
+    ];
+  }
+
   if (data.ctaBand) {
     data.ctaBand.phoneLabel = "+91 84 9091 1181";
     data.ctaBand.phoneHref = "https://wa.me/918490911181";

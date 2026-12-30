@@ -18,8 +18,9 @@ backend_django/.venv/
 **/__pycache__/
 **/*.pyc
 
-# User uploads & logs
-uploads/
+# User uploads & logs (keep uploaded images tracked, ignore resumes/videos/logs)
+uploads/*
+!uploads/images/
 *.log
 
 # Large local build caches

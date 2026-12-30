@@ -51,26 +51,6 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
           },
         }
       );
-
-      const numEl = card.querySelector<HTMLElement>("[data-count-target]");
-      if (numEl) {
-        const target = Number(numEl.dataset.countTarget || 0);
-        const suffix = numEl.dataset.countSuffix || "";
-        const counter = { val: 0 };
-        gsap.to(counter, {
-          val: target,
-          ease: "none",
-          scrollTrigger: {
-            trigger: statsBand,
-            start: "top 82%",
-            end: "top 42%",
-            scrub: true,
-          },
-          onUpdate: () => {
-            numEl.textContent = `${Math.round(counter.val)}${suffix}`;
-          },
-        });
-      }
     });
   }
 
@@ -170,7 +150,8 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
       }
     );
 
-    if (isDesktop) {
+    if (isDesktop && trackEl.parentElement) {
+      const viewportEl = trackEl.parentElement;
       const updateCenterFocus = () => {
         const vpCenter = window.innerWidth / 2;
         cards.forEach((card) => {
@@ -217,7 +198,7 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
       };
 
       const onWheel = (e: WheelEvent) => {
-        if (!isHovered && !portfolioEl.matches(":hover")) return;
+        if (!isHovered && !viewportEl.matches(":hover")) return;
         const maxDist = getScrollDist();
         if (maxDist <= 40) return;
 
@@ -238,17 +219,17 @@ export function initSectionChoreography(root: HTMLElement, isDesktop: boolean): 
         syncProgress();
       };
 
-      portfolioEl.addEventListener("pointerenter", onEnter, { passive: true });
-      portfolioEl.addEventListener("pointerleave", onLeave, { passive: true });
-      portfolioEl.addEventListener("wheel", onWheel, { passive: false });
+      viewportEl.addEventListener("pointerenter", onEnter, { passive: true });
+      viewportEl.addEventListener("pointerleave", onLeave, { passive: true });
+      viewportEl.addEventListener("wheel", onWheel, { passive: false });
       updateCenterFocus();
       syncProgress();
 
       cleanups.push(() => {
         portfolioEl.classList.remove("is-hover-horizontal");
-        portfolioEl.removeEventListener("pointerenter", onEnter);
-        portfolioEl.removeEventListener("pointerleave", onLeave);
-        portfolioEl.removeEventListener("wheel", onWheel);
+        viewportEl.removeEventListener("pointerenter", onEnter);
+        viewportEl.removeEventListener("pointerleave", onLeave);
+        viewportEl.removeEventListener("wheel", onWheel);
         gsap.set(trackEl, { clearProps: "transform" });
       });
     }

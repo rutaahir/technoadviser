@@ -1,15 +1,14 @@
 import React, { useMemo } from "react";
 import {
-  ArrowRight,
   Building2,
   Calendar,
   Globe,
   MapPin,
+  Rocket,
   ShieldCheck,
   Smile,
   Sparkles,
-  Truck,
-  UserCheck,
+  Trophy,
   Users,
 } from "lucide-react";
 import type { CompanySectionConfig } from "../types/home";
@@ -24,8 +23,8 @@ const COMP_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   "map-pin": MapPin,
   "building-2": Building2,
   users: Users,
-  "user-check": UserCheck,
-  truck: Truck,
+  rocket: Rocket,
+  trophy: Trophy,
   smile: Smile,
   globe: Globe,
 };
@@ -54,11 +53,11 @@ const DEFAULT_COMPANY: CompanySectionConfig = {
   achievementsLabel: "Our Achievements",
   trophyImage: "/client/company/company-trophy.png",
   achievements: [
-    { icon: "users", value: "10+", label: "Years of Experience" },
-    { icon: "user-check", value: "40+", label: "Skilled Professionals" },
-    { icon: "truck", value: "600+", label: "Project Delivery" },
+    { icon: "trophy", value: "12+", label: "Years of Experience" },
+    { icon: "users", value: "40+", label: "Skilled Professionals" },
+    { icon: "rocket", value: "600+", label: "Projects Delivered" },
     { icon: "smile", value: "99%", label: "Client Satisfaction" },
-    { icon: "globe", value: "30+", label: "Global Reach" },
+    { icon: "globe", value: "30+", label: "Countries Served" },
   ],
   leadersTitleBefore: "Our Corporate",
   leadersTitleAccent: "Leadership",
@@ -111,13 +110,6 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ config }) => {
             </div>
             <div className="ta-comp-meta">{data.metaLine}</div>
             <p className="ta-comp-desc">{data.description}</p>
-
-            <a href={data.ctaHref} data-magnetic className="ta-comp-cta-btn ta-cta-glow">
-              <span>{data.ctaLabel}</span>
-              <span className="ta-comp-cta-circle">
-                <ArrowRight className="w-3.5 h-3.5 text-white" />
-              </span>
-            </a>
           </div>
         </div>
 

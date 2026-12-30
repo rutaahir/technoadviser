@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Home, Layers } from "lucide-react";
 import type { PortfolioProject } from "../types/home";
+import { ShareButton } from "./ShareButton";
 
 interface WorkDetailSectionProps {
   slug: string;
@@ -110,6 +111,7 @@ export const WorkDetailSection: React.FC<WorkDetailSectionProps> = ({ slug, proj
                 <ArrowLeft className="w-4 h-4" />
                 <span>All Projects</span>
               </a>
+              <ShareButton title={project.title} description={project.description || ""} />
             </div>
           </div>
 

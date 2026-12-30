@@ -11,7 +11,7 @@ interface PhoneHoverActionsProps {
 export const RealisticPhoneSvg: React.FC<{ className?: string }> = ({
   className = "w-5 h-5",
 }) => (
-  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+  <svg viewBox="0 0 48 48" width="22" height="22" className={className} aria-hidden="true">
     <defs>
       <linearGradient id="taCallBgShared" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#3B82F6" />
@@ -29,7 +29,7 @@ export const RealisticPhoneSvg: React.FC<{ className?: string }> = ({
 export const WhatsAppSvg: React.FC<{ className?: string }> = ({
   className = "w-5 h-5",
 }) => (
-  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+  <svg viewBox="0 0 48 48" width="22" height="22" className={className} aria-hidden="true">
     <defs>
       <linearGradient id="taWaBgShared" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stopColor="#4ADE80" />
