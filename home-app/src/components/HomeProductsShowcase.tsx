@@ -107,32 +107,15 @@ export const HomeProductsShowcase: React.FC = () => {
   useEffect(() => {
     if (total <= 1 || hovered) return;
     const id = window.setInterval(() => {
-      const el = trackRef.current;
-      if (el) {
-        const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-        if (maxScroll > 4 && el.scrollLeft >= maxScroll - 8) {
-          setActiveIdx(0);
-          return;
-        }
-      }
       setActiveIdx((prev) => (prev + 1) % total);
-    }, 3600);
+    }, 2600);
     return () => window.clearInterval(id);
   }, [total, hovered]);
 
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.children[activeIdx] as HTMLElement | undefined;
-    if (card) {
-      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-      const targetLeft = Math.min(maxScroll, Math.max(0, card.offsetLeft - 12));
-      el.scrollTo({
-        left: targetLeft,
-        behavior: "smooth",
-      });
-    }
-  }, [activeIdx]);
+  const orderedProducts = React.useMemo(() => {
+    if (total <= 1) return products;
+    return [...products.slice(activeIdx), ...products.slice(0, activeIdx)];
+  }, [products, activeIdx, total]);
 
   const step = (dir: -1 | 1) => {
     if (!total) return;
@@ -159,8 +142,6 @@ export const HomeProductsShowcase: React.FC = () => {
       id="ta-home-products"
       className="ta-hp-strip"
       aria-label="Our SaaS Products"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       <div className="ta-hp-inner">
         <div className="ta-hp-head">
@@ -205,8 +186,10 @@ export const HomeProductsShowcase: React.FC = () => {
           className="ta-hp-track"
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
-          {products.map((product, idx) => {
+          {orderedProducts.map((product, idx) => {
             const slug = slugifyProduct(product);
             const hasImg = product.image && product.image !== "/placeholder.svg";
             const accent = product.accent || "#F26A1B";
@@ -214,9 +197,8 @@ export const HomeProductsShowcase: React.FC = () => {
               <a
                 key={product.id || product.name}
                 href={`/products/${slug}`}
-                className={`ta-hp-card ${idx === activeIdx ? "is-active" : ""}`}
+                className={`ta-hp-card ${idx === 0 ? "is-active" : ""}`}
                 style={{ "--hp-accent": accent } as React.CSSProperties}
-                onMouseEnter={() => setActiveIdx(idx)}
               >
                 <div className="ta-hp-thumb">
                   <span className="ta-hp-cat">{product.category}</span>
