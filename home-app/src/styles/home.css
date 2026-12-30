@@ -16947,7 +16947,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 44px;
-  align-items: center;
+  align-items: start;
 }
 
 .ta-mapp-detail-mockup-col {
@@ -17208,8 +17208,8 @@ body {
 }
 
 .ta-mapp-detail-container {
-  padding-top: 36px;
-  padding-bottom: 72px;
+  padding-top: 18px;
+  padding-bottom: 64px;
 }
 
 .ta-mapp-detail-h1 {

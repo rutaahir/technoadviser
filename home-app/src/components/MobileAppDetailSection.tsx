@@ -8,13 +8,11 @@ import {
   ChevronRight,
   Cpu,
   ExternalLink,
-  Home,
   Images,
   Layers,
   Maximize2,
   Rocket,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   X,
 } from "lucide-react";
@@ -207,23 +205,10 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
   return (
     <section id="ta-mobile-app-detail" className="ta-detail-page ta-mapp-detail-page">
       <div className="ta-detail-body ta-mapp-detail-container">
-        <div className="ta-work-breadcrumb" style={{ marginBottom: 24 }}>
-          <Home className="w-3.5 h-3.5 text-[#F26A1B]" />
-          <a href="/home">Home</a>
-          <span>&gt;</span>
-          <a href="/#ta-mobile-apps">Mobile Apps</a>
-          <span>&gt;</span>
-          <strong>{app.title}</strong>
-        </div>
-
         {/* HERO */}
         <div className="ta-mapp-detail-hero">
           <div className="ta-work-detail-info">
-            <span className="ta-testi-badge">
-              <Smartphone className="w-3.5 h-3.5 text-[#F26A1B]" />
-              {app.category || "Mobile Application"}
-            </span>
-            <h1 className="ta-mapp-detail-h1">{app.title}</h1>
+            <h1 className="ta-mapp-detail-h1" style={{ marginTop: 0 }}>{app.title}</h1>
             {app.description_title && (
               <p className="ta-mapp-detail-tagline">{app.description_title}</p>
             )}
