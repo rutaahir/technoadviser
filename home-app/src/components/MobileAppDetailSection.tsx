@@ -109,14 +109,10 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
 
   useEffect(() => {
     if (screens.length <= 1 || phonePaused || lightboxOpen) return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
 
     const timer = window.setInterval(() => {
       setActiveSlide((s) => (s + 1) % screens.length);
-    }, 3000);
+    }, 2500);
     return () => window.clearInterval(timer);
   }, [screens.length, phonePaused, lightboxOpen]);
 
@@ -287,11 +283,7 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
           </div>
 
           {/* Interactive Phone Frame Showcase */}
-          <div
-            className="ta-mapp-detail-mockup-col"
-            onMouseEnter={() => setPhonePaused(true)}
-            onMouseLeave={() => setPhonePaused(false)}
-          >
+          <div className="ta-mapp-detail-mockup-col">
             <div className="ta-mapp-detail-glow" aria-hidden="true" />
             <div className="ta-mapp-detail-phone-wrap">
               {screens.length > 1 && (
@@ -305,7 +297,11 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
                 </button>
               )}
 
-              <div className="ta-mapps-phone ta-mapps-phone--detail">
+              <div
+                className="ta-mapps-phone ta-mapps-phone--detail"
+                onMouseEnter={() => setPhonePaused(true)}
+                onMouseLeave={() => setPhonePaused(false)}
+              >
                 <div className="ta-mapps-phone-bezel">
                   <div className="ta-mapps-phone-notch" aria-hidden="true">
                     <span className="ta-mapps-phone-speaker" />
