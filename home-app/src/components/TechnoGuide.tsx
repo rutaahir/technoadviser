@@ -52,9 +52,10 @@ declare global {
 function isStudioBgPixel(r: number, g: number, b: number): boolean {
   const max = r > g ? (r > b ? r : b) : g > b ? g : b;
   const min = r < g ? (r < b ? r : b) : g < b ? g : b;
-  const isWhite = r > 214 && g > 214 && b > 214 && max - min < 36;
+  const isLightNeutral = min > 172 && max - min < 34;
+  const isWhite = r > 204 && g > 204 && b > 204 && max - min < 44;
   const isGreen = g > 105 && g > r * 1.18 && g > b * 1.18;
-  return isWhite || isGreen;
+  return isLightNeutral || isWhite || isGreen;
 }
 
 function WhatsAppSvg({ className = "w-4 h-4" }: { className?: string }) {
@@ -466,14 +467,16 @@ export function TechnoGuide({
             (y < ch - 1 && isBg[i + cw]);
 
           if (touchesBg) {
-            // Despill green/white fringe and soften 1px edge
+            // Despill green/white/gray fringe and soften 1px edge
             const r = data[p];
             const g = data[p + 1];
             const b = data[p + 2];
+            const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+            const min = r < g ? (r < b ? r : b) : g < b ? g : b;
             if (g > r && g > b) {
               data[p + 1] = Math.round((r + b) * 0.5);
             }
-            data[p + 3] = 185;
+            data[p + 3] = min > 145 && max - min < 36 ? 0 : 175;
           }
         }
 
@@ -707,7 +710,7 @@ export function TechnoGuide({
             <p className="ta-mascot-caption-text">{captionTyped || captionFull}</p>
           </div>
 
-          {/* Keyed Transparent Canvas + Ground Shadow */}
+          {/* Keyed Transparent Canvas (no shadow) */}
           <div
             className="ta-mascot-canvas-wrap"
             onClick={() => {
@@ -718,7 +721,6 @@ export function TechnoGuide({
             tabIndex={0}
             aria-label="Open TechnoGuide Contact Hub"
           >
-            <div className="ta-mascot-ground-shadow" aria-hidden="true" />
             <canvas ref={canvasRef} width={240} height={420} className="ta-mascot-canvas" />
           </div>
         </div>

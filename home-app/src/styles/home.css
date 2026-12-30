@@ -7553,7 +7553,6 @@ html.ta-intro-pending #ta-hero .ta-wm-char {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.92)) drop-shadow(0 16px 26px rgba(15, 27, 77, 0.28));
 }
 
 .ta-fab-anchor {
