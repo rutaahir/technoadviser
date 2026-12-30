@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { FolderKanban, Handshake, Trophy, Users } from "lucide-react";
+import { Handshake } from "lucide-react";
 
 interface ClientLogo {
   name: string;
@@ -74,43 +74,6 @@ export const OurClientsSection: React.FC<OurClientsSectionProps> = ({ items }) =
               <div className="ta-client-card-name">{client.name}</div>
             </div>
           ))}
-        </div>
-
-        {/* Bottom Stats Pill */}
-        <div data-clients-stats className="ta-clients-stats-pill">
-          <div className="ta-clients-stat-item">
-            <span className="ta-clients-stat-ico">
-              <FolderKanban className="w-6 h-6 text-[#F26A1B]" />
-            </span>
-            <div>
-              <div className="ta-clients-stat-val">600+</div>
-              <div className="ta-clients-stat-lbl">Projects Delivered</div>
-            </div>
-          </div>
-
-          <span className="ta-clients-stat-div" aria-hidden="true" />
-
-          <div className="ta-clients-stat-item">
-            <span className="ta-clients-stat-ico">
-              <Trophy className="w-6 h-6 text-[#F26A1B]" />
-            </span>
-            <div>
-              <div className="ta-clients-stat-val">10+</div>
-              <div className="ta-clients-stat-lbl">Years Experience</div>
-            </div>
-          </div>
-
-          <span className="ta-clients-stat-div" aria-hidden="true" />
-
-          <div className="ta-clients-stat-item">
-            <span className="ta-clients-stat-ico">
-              <Users className="w-6 h-6 text-[#F26A1B]" />
-            </span>
-            <div>
-              <div className="ta-clients-stat-val">15+</div>
-              <div className="ta-clients-stat-lbl">Industries Served</div>
-            </div>
-          </div>
         </div>
       </div>
     </section>

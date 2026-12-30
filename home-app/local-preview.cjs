@@ -110,7 +110,11 @@ const server = http.createServer((req, res) => {
     urlPath === "/our-clients/" ||
     urlPath === "/work" ||
     urlPath === "/work/" ||
-    /^\/work\/[^/]+\/?$/i.test(urlPath) ||
+    /^\/(?:work|portfolio-items|mobile-apps)\/[^/]+\/?$/i.test(urlPath) ||
+    urlPath === "/team-gallery" ||
+    urlPath === "/team-gallery/" ||
+    urlPath === "/download-company-profile" ||
+    urlPath === "/download-company-profile/" ||
     urlPath === "/client-reviews" ||
     urlPath === "/client-reviews/" ||
     urlPath === "/service" ||
@@ -121,6 +125,7 @@ const server = http.createServer((req, res) => {
     urlPath === "/preview/service/flutter/" ||
     /^\/service\/(web-scraping|app-scraping|data-mapping|data-analytics)\/?$/i.test(urlPath) ||
     /^\/service\/(react-js-development|node-js-development)\/?$/i.test(urlPath) ||
+    /^\/service\/(digital-marketing|seo-service|seo-packages|social-media-marketing|smm-packages|google-ads|web-optimization|product-promotional|seo-digital-marketing|web-development|wordpress-development|laravel-development|core-php|aiml-development|ai-ml-development|codeigniter-development|python-development|woocommerce-devlopment|woocommerce-development|magneto-development|magento-development|shopify-development|mobile-application-development|mobile-applications-android|android-development|mobile-applications-flutter-devlopment|flutter-development|mobile-applications-ios|ios-development|mobile-applications-react-native-development|react-native-development|business-consulting|hr-consulting|annual-maintenance|custom-web-solution|dedicated-development-team|creative-logo-design|ui-ux-design)\/?$/i.test(urlPath) ||
     urlPath === "/solutions" ||
     urlPath === "/solutions/" ||
     /^\/solutions\/[^/]+\/?$/i.test(urlPath) ||
@@ -147,8 +152,11 @@ const server = http.createServer((req, res) => {
     return sendFile(req, res, candidate);
   }
 
-  // SPA fallback to root index.html (for /home-old, /about-us, /work, etc.)
-  return sendFile(req, res, path.join(ROOT, "index.html"));
+  // Admin and login routes use legacy root index.html; unknown public routes use home-app (404 with shared navbar/footer)
+  if (/^\/(admin|login)(\/|$)/i.test(urlPath)) {
+    return sendFile(req, res, path.join(ROOT, "index.html"));
+  }
+  return sendFile(req, res, path.join(ROOT, "home", "index.html"));
 });
 
 server.listen(PORT, () => {

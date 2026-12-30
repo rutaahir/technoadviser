@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Home,
   Layers,
   LayoutGrid,
@@ -303,13 +302,15 @@ export const ProductsSection: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="ta-work-card-foot">
-                    <span className="ta-work-title-pill">
-                      <LayoutGrid className="w-3.5 h-3.5 text-[#F26A1B]" />
-                      <span>View Details</span>
-                    </span>
-                    <span className="ta-work-ext-btn" aria-hidden="true">
-                      <ExternalLink className="w-4 h-4 text-[#0F1B4D]" />
+                  <div className="ta-work-card-foot ta-prod-card-foot">
+                    <span className="ta-prod-details-btn">
+                      <span className="ta-prod-details-btn-left">
+                        <LayoutGrid className="w-4 h-4" />
+                        <span>View Details</span>
+                      </span>
+                      <span className="ta-prod-details-btn-arrow" aria-hidden="true">
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
                     </span>
                   </div>
                 </a>

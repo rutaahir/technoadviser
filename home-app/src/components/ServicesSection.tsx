@@ -266,6 +266,34 @@ export const SERVICES_LIST: ServiceItem[] = [
     icon: Headphones,
     tone: "#0284C7",
   },
+  {
+    title: "Hire an Experts",
+    desc: "Dedicated, vetted engineers and designers integrated into your workflow.",
+    href: "/service/hr-consulting",
+    icon: Award,
+    tone: "#F26A1B",
+  },
+  {
+    title: "Annual Maintenance Contracts",
+    desc: "Proactive monitoring, security patches, backups, and SLA-backed support.",
+    href: "/service/annual-maintenance",
+    icon: Settings,
+    tone: "#0F1B4D",
+  },
+  {
+    title: "Dedicated Development Team",
+    desc: "Full-time agile product squads aligned with your roadmap and delivery goals.",
+    href: "/service/dedicated-development-team",
+    icon: CloudUpload,
+    tone: "#2563EB",
+  },
+  {
+    title: "Creative Logo Design",
+    desc: "Memorable brand identities, vector logos, and cohesive visual guidelines.",
+    href: "/service/creative-logo-design",
+    icon: Palette,
+    tone: "#DB2777",
+  },
 ];
 
 export const ServicesSection: React.FC = () => {

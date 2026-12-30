@@ -27,8 +27,7 @@
   <meta name="theme-color" content="#f97316" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="preload" as="image" href="/techno_round.webp" type="image/webp" />
   <link rel="icon" type="image/jpeg" href="/favicon.jpg?v=2" />
   <link rel="shortcut icon" type="image/jpeg" href="/favicon.jpg?v=2" />
@@ -80,7 +79,7 @@
     </script>
   <script>
     (function () {
-      var NEW_APP_RE = /^(\/|\/home|\/about-us|\/company|\/our-clients|\/client-reviews|\/service|\/services|\/service\/(web-scraping|app-scraping|data-mapping|data-analytics|react-js-development|node-js-development)|\/preview\/service\/flutter|\/solutions(\/[^/]+)?|\/products(\/[^/]+)?|\/career(\/apply\/[^/]+)?|\/contact-us|\/blog(\/[^/]+)?|\/work(\/[^/]+)?|\/privacy-policy|\/terms|\/cookies)\/?$/i;
+      var NEW_APP_RE = /^(\/|\/home|\/about-us|\/company|\/team-gallery|\/download-company-profile|\/our-clients|\/client-reviews|\/service|\/services|\/service\/(web-scraping|app-scraping|data-mapping|data-analytics|react-js-development|node-js-development|digital-marketing|seo-service|seo-packages|social-media-marketing|smm-packages|google-ads|web-optimization|product-promotional|seo-digital-marketing|web-development|wordpress-development|laravel-development|core-php|aiml-development|ai-ml-development|codeigniter-development|python-development|woocommerce-devlopment|woocommerce-development|magneto-development|magento-development|shopify-development|mobile-application-development|mobile-applications-android|android-development|mobile-applications-flutter-devlopment|flutter-development|mobile-applications-ios|ios-development|mobile-applications-react-native-development|react-native-development|business-consulting|hr-consulting|annual-maintenance|custom-web-solution|dedicated-development-team|creative-logo-design|ui-ux-design)|\/preview\/service\/flutter|\/solutions(\/[^/]+)?|\/products(\/[^/]+)?|\/career(\/apply\/[^/]+)?|\/contact-us|\/blog(\/[^/]+)?|\/work(\/[^/]+)?|\/portfolio-items(\/[^/]+)?|\/mobile-apps(\/[^/]+)?|\/privacy-policy|\/terms|\/cookies)\/?$/i;
       function isNewAppUrl(href) {
         try {
           var u = new URL(href, window.location.origin);
@@ -139,13 +138,29 @@
     :root {
       --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    html, body, h1, h2, h3, h4, h5, h6 {
+
+    html,
+    body,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
       font-family: var(--font-sans) !important;
     }
-    button, input, select, textarea {
+
+    button,
+    input,
+    select,
+    textarea {
       font-family: inherit !important;
     }
-    code, pre, kbd, samp {
+
+    code,
+    pre,
+    kbd,
+    samp {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
     }
   </style>
@@ -154,6 +169,7 @@
 <body>
   <div id="root"></div>
   <script src="/client/admin-customer-logos.js" defer></script>
+  <script src="/client/admin-portfolio-type.js" defer></script>
   <script src="/client/legacy-cta-upgrade.js" defer></script>
   <script src="/client/legacy-team-gallery-upgrade.js" defer></script>
 

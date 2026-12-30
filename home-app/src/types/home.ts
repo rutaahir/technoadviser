@@ -274,16 +274,23 @@ export interface HomePageData {
 export interface PortfolioProject {
   id: number;
   title: string;
+  project_type?: "website" | "mobile_app" | string;
+  slug?: string;
   category?: string | null;
   description_title?: string | null;
   description?: string | null;
+  message_title?: string | null;
+  message?: string | null;
   tags?: string | null;
   tech_stack?: string | null;
   thumbnail_url?: string | null;
+  gallery_images?: string | string[] | null;
   project_url?: string | null;
   client_name?: string | null;
   country?: string | null;
   country_flag?: string | null;
+  project_date?: string | null;
+  features?: string | null;
   status?: string;
 }
 

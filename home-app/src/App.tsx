@@ -53,9 +53,14 @@ import { DataServiceDetailSection } from "./components/DataServiceDetailSection"
 import type { DataScrapingSlug } from "./data/dataScrapingPages";
 import { WebTechServiceSection } from "./components/WebTechServiceSection";
 import type { WebTechSlug } from "./data/webTechPages";
+import { ServiceSolutionDetailSection } from "./components/ServiceSolutionDetailSection";
 import { WorkDetailSection } from "./components/WorkDetailSection";
+import { MobileAppsSection } from "./components/MobileAppsSection";
+import { MobileAppDetailSection } from "./components/MobileAppDetailSection";
 import { BlogDetailSection } from "./components/BlogDetailSection";
 import { LegalInfoSection } from "./components/LegalInfoSection";
+import { TeamGallerySection } from "./components/TeamGallerySection";
+import { CompanyProfileSection } from "./components/CompanyProfileSection";
 import { SolutionLineArt } from "./components/SolutionLineArt";
 import { TECHNO_GUIDE_CONFIG } from "./config/techno-guide.config";
 const TechnoGuide = lazy(() => import("./components/TechnoGuide"));
@@ -155,9 +160,16 @@ export function App() {
   const webTechMatch = pathname.match(
     /^\/service\/(react-js-development|node-js-development)\/?$/i
   );
-  const workDetailMatch = pathname.match(/^\/work\/([^/]+)\/?$/i);
+  const serviceDetailMatch = pathname.match(
+    /^\/service\/(digital-marketing|seo-service|seo-packages|social-media-marketing|smm-packages|google-ads|web-optimization|product-promotional|seo-digital-marketing|web-development|wordpress-development|laravel-development|core-php|aiml-development|ai-ml-development|codeigniter-development|python-development|woocommerce-devlopment|woocommerce-development|magneto-development|magento-development|shopify-development|mobile-application-development|mobile-applications-android|android-development|mobile-applications-flutter-devlopment|flutter-development|mobile-applications-ios|ios-development|mobile-applications-react-native-development|react-native-development|business-consulting|hr-consulting|annual-maintenance|custom-web-solution|dedicated-development-team|creative-logo-design|ui-ux-design)\/?$/i
+  );
+  const workDetailMatch = pathname.match(/^\/(?:work|portfolio-items)\/([^/]+)\/?$/i);
+  const mobileAppDetailMatch = pathname.match(/^\/mobile-apps\/([^/]+)\/?$/i);
   const blogDetailMatch = pathname.match(/^\/blog\/([^/]+)\/?$/i);
   const legalMatch = pathname.match(/^\/(privacy-policy|terms|cookies)\/?$/i);
+  const isTeamGalleryPage = /^\/team-gallery\/?$/i.test(pathname);
+  const isCompanyProfilePage = /^\/download-company-profile\/?$/i.test(pathname);
+  const isHomePage = pathname === "/" || /^\/home\/?$/i.test(pathname);
 
   const [homeData, setHomeData] = useState<HomePageData | null>(null);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
@@ -212,7 +224,13 @@ export function App() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const filteredProjects = projects;
+  const websiteProjects = projects.filter(
+    (p) => (p.project_type || "website").toLowerCase() !== "mobile_app"
+  );
+  const mobileAppProjects = projects.filter(
+    (p) => (p.project_type || "website").toLowerCase() === "mobile_app"
+  );
+  const filteredProjects = websiteProjects;
 
   useGSAP(
     () => {
@@ -460,7 +478,7 @@ export function App() {
         </div>
       ) : isWorkPage ? (
         <div style={{ paddingTop: 68 }}>
-          <WorkPortfolioSection projects={projects} />
+          <WorkPortfolioSection projects={websiteProjects} />
         </div>
       ) : isClientReviewsPage ? (
         <div style={{ paddingTop: 68 }}>
@@ -479,7 +497,7 @@ export function App() {
           <DataServiceDetailSection
             slug={dataScrapingMatch[1].toLowerCase() as DataScrapingSlug}
             onOpenInquiry={(svc) => {
-              setInquiryDefaultService(svc);
+              setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
           />
@@ -489,10 +507,14 @@ export function App() {
           <WebTechServiceSection
             slug={webTechMatch[1].toLowerCase() as WebTechSlug}
             onOpenInquiry={(svc) => {
-              setInquiryDefaultService(svc);
+              setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
           />
+        </div>
+      ) : serviceDetailMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <ServiceSolutionDetailSection kind="service" slug={serviceDetailMatch[1]} />
         </div>
       ) : solutionDetailMatch ? (
         <div style={{ paddingTop: 68 }}>
@@ -526,9 +548,41 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           <BlogSection />
         </div>
+      ) : mobileAppDetailMatch ? (
+        <div style={{ paddingTop: 68 }}>
+          <MobileAppDetailSection
+            slug={mobileAppDetailMatch[1]}
+            projects={projects}
+            onOpenInquiry={(svc) => {
+              setInquiryDefaultService(svc || "");
+              setInquiryModalOpen(true);
+            }}
+          />
+        </div>
       ) : workDetailMatch ? (
         <div style={{ paddingTop: 68 }}>
-          <WorkDetailSection slug={workDetailMatch[1]} projects={projects} />
+          {(() => {
+            const clean = workDetailMatch[1].replace(/^\/+|\/+$/g, "").toLowerCase();
+            const matched = projects.find(
+              (p) =>
+                String(p.id) === clean ||
+                (p.slug && p.slug.toLowerCase() === clean) ||
+                p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === clean
+            );
+            if (matched && (matched.project_type || "website").toLowerCase() === "mobile_app") {
+              return (
+                <MobileAppDetailSection
+                  slug={workDetailMatch[1]}
+                  projects={projects}
+                  onOpenInquiry={(svc) => {
+                    setInquiryDefaultService(svc || "");
+                    setInquiryModalOpen(true);
+                  }}
+                />
+              );
+            }
+            return <WorkDetailSection slug={workDetailMatch[1]} projects={websiteProjects} />;
+          })()}
         </div>
       ) : blogDetailMatch ? (
         <div style={{ paddingTop: 68 }}>
@@ -539,6 +593,118 @@ export function App() {
           <LegalInfoSection
             page={legalMatch[1].toLowerCase() as "privacy-policy" | "terms" | "cookies"}
           />
+        </div>
+      ) : isTeamGalleryPage ? (
+        <div style={{ paddingTop: 68 }}>
+          <TeamGallerySection />
+        </div>
+      ) : isCompanyProfilePage ? (
+        <div style={{ paddingTop: 68 }}>
+          <CompanyProfileSection
+            onOpenInquiry={(svc) => {
+              setInquiryDefaultService(svc || "");
+              setInquiryModalOpen(true);
+            }}
+          />
+        </div>
+      ) : !isHomePage ? (
+        <div style={{ paddingTop: 68 }}>
+          <section
+            style={{
+              minHeight: "62vh",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "80px 20px",
+              background: "linear-gradient(180deg, #fffaf5 0%, #ffffff 100%)",
+              textAlign: "center",
+            }}
+          >
+            <div style={{ maxWidth: 560 }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: "rgba(249, 115, 22, 0.1)",
+                  color: "#ea580c",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                  marginBottom: 18,
+                }}
+              >
+                404 — Page Not Found
+              </div>
+              <h1
+                style={{
+                  fontSize: "clamp(2rem, 4vw, 2.75rem)",
+                  fontWeight: 700,
+                  color: "#0f172a",
+                  lineHeight: 1.2,
+                  margin: "0 0 14px",
+                }}
+              >
+                We couldn&apos;t find that page
+              </h1>
+              <p
+                style={{
+                  fontSize: "1.0625rem",
+                  color: "#475569",
+                  lineHeight: 1.6,
+                  margin: "0 0 28px",
+                }}
+              >
+                The URL you requested may have been moved or does not exist. Explore our
+                services or head back to the home page.
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 12,
+                  justifyContent: "center",
+                }}
+              >
+                <a
+                  href="/"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "12px 24px",
+                    borderRadius: 999,
+                    background: "linear-gradient(135deg, #f97316, #ea580c)",
+                    color: "#ffffff",
+                    fontWeight: 600,
+                    fontSize: "1rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  Back to Home
+                </a>
+                <a
+                  href="/contact-us"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "12px 24px",
+                    borderRadius: 999,
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    color: "#0f172a",
+                    fontWeight: 600,
+                    fontSize: "1rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  Contact Us
+                </a>
+              </div>
+            </div>
+          </section>
         </div>
       ) : (
         <>
@@ -1037,7 +1203,7 @@ export function App() {
                   className="ta-portfolio-down-btn"
                   aria-label="Scroll down to next section"
                   onClick={() => {
-                    const next = document.getElementById("ta-customers");
+                    const next = document.getElementById("ta-mobile-apps") || document.getElementById("ta-customers");
                     if (next) {
                       next.scrollIntoView({ behavior: "smooth", block: "start" });
                     } else {
@@ -1070,6 +1236,9 @@ export function App() {
               </div>
             </section>
           </div>
+
+          {/* SECTION 4B — Explore Our Mobile Apps */}
+          <MobileAppsSection apps={mobileAppProjects} />
 
           {/* SECTION 5 — Valuable Customers */}
           <CustomerShowcase

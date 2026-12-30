@@ -33,8 +33,16 @@ def _project_slug(title: str | None) -> str:
     return s or "project"
 
 
+def _normalize_project_type(val) -> str:
+    s = str(val or "").strip().lower()
+    if s in ("mobile_app", "mobile-app", "mobile app", "mobile application", "mobile", "app"):
+        return "mobile_app"
+    return "website"
+
+
 def _normalize_project(row: dict) -> dict:
     out = dict(row)
+    out["project_type"] = _normalize_project_type(out.get("project_type"))
     out["slug"] = _project_slug(out.get("title"))
     out["thumbnail_url"] = _normalize_thumb(out.get("thumbnail_url"))
     out["country_flag"] = _normalize_thumb(out.get("country_flag"))
@@ -77,10 +85,17 @@ def _parse_gallery(val) -> list[str]:
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def portfolio_root_view(request):
     if request.method == "GET":
+        req_type = request.query_params.get("type")
         with connection.cursor() as cur:
-            cur.execute(
-                "SELECT * FROM portfolio_projects WHERE status = 'published' ORDER BY priority ASC, created_at DESC"
-            )
+            if req_type:
+                cur.execute(
+                    "SELECT * FROM portfolio_projects WHERE status = 'published' AND project_type = %s ORDER BY priority ASC, created_at DESC",
+                    [_normalize_project_type(req_type)],
+                )
+            else:
+                cur.execute(
+                    "SELECT * FROM portfolio_projects WHERE status = 'published' ORDER BY priority ASC, created_at DESC"
+                )
             rows = _dictfetchall(cur)
         return Response([_normalize_project(r) for r in rows])
 
@@ -116,6 +131,7 @@ def portfolio_root_view(request):
     gallery_json = json.dumps(merged_gallery) if merged_gallery else None
 
     cat = _normalize_categories(body.get("category"))
+    project_type = _normalize_project_type(body.get("project_type"))
     status = body.get("status") if body.get("status") in ("published", "draft") else "draft"
     try:
         priority = int(body.get("priority") or 0)
@@ -126,13 +142,14 @@ def portfolio_root_view(request):
         cur.execute(
             """
             INSERT INTO portfolio_projects
-            (title, category, description_title, description, message_title, message, tags, tech_stack,
+            (title, project_type, category, description_title, description, message_title, message, tags, tech_stack,
              thumbnail_url, project_url, status, priority, gallery_images, client_name, country,
              country_flag, project_date, features)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             [
                 title,
+                project_type,
                 cat,
                 body.get("description_title") or None,
                 body.get("description") or None,
@@ -262,6 +279,11 @@ def portfolio_detail_view(request, project_id):
         gallery_json = existing.get("gallery_images")
 
     title = str(body.get("title") if "title" in body else existing["title"]).strip()
+    project_type = (
+        _normalize_project_type(body.get("project_type"))
+        if "project_type" in body
+        else _normalize_project_type(existing.get("project_type"))
+    )
     cat = _normalize_categories(body.get("category")) if "category" in body else existing.get("category")
     status = body.get("status", existing.get("status") or "draft")
     try:
@@ -273,7 +295,7 @@ def portfolio_detail_view(request, project_id):
         cur.execute(
             """
             UPDATE portfolio_projects SET
-              title = %s, category = %s, description_title = %s, description = %s,
+              title = %s, project_type = %s, category = %s, description_title = %s, description = %s,
               message_title = %s, message = %s, tags = %s, tech_stack = %s,
               thumbnail_url = %s, project_url = %s, status = %s, priority = %s,
               gallery_images = %s, client_name = %s, country = %s, country_flag = %s,
@@ -282,6 +304,7 @@ def portfolio_detail_view(request, project_id):
             """,
             [
                 title,
+                project_type,
                 cat,
                 body.get("description_title", existing.get("description_title")),
                 body.get("description", existing.get("description")),

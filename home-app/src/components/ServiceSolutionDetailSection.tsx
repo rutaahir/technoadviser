@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -124,13 +124,14 @@ export const ServiceSolutionDetailSection: React.FC<ServiceSolutionDetailSection
   const item = useMemo(() => {
     const clean = slug.replace(/^\/+|\/+$/g, "").toLowerCase();
     const aliasMap: Record<string, string> = {
+      "digital-marketing": "seo-digital-marketing",
       "aiml-development": "ai-ml-development",
       "woocommerce-devlopment": "woocommerce-development",
       "magneto-development": "magento-development",
-      "mobile-applications-android": "mobile-application-development",
-      "mobile-applications-ios": "mobile-application-development",
-      "mobile-applications-flutter-devlopment": "mobile-application-development",
-      "mobile-applications-react-native-development": "mobile-application-development",
+      "mobile-applications-android": "android-development",
+      "mobile-applications-ios": "ios-development",
+      "mobile-applications-flutter-devlopment": "flutter-development",
+      "mobile-applications-react-native-development": "react-native-development",
       "saloon-management": "salon-management",
       "corporate-websites": "corporate-website",
     };
@@ -152,6 +153,14 @@ export const ServiceSolutionDetailSection: React.FC<ServiceSolutionDetailSection
       desc: `Custom ${titleWords || list[0].title} engineered by TechnoAdviser for speed, scalability, and measurable business growth.`,
     };
   }, [list, slug]);
+
+  useEffect(() => {
+    document.title = `${item.title} | TechnoAdviser Technologies`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && item.desc) {
+      metaDesc.setAttribute("content", item.desc);
+    }
+  }, [item.title, item.desc]);
 
   const related = useMemo(
     () => list.filter((entry) => entry.href !== item.href).slice(0, 6),
