@@ -314,17 +314,94 @@
     }
   }
 
+  function removeLegacyCustomCursor() {
+    if (/^\/admin(\/|$)/i.test(window.location.pathname)) return;
+    if (!document.getElementById("ta-legacy-no-cursor-css")) {
+      var cCss = document.createElement("style");
+      cCss.id = "ta-legacy-no-cursor-css";
+      cCss.textContent =
+        "html, body, *, a, button { cursor: auto !important; } a, button, [role='button'] { cursor: pointer !important; } [class*='cursor-ring'], [class*='custom-cursor'], [data-cursor-follower] { display: none !important; opacity: 0 !important; visibility: hidden !important; }";
+      document.head.appendChild(cCss);
+    }
+    var fixedEls = document.querySelectorAll("div, span");
+    for (var i = 0; i < fixedEls.length; i++) {
+      var el = fixedEls[i];
+      var st = el.getAttribute("style") || "";
+      if (
+        st.indexOf("pointer-events: none") !== -1 &&
+        (st.indexOf("border-radius: 9999px") !== -1 || st.indexOf("border-radius: 50%") !== -1) &&
+        (st.indexOf("translate3d") !== -1 || st.indexOf("249, 115, 22") !== -1 || st.indexOf("#f26a1b") !== -1 || st.indexOf("#f97316") !== -1)
+      ) {
+        el.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
+  function unifyLegacyNavbar() {
+    if (/^\/admin(\/|$)/i.test(window.location.pathname)) return;
+    var existingHeader = document.querySelector("header");
+    if (!existingHeader || existingHeader.classList.contains("ta-old-nav")) return;
+
+    if (!document.getElementById("ta-legacy-unified-nav-css")) {
+      var nCss = document.createElement("style");
+      nCss.id = "ta-legacy-unified-nav-css";
+      nCss.textContent = [
+        ".ta-old-nav{position:fixed;top:0;left:0;right:0;z-index:50;height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(15,27,77,0.06);font-family:var(--font-sans,'Inter',sans-serif);}",
+        ".ta-old-nav-inner{max-width:1280px;margin:0 auto;height:100%;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;}",
+        ".ta-old-logo img{height:40px;width:auto;display:block;object-fit:contain;}",
+        ".ta-old-links{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;}",
+        ".ta-old-link-btn{position:relative;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;font-size:15px;font-weight:500;color:#0f1b4d;text-decoration:none;transition:color .2s ease;}",
+        ".ta-old-link-btn:hover,.ta-old-link-btn.is-active{color:#f26a1b;}",
+        ".ta-old-link-btn.is-active::after{content:'';position:absolute;left:13px;right:13px;bottom:2px;height:2px;border-radius:999px;background:linear-gradient(90deg,#f26a1b,#fb923c);}",
+        ".ta-old-contact-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 22px;border-radius:999px;background:linear-gradient(135deg,#f26a1b,#fb923c);color:#fff !important;font-size:14.5px;font-weight:600;text-decoration:none !important;box-shadow:0 10px 22px -8px rgba(242,106,27,0.5);transition:transform .2s ease;}",
+        ".ta-old-contact-btn:hover{transform:translateY(-1px);}",
+        ".ta-old-mob-btn{display:none;background:none;border:1px solid rgba(15,27,77,0.12);border-radius:10px;padding:7px 10px;color:#0f1b4d;cursor:pointer;font-size:18px;}",
+        "@media (max-width:980px){.ta-old-links,.ta-old-contact-btn{display:none !important;}.ta-old-mob-btn{display:inline-flex;align-items:center;justify-content:center;}}"
+      ].join("");
+      document.head.appendChild(nCss);
+    }
+
+    var p = window.location.pathname.toLowerCase();
+    function cls(match) {
+      return "ta-old-link-btn" + (match ? " is-active" : "");
+    }
+
+    var nav = document.createElement("header");
+    nav.className = "ta-old-nav";
+    nav.innerHTML =
+      '<div class="ta-old-nav-inner">' +
+        '<a href="/" class="ta-old-logo"><img src="/technoadviser_media/images/techno-logo.png" alt="TechnoAdviser" /></a>' +
+        '<ul class="ta-old-links">' +
+          '<li><a href="/" class="' + cls(p === "/" || p === "/home") + '">Home</a></li>' +
+          '<li><a href="/about-us" class="' + cls(/^\/(about-us|company|team-gallery|our-clients|work|client-reviews)/.test(p)) + '">About US</a></li>' +
+          '<li><a href="/products" class="' + cls(/^\/products/.test(p)) + '">Products</a></li>' +
+          '<li><a href="/service" class="' + cls(/^\/service/.test(p)) + '">Services</a></li>' +
+          '<li><a href="/solutions" class="' + cls(/^\/solutions/.test(p)) + '">Solutions</a></li>' +
+          '<li><a href="/career" class="' + cls(/^\/career/.test(p)) + '">Career</a></li>' +
+          '<li><a href="/blog" class="' + cls(/^\/blog/.test(p)) + '">Blog</a></li>' +
+        '</ul>' +
+        '<a href="/contact-us" class="ta-old-contact-btn">Contact Us</a>' +
+        '<a href="/contact-us" class="ta-old-mob-btn" aria-label="Menu">☰</a>' +
+      '</div>';
+
+    existingHeader.parentNode.replaceChild(nav, existingHeader);
+  }
+
   function scheduleUpgrade() {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(function () {
       scheduled = false;
+      unifyLegacyNavbar();
+      removeLegacyCustomCursor();
       upgradeLegacyCta();
       upgradeFloatingHeadsetFab();
     });
   }
 
   function init() {
+    unifyLegacyNavbar();
+    removeLegacyCustomCursor();
     upgradeLegacyCta();
     upgradeFloatingHeadsetFab();
     var root = document.getElementById("root") || document.body;

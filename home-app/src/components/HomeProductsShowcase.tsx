@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { fetchSaasProducts, type SaasProductItem } from "../api/homeApi";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 const FALLBACK_PRODUCTS: SaasProductItem[] = [
   {
@@ -220,11 +221,12 @@ export const HomeProductsShowcase: React.FC = () => {
                 <div className="ta-hp-thumb">
                   <span className="ta-hp-cat">{product.category}</span>
                   {hasImg ? (
-                    <img
+                    <ImageWithFallback
                       src={product.image}
                       alt={product.name}
                       className="ta-hp-img"
                       loading="lazy"
+                      showLoader
                     />
                   ) : (
                     <div className="ta-hp-thumb-fallback">

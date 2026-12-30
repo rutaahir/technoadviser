@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { fetchSaasProducts, type SaasProductItem } from "../api/homeApi";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 const FALLBACK_PRODUCTS: SaasProductItem[] = [
   {
@@ -89,6 +90,7 @@ export const ProductsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [pageIdx, setPageIdx] = useState(0);
+  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -138,6 +140,14 @@ export const ProductsSection: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = pageIdx % totalPages;
   const visibleProducts = filtered.slice(safePage * perPage, safePage * perPage + perPage);
+
+  useEffect(() => {
+    if (totalPages <= 1 || hovered) return;
+    const id = window.setInterval(() => {
+      setPageIdx((p) => (p + 1) % totalPages);
+    }, 4000);
+    return () => window.clearInterval(id);
+  }, [totalPages, hovered]);
 
   return (
     <section id="ta-products-page" className="ta-work-page">
@@ -221,7 +231,11 @@ export const ProductsSection: React.FC = () => {
         </div>
 
         {/* 4-Column Dynamic Database Product Cards Carousel with Hover-Scroll Preview */}
-        <div className="ta-blog-carousel">
+        <div
+          className="ta-blog-carousel"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
           {totalPages > 1 && (
             <button
               type="button"
@@ -253,10 +267,11 @@ export const ProductsSection: React.FC = () => {
 
                   {/* Hover-Scroll Website Preview Viewport */}
                   <div className="ta-prod-scroll-thumb">
-                    <img
-                      src={prod.image || "/placeholder.svg"}
+                    <ImageWithFallback
+                      src={prod.image}
                       alt={prod.name}
                       loading="lazy"
+                      showLoader
                     />
                   </div>
 

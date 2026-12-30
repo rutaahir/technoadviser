@@ -286,11 +286,6 @@ export const ServicesSection: React.FC = () => {
         loading="lazy"
       />
 
-      <div className="ta-srv-script-tr ta-float-alt" aria-hidden="true">
-        <div className="ta-script">Innovative Solutions</div>
-        <span>for a Smarter Tomorrow</span>
-      </div>
-
       <div className="ta-srv-right-rail" aria-hidden="true">
         <span className="ta-srv-rail-pill ta-float-slow">
           <Code2 className="w-5 h-5 text-[#F26A1B]" />

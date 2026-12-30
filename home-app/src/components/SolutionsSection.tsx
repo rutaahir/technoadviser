@@ -226,14 +226,6 @@ export const SolutionsSection: React.FC = () => {
         aria-hidden="true"
         loading="lazy"
       />
-      <img
-        data-solp-globe
-        src="/client/solutions/solutions-globe-3d.png"
-        alt=""
-        className="ta-solp-globe-3d ta-float-alt"
-        aria-hidden="true"
-        loading="lazy"
-      />
 
       <div className="ta-srv-right-rail" aria-hidden="true">
         <span className="ta-srv-rail-pill ta-float-slow">

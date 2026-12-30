@@ -10,7 +10,6 @@ import {
   Heart,
   MapPin,
   Search,
-  Sparkles,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -68,32 +67,10 @@ export const CareerSection: React.FC = () => {
 
   return (
     <section id="ta-career-page" className="ta-car-page">
-      {/* Ambient dot matrices, left script, right team & left chair */}
+      {/* Ambient dot matrices */}
       <div className="ta-car-dots-tl" aria-hidden="true" />
       <div className="ta-car-dots-bl" aria-hidden="true" />
       <div className="ta-car-dots-mr" aria-hidden="true" />
-
-      <div className="ta-car-script-tl ta-float-alt" aria-hidden="true">
-        <div className="ta-script">
-          Grow
-          <br />
-          Learn
-          <br />
-          Innovate
-        </div>
-      </div>
-
-      <img
-        src="/client/career/career-chair.png"
-        alt=""
-        className="ta-car-chair-left ta-float-slow"
-        aria-hidden="true"
-        loading="lazy"
-      />
-
-      <div data-car-team className="ta-car-team-tr">
-        <img src="/client/career/career-team.png" alt="TechnoAdviser Team" loading="lazy" />
-      </div>
 
       <div className="ta-car-inner">
         {/* Header */}
@@ -113,26 +90,10 @@ export const CareerSection: React.FC = () => {
             </span>
           </h1>
           <p className="ta-car-sub">Build the future of digital products with us.</p>
-
-          <div className="ta-reviews-divider" aria-hidden="true">
-            <span />
-            <div className="ta-reviews-div-badge">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span />
-          </div>
         </div>
 
-        {/* Why Work at TechnoAdviser */}
+        {/* Perks Cards */}
         <div className="ta-car-perks-wrap">
-          <div className="ta-car-perks-head">
-            <span aria-hidden="true" />
-            <h2>
-              Why Work at <span className="ta-about-accent">TechnoAdviser</span>
-            </h2>
-            <span aria-hidden="true" />
-          </div>
-
           <div className="ta-car-perks-grid">
             {PERKS.map((perk) => {
               const IconComp = perk.icon;
@@ -151,8 +112,8 @@ export const CareerSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Main 2-Column Open Roles + Office Card */}
-        <div className="ta-car-main-grid">
+        {/* Open Roles (Single Centered Column) */}
+        <div className="ta-car-main-grid ta-car-main-grid--single">
           <div data-car-jobs className="ta-car-jobs-shell">
             <div className="ta-car-jobs-top">
               <div className="ta-car-jobs-title">
@@ -232,29 +193,6 @@ export const CareerSection: React.FC = () => {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>
-            </div>
-          </div>
-
-          {/* Right Column: Our Office */}
-          <div data-car-office className="ta-car-office-card">
-            <div className="ta-cnt-office-head">
-              <span className="ta-cnt-office-pin">
-                <MapPin className="w-5 h-5 text-[#F26A1B]" />
-              </span>
-              <h3>Our Office</h3>
-            </div>
-            <p className="ta-car-office-addr">
-              Titanium Business Park, B - 1003,
-              <br />
-              Railway Underpass/Crossing, off Sarkhej - Gandhinagar Highway,
-              <br />
-              near Makarba, Ahmedabad, Gujarat 380051
-            </p>
-            <div className="ta-car-office-photo">
-              <img src="/client/career/technoadviser-career-office.jpg" alt="TechnoAdviser Office" loading="lazy" />
-              <span className="ta-car-office-pin-dot">
-                <MapPin className="w-5 h-5 text-white" fill="#F26A1B" />
-              </span>
             </div>
           </div>
         </div>

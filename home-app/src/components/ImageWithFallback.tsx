@@ -6,6 +6,7 @@ interface ImageWithFallbackProps {
   alt: string;
   className?: string;
   loading?: "lazy" | "eager";
+  showLoader?: boolean;
 }
 
 export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
@@ -13,8 +14,10 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   alt,
   className = "",
   loading = "lazy",
+  showLoader = false,
 }) => {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const cleanSrc = String(src || "").trim();
   const missing = !cleanSrc || cleanSrc === "/placeholder.svg" || failed;
 
@@ -27,13 +30,34 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
     );
   }
 
+  if (!showLoader) {
+    return (
+      <img
+        src={cleanSrc}
+        alt={alt}
+        className={className}
+        loading={loading}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
   return (
-    <img
-      src={cleanSrc}
-      alt={alt}
-      className={className}
-      loading={loading}
-      onError={() => setFailed(true)}
-    />
+    <div className="ta-img-loader-wrap" aria-label={alt}>
+      {!loaded && (
+        <div className="ta-img-loader-overlay" aria-hidden="true">
+          <span className="ta-img-spinner" />
+        </div>
+      )}
+      <img
+        src={cleanSrc}
+        alt=""
+        className={`${className} ta-img-fade ${loaded ? "is-loaded" : ""}`.trim()}
+        loading={loading}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+      />
+    </div>
   );
 };
