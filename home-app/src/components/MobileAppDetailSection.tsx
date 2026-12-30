@@ -9,7 +9,6 @@ import {
   Cpu,
   ExternalLink,
   Images,
-  Layers,
   Maximize2,
   Rocket,
   ShieldCheck,
@@ -381,17 +380,6 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
             })}
           </div>
         </div>
-
-        {/* OPTIONAL SOLUTION NOTES FROM DB */}
-        {app.message && (
-          <div className="ta-mapp-notes-card">
-            <div className="ta-mapp-notes-head">
-              <Layers className="w-5 h-5 text-[#F26A1B]" />
-              <h2>{app.message_title || `About ${app.title} Architecture`}</h2>
-            </div>
-            <p>{app.message}</p>
-          </div>
-        )}
 
         {/* ALL APP SCREENS GALLERY (Auto-Scrolling Marquee) */}
         {screens.length > 0 && (

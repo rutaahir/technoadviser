@@ -106,6 +106,14 @@ export async function fetchHomeData(): Promise<HomePageData> {
   data.serviceMarquee = ALL_SERVICES_MARQUEE;
   data.stats = UPDATED_STATS;
 
+  if (data.testimonialsSection) {
+    data.testimonialsSection.stats = [
+      { icon: "handshake", value: "600+", label: "Projects Delivered" },
+      { icon: "trophy", value: "99%", label: "Client Satisfaction" },
+      { icon: "globe", value: "30+", label: "Countries Served" },
+    ];
+  }
+
   if (data.companySection) {
     data.companySection.achievements = [
       { icon: "trophy", value: "12+", label: "Years of Experience" },

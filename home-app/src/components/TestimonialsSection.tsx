@@ -63,9 +63,9 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
         subtext:
           "Real experiences. Real success stories. Hear from our valued clients about their journey with TechnoAdviser.",
         stats: [
-          { icon: "handshake", value: "500+", label: "Happy Clients" },
-          { icon: "trophy", value: "98%", label: "Satisfaction Rate" },
-          { icon: "globe", value: "15+", label: "Countries" },
+          { icon: "handshake", value: "600+", label: "Projects Delivered" },
+          { icon: "trophy", value: "99%", label: "Client Satisfaction" },
+          { icon: "globe", value: "30+", label: "Countries Served" },
         ],
         videos: [],
       },

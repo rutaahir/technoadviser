@@ -478,7 +478,7 @@ export function App() {
         </div>
       ) : isWorkPage ? (
         <div style={{ paddingTop: 68 }}>
-          <WorkPortfolioSection projects={websiteProjects} />
+          <WorkPortfolioSection projects={projects} />
         </div>
       ) : isClientReviewsPage ? (
         <div style={{ paddingTop: 68 }}>
@@ -845,65 +845,65 @@ export function App() {
                 <div className="ta-hero-hub-wrap">
                   <div data-hero-hub-parallax className="ta-hero-hub-parallax">
                     <div data-hero-hub className="ta-hero-hub">
-                    <div className="ta-orbit-aura" aria-hidden="true" />
-                    <div data-hero-ring-outer className="ta-orbit-ring-outer">
-                      {[22, 68, 112, 158, 202, 248, 292, 338].map((deg) => {
-                        const r = (deg * Math.PI) / 180;
-                        return (
-                          <span
-                            key={deg}
-                            className="ta-orbit-bead"
-                            style={{
-                              left: `${50 + Math.cos(r) * 50}%`,
-                              top: `${50 + Math.sin(r) * 50}%`,
-                            }}
-                          />
-                        );
-                      })}
-                      {hero.orbitalIcons.map((orb, idx) => {
-                        const rad = (orb.angle * Math.PI) / 180;
-                        const x = 50 + Math.cos(rad) * 50;
-                        const y = 50 + Math.sin(rad) * 50;
-                        return (
-                          <a
-                            key={orb.id}
-                            href={orb.href || "/solutions"}
-                            data-hero-medallion
-                            className="ta-orbit-medallion"
-                            style={{ left: `${x}%`, top: `${y}%` }}
-                            title={orb.label}
-                          >
-                            <span data-hero-card-pop className="ta-orbit-card-pop">
-                              <span
-                                className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
-                              >
+                      <div className="ta-orbit-aura" aria-hidden="true" />
+                      <div data-hero-ring-outer className="ta-orbit-ring-outer">
+                        {[22, 68, 112, 158, 202, 248, 292, 338].map((deg) => {
+                          const r = (deg * Math.PI) / 180;
+                          return (
+                            <span
+                              key={deg}
+                              className="ta-orbit-bead"
+                              style={{
+                                left: `${50 + Math.cos(r) * 50}%`,
+                                top: `${50 + Math.sin(r) * 50}%`,
+                              }}
+                            />
+                          );
+                        })}
+                        {hero.orbitalIcons.map((orb, idx) => {
+                          const rad = (orb.angle * Math.PI) / 180;
+                          const x = 50 + Math.cos(rad) * 50;
+                          const y = 50 + Math.sin(rad) * 50;
+                          return (
+                            <a
+                              key={orb.id}
+                              href={orb.href || "/solutions"}
+                              data-hero-medallion
+                              className="ta-orbit-medallion"
+                              style={{ left: `${x}%`, top: `${y}%` }}
+                              title={orb.label}
+                            >
+                              <span data-hero-card-pop className="ta-orbit-card-pop">
                                 <span
-                                  className="ta-orbit-icon-badge"
-                                  style={{ background: orb.color }}
+                                  className={`ta-orbit-pill ${idx % 2 === 0 ? "ta-float-slow" : "ta-float-alt"}`}
                                 >
-                                  <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
-                                </span>
-                                <span
-                                  className={`ta-orbit-pill-label${/e-?commerce/i.test(orb.label || "") ? " ta-orbit-pill-label--nowrap" : ""}`}
-                                >
-                                  {orb.label}
+                                  <span
+                                    className="ta-orbit-icon-badge"
+                                    style={{ background: orb.color }}
+                                  >
+                                    <IconGlyph name={orb.icon} color="#FFFFFF" className="w-5 h-5" />
+                                  </span>
+                                  <span
+                                    className={`ta-orbit-pill-label${/e-?commerce/i.test(orb.label || "") ? " ta-orbit-pill-label--nowrap" : ""}`}
+                                  >
+                                    {orb.label}
+                                  </span>
                                 </span>
                               </span>
-                            </span>
-                          </a>
-                        );
-                      })}
+                            </a>
+                          );
+                        })}
+                      </div>
+                      <div data-hero-ring-inner className="ta-orbit-ring-inner" />
+                      <div className="ta-orbit-ring-core" />
+                      <div className="ta-orbit-center">
+                        <img
+                          src={brand.roundLogo}
+                          alt={brand.name}
+                          className="ta-orbit-center-logo"
+                        />
+                      </div>
                     </div>
-                    <div data-hero-ring-inner className="ta-orbit-ring-inner" />
-                    <div className="ta-orbit-ring-core" />
-                    <div className="ta-orbit-center">
-                      <img
-                        src={brand.roundLogo}
-                        alt={brand.name}
-                        className="ta-orbit-center-logo"
-                      />
-                    </div>
-                  </div>
                   </div>
                 </div>
               </div>

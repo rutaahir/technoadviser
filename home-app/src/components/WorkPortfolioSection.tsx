@@ -96,6 +96,7 @@ function resolveCountryFlagUrl(country?: string | null, countryFlag?: string | n
 }
 
 export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ projects }) => {
+  const [selectedType, setSelectedType] = useState("All");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedCountry, setSelectedCountry] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -125,6 +126,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return projects.filter((p) => {
+      const pType = (p.project_type || "website").toLowerCase() === "mobile_app" ? "mobile_app" : "website";
+      if (selectedType !== "All" && pType !== selectedType) return false;
       if (selectedCategory !== "All") {
         const cats = (p.category || "").toLowerCase();
         if (!cats.includes(selectedCategory.toLowerCase())) return false;
@@ -139,9 +142,10 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
       }
       return true;
     });
-  }, [projects, selectedCategory, selectedCountry, searchQuery]);
+  }, [projects, selectedType, selectedCategory, selectedCountry, searchQuery]);
 
   const handleClear = () => {
+    setSelectedType("All");
     setSelectedCategory("All");
     setSelectedCountry("All");
     setSearchQuery("");
@@ -193,6 +197,20 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
             <LayoutGrid className="w-4 h-4" />
             FILTERS
           </span>
+
+          <div className="ta-work-select-wrap">
+            <LayoutGrid className="w-4 h-4 text-[#F26A1B]" />
+            <select
+              aria-label="Filter by project type"
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="ta-work-select"
+            >
+              <option value="All">All Types (Website &amp; App)</option>
+              <option value="website">Website</option>
+              <option value="mobile_app">Mobile Application</option>
+            </select>
+          </div>
 
           <div className="ta-work-select-wrap">
             <Building2 className="w-4 h-4 text-[#F26A1B]" />
@@ -256,7 +274,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
                   .replace(/[^a-z]+/g, "-")
                   .replace(/^-+|-+$/g, "") ||
                 String(project.id);
-              const href = `/portfolio-items/${projSlug}`;
+              const isMobileApp = (project.project_type || "website").toLowerCase() === "mobile_app";
+              const href = isMobileApp ? `/mobile-apps/${projSlug}` : `/portfolio-items/${projSlug}`;
               const flagUrl = resolveCountryFlagUrl(project.country, project.country_flag);
               return (
                 <a
