@@ -81,9 +81,32 @@ def _parse_gallery(val) -> list[str]:
     return []
 
 
+_project_type_col_checked = False
+
+
+def _ensure_project_type_column():
+    global _project_type_col_checked
+    if _project_type_col_checked:
+        return
+    try:
+        with connection.cursor() as cur:
+            cur.execute("SHOW COLUMNS FROM portfolio_projects LIKE 'project_type'")
+            if not cur.fetchone():
+                cur.execute(
+                    "ALTER TABLE portfolio_projects ADD COLUMN project_type VARCHAR(32) NOT NULL DEFAULT 'website' AFTER title"
+                )
+                cur.execute(
+                    "UPDATE portfolio_projects SET project_type = 'website' WHERE project_type IS NULL OR project_type = ''"
+                )
+        _project_type_col_checked = True
+    except Exception:
+        pass
+
+
 @api_view(["GET", "POST"])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def portfolio_root_view(request):
+    _ensure_project_type_column()
     if request.method == "GET":
         req_type = request.query_params.get("type")
         with connection.cursor() as cur:
@@ -178,6 +201,7 @@ def portfolio_root_view(request):
 @api_view(["GET"])
 @permission_classes([require_permission("portfolio")])
 def portfolio_all_view(_request):
+    _ensure_project_type_column()
     with connection.cursor() as cur:
         cur.execute("SELECT * FROM portfolio_projects ORDER BY priority ASC, created_at DESC")
         rows = _dictfetchall(cur)
@@ -217,6 +241,7 @@ def portfolio_reorder_view(request):
 @api_view(["GET", "POST", "PUT", "DELETE"])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def portfolio_detail_view(request, project_id):
+    _ensure_project_type_column()
     if request.method == "GET":
         with connection.cursor() as cur:
             if str(project_id).isdigit():

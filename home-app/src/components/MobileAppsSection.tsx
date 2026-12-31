@@ -102,9 +102,6 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
         </div>
 
         <div className="ta-mapps-stage">
-          {/* Glowing orbital ring passing behind the 5 phones */}
-          <div className="ta-mapps-orbit-ring" aria-hidden="true" />
-
           <button
             type="button"
             className="ta-mapps-nav-btn ta-mapps-nav-btn--prev"

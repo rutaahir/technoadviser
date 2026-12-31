@@ -16677,8 +16677,9 @@ body {
 }
 
 .ta-mapps-header {
-  max-width: 720px;
-  margin-bottom: 42px;
+  max-width: 760px;
+  margin: 0 auto 42px;
+  text-align: center;
 }
 
 .ta-mapps-eyebrow {
@@ -17705,4 +17706,43 @@ body {
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.35);
   z-index: 3;
+}
+
+
+/* =========================================================
+   UNIFIED 90% DEVICE WIDTH ALIGNMENT ACROSS HOME SECTIONS
+   ========================================================= */
+@media (min-width: 768px) {
+  #ta-hero,
+  .ta-portfolio,
+  .ta-mapps-section,
+  .ta-hp-strip,
+  .ta-customers,
+  .ta-testimonials {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.ta-hero-grid,
+.ta-portfolio-header,
+.ta-mapps-inner,
+.ta-hp-inner,
+.ta-customers-inner,
+.ta-testi-inner {
+  width: 90%;
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ta-hero-grid {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.ta-portfolio-viewport {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
 }
