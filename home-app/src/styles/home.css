@@ -18214,6 +18214,7 @@ body {
 }
 
 .ta-wd-detail-thumb {
+  height: 220px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
@@ -18223,8 +18224,15 @@ body {
 
 .ta-wd-detail-thumb img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
   display: block;
+  transition: object-position 4.5s ease-in-out;
+}
+
+.ta-wd-detail-thumb:hover img {
+  object-position: bottom center;
 }
 
 .ta-wd-meta-stack {
