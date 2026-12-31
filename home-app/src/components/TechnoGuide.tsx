@@ -285,6 +285,26 @@ export function TechnoGuide({
     };
   }, [config.muteStorageKey, startPresenter]);
 
+  // When browser autoplay policy blocks sound on initial load (NotAllowedError),
+  // automatically unmute on the user's very first interaction anywhere on the page.
+  useEffect(() => {
+    if (!autoplayBlocked || guideState !== "PLAYING") return;
+    const unlockAudio = () => {
+      const vid = videoRef.current;
+      if (!vid) return;
+      vid.muted = false;
+      vid.volume = 1.0;
+      setMuted(false);
+      setAutoplayBlocked(false);
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+    window.addEventListener("keydown", unlockAudio, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+  }, [autoplayBlocked, guideState]);
+
   // Initial load trigger (load + 1.5s, 4s hard fallback), StrictMode-safe with gsap.context()
   // Presenter video only auto-plays on Hero/Home page landing; other routes go straight to FAB_ONLY.
   useEffect(() => {

@@ -17516,6 +17516,7 @@ body {
 .ta-mapp-screens-track {
   display: flex;
   gap: 20px;
+  padding-right: 20px;
   width: max-content;
   animation: taMappScreensScroll var(--ta-screen-duration, 24s) linear infinite;
 }
