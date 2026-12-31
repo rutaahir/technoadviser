@@ -19,72 +19,46 @@ function getAppSlug(app: PortfolioProject): string {
 }
 
 export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [inView, setInView] = useState(false);
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
   const items = useMemo(() => apps.filter(Boolean), [apps]);
   const count = items.length;
 
   useEffect(() => {
-    if (activeIndex >= count && count > 0) {
-      setActiveIndex(0);
-    }
-  }, [count, activeIndex]);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        setInView(entries[0]?.isIntersecting ?? true);
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (count <= 1 || isPaused || !inView) return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
+    if (count <= 1 || isPaused) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % count);
-    }, 2600);
+      const el = trackRef.current;
+      if (!el) return;
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      if (maxScroll <= 4) return;
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        el.scrollBy({ left: 260, behavior: "smooth" });
+      }
+    }, 3000);
     return () => window.clearInterval(timer);
-  }, [count, isPaused, inView]);
+  }, [count, isPaused]);
 
   if (count === 0) return null;
 
   const step = (dir: -1 | 1) => {
-    setActiveIndex((prev) => (prev + dir + count) % count);
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (maxScroll <= 4) return;
+    if (dir === 1 && el.scrollLeft >= maxScroll - 8) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (dir === -1 && el.scrollLeft <= 8) {
+      el.scrollTo({ left: maxScroll, behavior: "smooth" });
+    } else {
+      el.scrollBy({ left: dir * 280, behavior: "smooth" });
+    }
   };
 
-  // Build 5 visible slots (-2, -1, 0, +1, +2) centered on activeIndex
-  const slots: { slotOffset: number; app: PortfolioProject; realIndex: number }[] = [];
-  const half = Math.min(2, Math.floor((count - 1) / 2));
-  const offsets = count >= 5 ? [-2, -1, 0, 1, 2] : Array.from({ length: count }, (_, i) => i - half);
-
-  for (const offset of offsets) {
-    const realIndex = ((activeIndex + offset) % count + count) % count;
-    slots.push({ slotOffset: offset, app: items[realIndex], realIndex });
-  }
-
   return (
-    <section
-      id="ta-mobile-apps"
-      ref={sectionRef}
-      className="ta-mapps-section"
-    >
-      {/* Decorative dot grids & warm wave backdrop matching reference */}
+    <section id="ta-mobile-apps" className="ta-mapps-section">
       <div className="ta-mapps-dots ta-mapps-dots--left" aria-hidden="true" />
       <div className="ta-mapps-dots ta-mapps-dots--right" aria-hidden="true" />
       <div className="ta-mapps-wave" aria-hidden="true" />
@@ -105,22 +79,21 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
           <button
             type="button"
             className="ta-mapps-nav-btn ta-mapps-nav-btn--prev"
-            aria-label="Previous mobile app"
+            aria-label="Scroll mobile apps left"
             onClick={() => step(-1)}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
           <div
-            className="ta-mapps-carousel"
+            ref={trackRef}
+            className="ta-mapps-row-track"
             role="region"
             aria-label="Mobile applications showcase"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
-            {slots.map(({ slotOffset, app, realIndex }) => {
-              const absOffset = Math.abs(slotOffset);
-              const isCenter = slotOffset === 0;
+            {items.map((app) => {
               const href = `/mobile-apps/${getAppSlug(app)}`;
               const shortDesc =
                 app.description ||
@@ -128,21 +101,10 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
                 "Custom mobile experience crafted by TechnoAdviser.";
 
               return (
-                <div
-                  key={count >= 5 ? app.id : `${app.id}-${slotOffset}`}
-                  className={`ta-mapps-slot ta-mapps-slot--${slotOffset} ${isCenter ? "is-center" : ""}`}
-                  style={{ zIndex: 10 - absOffset * 2 }}
-                >
+                <div key={app.id} className="ta-mapps-row-item">
                   <a
                     href={href}
                     className="ta-mapps-card-link"
-                    onClick={(e) => {
-                      if (!isCenter && count > 1) {
-                        // Clicking side phones smoothly brings them to center first; center phone opens detail page
-                        e.preventDefault();
-                        setActiveIndex(realIndex);
-                      }
-                    }}
                     aria-label={`${app.title} — View Mobile Application`}
                   >
                     <div className="ta-mapps-phone">
@@ -175,28 +137,12 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
           <button
             type="button"
             className="ta-mapps-nav-btn ta-mapps-nav-btn--next"
-            aria-label="Next mobile app"
+            aria-label="Scroll mobile apps right"
             onClick={() => step(1)}
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-
-        {count > 1 && (
-          <div className="ta-mapps-dots-nav" role="tablist" aria-label="Mobile application slides">
-            {items.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={idx === activeIndex}
-                aria-label={`Show ${item.title}`}
-                className={`ta-mapps-pill ${idx === activeIndex ? "is-active" : ""}`}
-                onClick={() => setActiveIndex(idx)}
-              />
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

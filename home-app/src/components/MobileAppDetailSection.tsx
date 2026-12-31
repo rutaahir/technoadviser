@@ -203,20 +203,31 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
         {/* HERO */}
         <div className="ta-mapp-detail-hero">
           <div className="ta-work-detail-info">
-            <h1 className="ta-mapp-detail-h1" style={{ marginTop: 0 }}>{app.title}</h1>
-            {app.description_title && (
-              <p className="ta-mapp-detail-tagline">{app.description_title}</p>
-            )}
-            <p className="ta-mapp-detail-desc">
-              {app.description ||
-                "Custom-engineered mobile application designed and delivered by TechnoAdviser Technologies."}
-            </p>
+            <div className="ta-mapp-header-panel">
+              <div className="ta-mapp-header-glow" aria-hidden="true" />
+              <div className="ta-mapp-header-eyebrow">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{app.category ? app.category.split(",")[0].trim() : "Mobile Application"}</span>
+              </div>
+              <h1 className="ta-mapp-detail-h1">{app.title}</h1>
+              {app.description_title && (
+                <p className="ta-mapp-detail-tagline">{app.description_title}</p>
+              )}
+            </div>
+
+            <div className="ta-mapp-desc-card">
+              <p className="ta-mapp-detail-desc">
+                {app.description ||
+                  "Custom-engineered mobile application designed and delivered by TechnoAdviser Technologies."}
+              </p>
+            </div>
 
             {techList.length > 0 && (
               <div className="ta-mapp-tech-pills">
                 {techList.map((t) => (
                   <span key={t} className="ta-mapp-tech-pill">
-                    {t}
+                    <span className="ta-mapp-tech-dot" aria-hidden="true" />
+                    <span>{t}</span>
                   </span>
                 ))}
               </div>
