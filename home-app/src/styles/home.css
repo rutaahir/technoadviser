@@ -17912,7 +17912,7 @@ body {
 
 /* 100% Responsive Floating TechnoGuide Hub across all screen sizes & heights */
 .ta-fab-hub-wrap {
-  max-height: calc(100dvh - 116px);
+  max-height: calc(100dvh - 176px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -17922,32 +17922,32 @@ body {
   display: none;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .ta-fab-hub-wrap {
     right: 12px;
     left: 12px;
-    bottom: 84px;
+    bottom: 78px;
     width: auto;
-    max-height: calc(100dvh - 100px);
+    max-height: calc(100dvh - 158px);
     gap: 8px;
   }
   .ta-fab-tiles-grid {
-    gap: 8px;
+    gap: 7px;
   }
   .ta-fab-tile {
-    padding: 10px 6px 9px;
-    border-radius: 13px;
-    gap: 5px;
+    padding: 9px 6px 8px;
+    border-radius: 12px;
+    gap: 4px;
   }
   .ta-fab-tile-lbl {
     font-size: 9.5px;
   }
   .ta-fab-talk-card {
-    padding: 14px 14px 12px;
+    padding: 13px 13px 12px;
     border-radius: 18px;
   }
   .ta-fab-talk-rows {
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 9px;
+    margin-bottom: 11px;
   }
 }
