@@ -382,51 +382,62 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
         </div>
 
         {/* ALL APP SCREENS GALLERY (Auto-Scrolling Marquee) */}
-        {screens.length > 0 && (
-          <div className="ta-mapp-section-block">
-            <div className="ta-mapp-section-head" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Images className="w-5 h-5 text-[#F26A1B]" />
-              <h2 className="ta-mapp-section-title" style={{ margin: 0 }}>
-                App Screens &amp; UI Showcase
-              </h2>
-            </div>
+        {screens.length > 0 && (() => {
+          const isSingle = screens.length <= 1;
+          const repeatPerHalf = isSingle ? 1 : Math.max(1, Math.ceil(10 / screens.length));
+          const oneHalf = isSingle
+            ? screens
+            : Array.from({ length: repeatPerHalf }, () => screens).reduce<string[]>(
+                (acc, arr) => acc.concat(arr),
+                []
+              );
+          const trackItems = isSingle ? oneHalf : [...oneHalf, ...oneHalf];
+          return (
+            <div className="ta-mapp-section-block">
+              <div className="ta-mapp-section-head" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Images className="w-5 h-5 text-[#F26A1B]" />
+                <h2 className="ta-mapp-section-title" style={{ margin: 0 }}>
+                  App Screens &amp; UI Showcase
+                </h2>
+              </div>
 
-            <div className="ta-mapp-screens-marquee">
-              <div
-                className={`ta-mapp-screens-track ${screens.length <= 1 ? "is-static" : ""}`}
-                style={
-                  screens.length > 1
-                    ? ({ "--ta-screen-duration": `${Math.max(18, screens.length * 4)}s` } as React.CSSProperties)
-                    : undefined
-                }
-              >
-                {(screens.length > 1 ? [...screens, ...screens] : screens).map((src, idx) => {
-                  const realIdx = idx % screens.length;
-                  return (
-                    <button
-                      key={`grid-${realIdx}-${idx}`}
-                      type="button"
-                      className="ta-mapp-screen-card ta-mapp-screen-card--marquee"
-                      onClick={() => {
-                        setActiveSlide(realIdx);
-                        setLightboxOpen(true);
-                      }}
-                    >
-                      <div className="ta-mapp-screen-card-frame">
-                        <ImageWithFallback
-                          src={src}
-                          alt={`${app.title} UI Screen ${realIdx + 1}`}
-                          loading="lazy"
-                        />
-                      </div>
-                      <span className="ta-mapp-screen-label">Screen {realIdx + 1}</span>
-                    </button>
-                  );
-                })}
+              <div className="ta-mapp-screens-marquee">
+                <div
+                  className={`ta-mapp-screens-track ${isSingle ? "is-static" : ""}`}
+                  style={
+                    !isSingle
+                      ? ({ "--ta-screen-duration": `${Math.max(24, oneHalf.length * 3.2)}s` } as React.CSSProperties)
+                      : undefined
+                  }
+                >
+                  {trackItems.map((src, idx) => {
+                    const realIdx = idx % screens.length;
+                    return (
+                      <button
+                        key={`grid-${realIdx}-${idx}`}
+                        type="button"
+                        className="ta-mapp-screen-card ta-mapp-screen-card--marquee"
+                        onClick={() => {
+                          setActiveSlide(realIdx);
+                          setLightboxOpen(true);
+                        }}
+                      >
+                        <div className="ta-mapp-screen-card-frame">
+                          <ImageWithFallback
+                            src={src}
+                            alt={`${app.title} UI Screen ${realIdx + 1}`}
+                            loading="lazy"
+                          />
+                        </div>
+                        <span className="ta-mapp-screen-label">Screen {realIdx + 1}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* TECHNOLOGY & CTA BANNER */}
         <div className="ta-mapp-cta-banner">
