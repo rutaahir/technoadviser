@@ -21,12 +21,15 @@
     />
     <script>
       try {
-        window.__TA_HOME_PROMISE = fetch("/api/settings/home", {
-          headers: { Accept: "application/json" },
-        }).then(function (r) {
-          if (!r.ok) throw new Error("Failed to fetch home data (" + r.status + ")");
-          return r.json();
-        });
+        var _taPath = window.location.pathname.replace(/\/+$/, "") || "/";
+        if (/^(\/|\/home|\/about-us|\/company|\/our-clients|\/client-reviews)$/i.test(_taPath)) {
+          window.__TA_HOME_PROMISE = fetch("/api/settings/home", {
+            headers: { Accept: "application/json" },
+          }).then(function (r) {
+            if (!r.ok) throw new Error("Failed to fetch home data (" + r.status + ")");
+            return r.json();
+          });
+        }
       } catch (e) {}
     </script>
     <script>
@@ -57,7 +60,7 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/home/assets/index-DLafxLUc.js"></script>
+    <script type="module" crossorigin src="/home/assets/index-DG67cJmC.js"></script>
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-gsap-neeop2Vt.js">
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-react-ckbFkbD0.js">
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-icons-CwEgZBIa.js">
