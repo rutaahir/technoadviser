@@ -116,6 +116,13 @@
       ".ta-drw-btn:hover { background: #f1f5f9; }",
       ".ta-drw-btn--primary { background: linear-gradient(135deg, #f97316, #ea580c); border-color: #ea580c; color: #ffffff; }",
       ".ta-drw-btn--primary:hover { filter: brightness(1.05); background: linear-gradient(135deg, #f97316, #ea580c); }",
+      /* Login Page Impressive & Professional Polish */
+      "body.ta-login-enhanced { background: radial-gradient(circle at 15% 20%, rgba(249, 115, 22, 0.12) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(15, 27, 77, 0.08) 0%, transparent 45%), linear-gradient(180deg, #fffaf5 0%, #fff4e8 50%, #ffffff 100%) !important; min-height: 100vh; }",
+      "body.ta-login-enhanced form { border-radius: 22px !important; box-shadow: 0 24px 60px -16px rgba(15, 27, 77, 0.16), 0 0 0 1px rgba(249, 115, 22, 0.12) !important; background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(12px); padding: 32px 28px !important; }",
+      "body.ta-login-enhanced input[type='email'], body.ta-login-enhanced input[type='text'], body.ta-login-enhanced input[type='password'] { border-radius: 12px !important; border: 1.5px solid #e2e8f0 !important; padding: 11px 14px !important; font-size: 15px !important; transition: border-color 0.2s ease, box-shadow 0.2s ease !important; }",
+      "body.ta-login-enhanced input:focus { border-color: #f97316 !important; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14) !important; outline: none !important; }",
+      "body.ta-login-enhanced button[type='submit'] { border-radius: 12px !important; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; font-weight: 600 !important; letter-spacing: 0.01em; box-shadow: 0 10px 24px -6px rgba(249, 115, 22, 0.45) !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
+      "body.ta-login-enhanced button[type='submit']:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -6px rgba(249, 115, 22, 0.55) !important; }",
       "@media (max-width: 600px) { .ta-drw-grid { grid-template-columns: 1fr; } }",
     ].join("\n");
     document.head.appendChild(style);
@@ -195,8 +202,13 @@
     var p = window.location.pathname.toLowerCase();
     if (/^\/admin\/portfolio\/?$/.test(p)) return "portfolio";
     if (/^\/admin\/enquiries\/?$/.test(p)) return "enquiries";
-    if (/^\/admin\/blog(s|-posts)?\/?$/.test(p)) return "blog";
+    if (/^\/admin\/blog(?:s|-posts|\/posts)?\/?$/.test(p)) return "blog";
     return null;
+  }
+
+  function isLoginPage() {
+    var p = window.location.pathname.toLowerCase();
+    return /^\/(?:admin\/)?login\/?$/.test(p);
   }
 
   function renderPortfolioDrawer(item) {
@@ -458,6 +470,11 @@
     } else {
       document.body.classList.remove("ta-admin-enhanced");
       closeDrawer();
+    }
+    if (isLoginPage()) {
+      document.body.classList.add("ta-login-enhanced");
+    } else {
+      document.body.classList.remove("ta-login-enhanced");
     }
   }
 
