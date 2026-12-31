@@ -738,7 +738,37 @@ export function App() {
                       style={{ bottom: 64, left: 22, background: "#2563EB", boxShadow: "0 0 10px rgba(37,99,235,0.65)" }}
                       aria-hidden="true"
                     />
-                    <img src={cv.image} alt={cv.title} />
+                    {(() => {
+                      const isHeroPng = /^\/client\/hero\/[^/]+\.png$/i.test(cv.image || "");
+                      const stem = isHeroPng ? cv.image.replace(/\.png$/i, "") : "";
+                      const isWide = /digital-marketing/i.test(cv.image || "");
+                      return isHeroPng ? (
+                        <picture>
+                          <source
+                            type="image/webp"
+                            srcSet={`${stem}-480w.webp 480w, ${stem}-960w.webp 960w`}
+                            sizes="(max-width: 768px) 220px, 320px"
+                          />
+                          <img
+                            src={cv.image}
+                            alt={cv.title}
+                            width={480}
+                            height={isWide ? 270 : 320}
+                            loading="eager"
+                            decoding="async"
+                          />
+                        </picture>
+                      ) : (
+                        <img
+                          src={cv.image}
+                          alt={cv.title}
+                          width={480}
+                          height={320}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      );
+                    })()}
                     <div style={{ display: "flex", justifyContent: "center" }}>
                       <div className="ta-corner-caption">
                         <div className="ta-corner-title">{cv.title}</div>

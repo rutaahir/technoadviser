@@ -484,14 +484,21 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
         <div className="ta-old-hdr-bg" aria-hidden="true" />
         <div className="ta-old-hdr-inner">
           <a href="/" className="ta-old-hdr-logo">
-            <img
-              src="/technoadviser_media/images/techno-logo.png"
-              alt="TechnoAdviser Technologies Pvt. Ltd."
-              width={220}
-              height={56}
-              loading="eager"
-              decoding="async"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/technoadviser_media/images/techno-logo-220w.webp 220w, /technoadviser_media/images/techno-logo-440w.webp 440w"
+                sizes="220px"
+              />
+              <img
+                src="/technoadviser_media/images/techno-logo.png"
+                alt="TechnoAdviser Technologies Pvt. Ltd."
+                width={220}
+                height={60}
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
           </a>
 
           <nav

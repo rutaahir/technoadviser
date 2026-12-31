@@ -97,15 +97,22 @@ export const ClassicFooter: React.FC<ClassicFooterProps> = () => {
       <div className="ta-cf-grid">
         {/* Column 1: Brand + About + Know More + Social */}
         <div>
-          <img
-            src="/technoadviser_media/images/techno-logo.png"
-            alt="TechnoAdviser"
-            className="ta-cf-logo"
-            width={220}
-            height={52}
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/technoadviser_media/images/techno-logo-220w.webp 220w, /technoadviser_media/images/techno-logo-440w.webp 440w"
+              sizes="220px"
+            />
+            <img
+              src="/technoadviser_media/images/techno-logo.png"
+              alt="TechnoAdviser"
+              className="ta-cf-logo"
+              width={220}
+              height={60}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
 
           <p className="ta-cf-desc" style={{ marginTop: 16 }}>
             Dynamic and compelling software and web development Company. Our vision is to give our
