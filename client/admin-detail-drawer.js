@@ -43,7 +43,7 @@
       try {
         var parsed = JSON.parse(val);
         if (Array.isArray(parsed)) return parsed.map(function (x) { return String(x).trim(); }).filter(Boolean);
-      } catch (e) {}
+      } catch (e) { }
       return val.split(/[\n,]/).map(function (s) { return s.trim(); }).filter(Boolean);
     }
     return [];
@@ -222,17 +222,17 @@
     return origFetch.apply(this, arguments).then(function (res) {
       if (res && res.clone && res.ok) {
         if (url.indexOf("/api/portfolio/all") !== -1) {
-          res.clone().json().then(function (d) { if (Array.isArray(d)) cache.portfolio = d; }).catch(function () {});
+          res.clone().json().then(function (d) { if (Array.isArray(d)) cache.portfolio = d; }).catch(function () { });
         } else if (url.indexOf("/api/admin/enquiries") !== -1) {
           res.clone().json().then(function (d) {
             if (Array.isArray(d)) cache.enquiries = d;
             else if (d && Array.isArray(d.items)) cache.enquiries = d.items;
-          }).catch(function () {});
+          }).catch(function () { });
         } else if (url.indexOf("/api/blog/posts/all") !== -1) {
           res.clone().json().then(function (d) {
             if (Array.isArray(d)) cache.blog = d;
             else if (d && Array.isArray(d.posts)) cache.blog = d.posts;
-          }).catch(function () {});
+          }).catch(function () { });
         }
       }
       return res;
@@ -290,23 +290,23 @@
         : "") +
       (tech.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tech Stack</div><div class="ta-drw-pills">' +
-          tech.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
-          "</div></div>"
+        tech.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+        "</div></div>"
         : "") +
       (tags.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tags</div><div class="ta-drw-pills">' +
-          tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
-          "</div></div>"
+        tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+        "</div></div>"
         : "") +
       (feats.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Key Features</div><ul style="margin:0;padding-left:18px;color:#334155;font-size:14px;line-height:1.6;">' +
-          feats.map(function (f) { return "<li>" + escHtml(f) + "</li>"; }).join("") +
-          "</ul></div>"
+        feats.map(function (f) { return "<li>" + escHtml(f) + "</li>"; }).join("") +
+        "</ul></div>"
         : "") +
       (gallery.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Gallery Images (' + gallery.length + ')</div><div class="ta-drw-gallery">' +
-          gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Gallery" /></a>'; }).join("") +
-          "</div></div>"
+        gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Gallery" /></a>'; }).join("") +
+        "</div></div>"
         : "") +
       "</div>" +
       '<div class="ta-drw-foot">' +
@@ -360,11 +360,11 @@
   function renderBlogDrawer(item) {
     var banner = normalizeImg(
       item.banner_image_url ||
-        item.featured_image_url ||
-        item.banner_image ||
-        item.featured_image ||
-        item.image_url ||
-        item.thumbnail_url
+      item.featured_image_url ||
+      item.banner_image ||
+      item.featured_image ||
+      item.image_url ||
+      item.thumbnail_url
     );
     var gallery = parseList(item.gallery_images || item.images).map(normalizeImg).filter(Boolean);
     var tags = parseList(item.tags);
@@ -399,13 +399,13 @@
         : "") +
       (tags.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tags</div><div class="ta-drw-pills">' +
-          tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
-          "</div></div>"
+        tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+        "</div></div>"
         : "") +
       (gallery.length
         ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Post Images (' + gallery.length + ')</div><div class="ta-drw-gallery">' +
-          gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Blog image" /></a>'; }).join("") +
-          "</div></div>"
+        gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Blog image" /></a>'; }).join("") +
+        "</div></div>"
         : "") +
       "</div>" +
       '<div class="ta-drw-foot">' +
@@ -491,7 +491,7 @@
           if (kind === "blog") renderBlogDrawer(found);
         }
       })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   document.addEventListener("click", function (e) {
@@ -628,7 +628,7 @@
           });
         });
       })
-      .catch(function () {});
+      .catch(function () { });
 
     origFetch("/api/portfolio/all", { headers: hdrs, credentials: "include" })
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -654,7 +654,7 @@
           '</div>' +
           '<div style="font-size:12px;color:#64748b;">Published live: <strong style="color:#0f172a;">' + pubCount + '</strong> of ' + list.length + ' projects</div>';
       })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   function syncEnhancedClass() {

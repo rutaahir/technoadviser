@@ -80,6 +80,20 @@
   <script>
     (function () {
       var NEW_APP_RE = /^(\/|\/home|\/about-us|\/company|\/team-gallery|\/download-company-profile|\/our-clients|\/client-reviews|\/service|\/services|\/service\/(web-scraping|app-scraping|data-mapping|data-analytics|react-js-development|node-js-development|digital-marketing|seo-service|seo-packages|social-media-marketing|smm-packages|google-ads|web-optimization|product-promotional|seo-digital-marketing|web-development|wordpress-development|laravel-development|core-php|aiml-development|ai-ml-development|codeigniter-development|python-development|woocommerce-devlopment|woocommerce-development|magneto-development|magento-development|shopify-development|mobile-application-development|mobile-applications-android|android-development|mobile-applications-flutter-devlopment|flutter-development|mobile-applications-ios|ios-development|mobile-applications-react-native-development|react-native-development|business-consulting|hr-consulting|annual-maintenance|custom-web-solution|dedicated-development-team|creative-logo-design|ui-ux-design)|\/preview\/service\/flutter|\/solutions(\/[^/]+)?|\/products(\/[^/]+)?|\/career(\/apply\/[^/]+)?|\/contact-us|\/blog(\/[^/]+)?|\/work(\/[^/]+)?|\/portfolio-items(\/[^/]+)?|\/mobile-apps(\/[^/]+)?|\/privacy-policy|\/terms|\/cookies)\/?$/i;
+      // If web server (e.g. Nginx) fell back to legacy /index.html on a home-app route, boot /home/index.html automatically
+      if (!/^\/admin(\/|$)/i.test(window.location.pathname) && NEW_APP_RE.test(window.location.pathname)) {
+        document.documentElement.style.visibility = "hidden";
+        fetch("/home/index.html", { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+          .then(function (html) {
+            document.open();
+            document.write(html);
+            document.close();
+          })
+          .catch(function () {
+            document.documentElement.style.visibility = "";
+          });
+      }
       function isNewAppUrl(href) {
         try {
           var u = new URL(href, window.location.origin);
