@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -26,43 +26,99 @@ import type {
 } from "./types/home";
 import { IconGlyph } from "./components/IconGlyph";
 import { CustomerShowcase } from "./components/CustomerShowcase";
-import { CustomerLogosAdmin } from "./components/CustomerLogosAdmin";
 import { TestimonialsSection } from "./components/TestimonialsSection";
-import { AboutSection } from "./components/AboutSection";
-import { CompanySection } from "./components/CompanySection";
-import { OurClientsSection } from "./components/OurClientsSection";
-import { WorkPortfolioSection } from "./components/WorkPortfolioSection";
-import { ClientReviewsSection } from "./components/ClientReviewsSection";
 import { ClassicNavbar } from "./components/ClassicNavbar";
 import { ClassicFooter } from "./components/ClassicFooter";
-import { InquiryModal } from "./components/InquiryModal";
 import { HomeProductsShowcase } from "./components/HomeProductsShowcase";
-import { ServicesSection } from "./components/ServicesSection";
-import { SolutionsSection } from "./components/SolutionsSection";
-import { ProductsSection } from "./components/ProductsSection";
-import { ProductDetailSection } from "./components/ProductDetailSection";
 import { StatsMarqueeSection } from "./components/StatsMarqueeSection";
-import { ContactSection } from "./components/ContactSection";
-import { CareerSection } from "./components/CareerSection";
-import { CareerApplySection } from "./components/CareerApplySection";
-import { BlogSection } from "./components/BlogSection";
 import { ImageWithFallback } from "./components/ImageWithFallback";
-import { ErpSolutionSection } from "./components/ErpSolutionSection";
-import { FlutterServiceSection } from "./components/FlutterServiceSection";
-import { DataServiceDetailSection } from "./components/DataServiceDetailSection";
 import type { DataScrapingSlug } from "./data/dataScrapingPages";
-import { WebTechServiceSection } from "./components/WebTechServiceSection";
 import type { WebTechSlug } from "./data/webTechPages";
-import { ServiceSolutionDetailSection } from "./components/ServiceSolutionDetailSection";
-import { WorkDetailSection } from "./components/WorkDetailSection";
 import { MobileAppsSection } from "./components/MobileAppsSection";
-import { MobileAppDetailSection } from "./components/MobileAppDetailSection";
-import { BlogDetailSection } from "./components/BlogDetailSection";
-import { LegalInfoSection } from "./components/LegalInfoSection";
-import { TeamGallerySection } from "./components/TeamGallerySection";
-import { CompanyProfileSection } from "./components/CompanyProfileSection";
 import { SolutionLineArt } from "./components/SolutionLineArt";
 import { TECHNO_GUIDE_CONFIG } from "./config/techno-guide.config";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithRetry<T extends React.ComponentType<any> = React.ComponentType<any>>(
+  importer: () => Promise<Record<string, unknown>>,
+  exportName: string
+) {
+  return lazy(async () => {
+    try {
+      const mod = await importer();
+      if (typeof window !== "undefined") {
+        try {
+          window.sessionStorage.removeItem("ta_chunk_retry");
+        } catch {}
+      }
+      return { default: mod[exportName] as T };
+    } catch (err) {
+      if (typeof window !== "undefined") {
+        try {
+          if (!window.sessionStorage.getItem("ta_chunk_retry")) {
+            window.sessionStorage.setItem("ta_chunk_retry", "1");
+            window.location.reload();
+            return new Promise<{ default: T }>(() => {});
+          }
+        } catch {}
+      }
+      throw err;
+    }
+  });
+}
+
+const CustomerLogosAdmin = lazyWithRetry(() => import("./components/CustomerLogosAdmin"), "CustomerLogosAdmin");
+const AboutSection = lazyWithRetry(() => import("./components/AboutSection"), "AboutSection");
+const CompanySection = lazyWithRetry(() => import("./components/CompanySection"), "CompanySection");
+const OurClientsSection = lazyWithRetry(() => import("./components/OurClientsSection"), "OurClientsSection");
+const WorkPortfolioSection = lazyWithRetry(() => import("./components/WorkPortfolioSection"), "WorkPortfolioSection");
+const ClientReviewsSection = lazyWithRetry(() => import("./components/ClientReviewsSection"), "ClientReviewsSection");
+const InquiryModal = lazyWithRetry(() => import("./components/InquiryModal"), "InquiryModal");
+const ServicesSection = lazyWithRetry(() => import("./components/ServicesSection"), "ServicesSection");
+const SolutionsSection = lazyWithRetry(() => import("./components/SolutionsSection"), "SolutionsSection");
+const ProductsSection = lazyWithRetry(() => import("./components/ProductsSection"), "ProductsSection");
+const ProductDetailSection = lazyWithRetry(() => import("./components/ProductDetailSection"), "ProductDetailSection");
+const ContactSection = lazyWithRetry(() => import("./components/ContactSection"), "ContactSection");
+const CareerSection = lazyWithRetry(() => import("./components/CareerSection"), "CareerSection");
+const CareerApplySection = lazyWithRetry(() => import("./components/CareerApplySection"), "CareerApplySection");
+const BlogSection = lazyWithRetry(() => import("./components/BlogSection"), "BlogSection");
+const ErpSolutionSection = lazyWithRetry(() => import("./components/ErpSolutionSection"), "ErpSolutionSection");
+const FlutterServiceSection = lazyWithRetry(() => import("./components/FlutterServiceSection"), "FlutterServiceSection");
+const DataServiceDetailSection = lazyWithRetry(() => import("./components/DataServiceDetailSection"), "DataServiceDetailSection");
+const WebTechServiceSection = lazyWithRetry(() => import("./components/WebTechServiceSection"), "WebTechServiceSection");
+const ServiceSolutionDetailSection = lazyWithRetry(() => import("./components/ServiceSolutionDetailSection"), "ServiceSolutionDetailSection");
+const WorkDetailSection = lazyWithRetry(() => import("./components/WorkDetailSection"), "WorkDetailSection");
+const MobileAppDetailSection = lazyWithRetry(() => import("./components/MobileAppDetailSection"), "MobileAppDetailSection");
+const BlogDetailSection = lazyWithRetry(() => import("./components/BlogDetailSection"), "BlogDetailSection");
+const LegalInfoSection = lazyWithRetry(() => import("./components/LegalInfoSection"), "LegalInfoSection");
+const TeamGallerySection = lazyWithRetry(() => import("./components/TeamGallerySection"), "TeamGallerySection");
+const CompanyProfileSection = lazyWithRetry(() => import("./components/CompanyProfileSection"), "CompanyProfileSection");
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      style={{
+        minHeight: "65vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#FFF9F4",
+      }}
+      aria-label="Loading page"
+    >
+      <div
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: "999px",
+          border: "3px solid rgba(242,106,27,0.2)",
+          borderTopColor: "#F26A1B",
+          animation: "spin 0.7s linear infinite",
+        }}
+      />
+    </div>
+  );
+}
 const TechnoGuide = lazy(() => import("./components/TechnoGuide"));
 import { initSmoothScroll } from "./motion/smoothScroll";
 import { initDesktopCursor } from "./motion/cursor";
@@ -464,6 +520,7 @@ export function App() {
       {/* Classic Navbar (1:1 match to /team-gallery across all pages) */}
       <ClassicNavbar currentPath={pathname} />
 
+      <Suspense fallback={<RouteLoadingFallback />}>
       {isAboutPage ? (
         <div style={{ paddingTop: 68 }}>
           <AboutSection config={homeData.aboutSection} />
@@ -496,7 +553,7 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           <DataServiceDetailSection
             slug={dataScrapingMatch[1].toLowerCase() as DataScrapingSlug}
-            onOpenInquiry={(svc) => {
+            onOpenInquiry={(svc?: string) => {
               setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
@@ -506,7 +563,7 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           <WebTechServiceSection
             slug={webTechMatch[1].toLowerCase() as WebTechSlug}
-            onOpenInquiry={(svc) => {
+            onOpenInquiry={(svc?: string) => {
               setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
@@ -553,7 +610,7 @@ export function App() {
           <MobileAppDetailSection
             slug={mobileAppDetailMatch[1]}
             projects={projects}
-            onOpenInquiry={(svc) => {
+            onOpenInquiry={(svc?: string) => {
               setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
@@ -574,7 +631,7 @@ export function App() {
                 <MobileAppDetailSection
                   slug={workDetailMatch[1]}
                   projects={projects}
-                  onOpenInquiry={(svc) => {
+                  onOpenInquiry={(svc?: string) => {
                     setInquiryDefaultService(svc || "");
                     setInquiryModalOpen(true);
                   }}
@@ -601,7 +658,7 @@ export function App() {
       ) : isCompanyProfilePage ? (
         <div style={{ paddingTop: 68 }}>
           <CompanyProfileSection
-            onOpenInquiry={(svc) => {
+            onOpenInquiry={(svc?: string) => {
               setInquiryDefaultService(svc || "");
               setInquiryModalOpen(true);
             }}
@@ -1424,16 +1481,19 @@ export function App() {
           </div>
         </div>
       </section>
+      </Suspense>
 
       {/* Classic Footer (matches legacy light footer across all pages) */}
       <ClassicFooter onManageLogos={() => setShowLogoAdmin(true)} />
 
-      {showLogoAdmin && (
-        <CustomerLogosAdmin
-          onClose={() => setShowLogoAdmin(false)}
-          onUpdated={(nextItems) => setCustomerLogos(nextItems)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {showLogoAdmin && (
+          <CustomerLogosAdmin
+            onClose={() => setShowLogoAdmin(false)}
+            onUpdated={(nextItems: { name: string; logo: string }[]) => setCustomerLogos(nextItems)}
+          />
+        )}
+      </Suspense>
 
       {/* Floating Back-to-Top Rocket */}
       <button
@@ -1447,11 +1507,13 @@ export function App() {
       </button>
 
       {/* Inquiry Popup Modal */}
-      <InquiryModal
-        open={inquiryModalOpen}
-        onClose={() => setInquiryModalOpen(false)}
-        defaultService={inquiryDefaultService}
-      />
+      <Suspense fallback={null}>
+        <InquiryModal
+          open={inquiryModalOpen}
+          onClose={() => setInquiryModalOpen(false)}
+          defaultService={inquiryDefaultService}
+        />
+      </Suspense>
 
       {/* Floating Canvas Presenter + 3-Tab Contact Hub */}
       <Suspense fallback={null}>

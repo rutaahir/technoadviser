@@ -9,6 +9,15 @@ export default defineConfig({
     outDir: path.resolve(__dirname, "../home"),
     emptyOutDir: true,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-gsap": ["gsap", "@gsap/react", "lenis", "split-type"],
+          "vendor-icons": ["lucide-react"],
+        },
+      },
+    },
   },
   server: {
     port: 3000,
