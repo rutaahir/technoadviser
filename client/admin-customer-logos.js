@@ -1607,8 +1607,12 @@
 
     pwInput.dataset.taEyeBound = "1";
     pwInput.dataset.taEyeTarget = "1";
-    if (!parent.style.position) parent.style.position = "relative";
-    pwInput.style.paddingRight = "42px";
+    pwInput.style.paddingRight = "44px";
+
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "position:relative;width:100%;display:flex;align-items:center;";
+    parent.insertBefore(wrap, pwInput);
+    wrap.appendChild(pwInput);
 
     var EYE_OPEN =
       '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1622,15 +1626,7 @@
     btn.title = "Show password";
     btn.innerHTML = EYE_OPEN;
     btn.style.cssText =
-      "position:absolute;right:12px;width:28px;height:28px;border:none;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:6px;transition:color 0.2s ease,background 0.2s ease;z-index:5;";
-
-    function positionBtn() {
-      btn.style.top = (pwInput.offsetTop + pwInput.offsetHeight / 2) + "px";
-      btn.style.transform = "translateY(-50%)";
-    }
-    positionBtn();
-    requestAnimationFrame(positionBtn);
-    window.addEventListener("resize", positionBtn);
+      "position:absolute;right:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:none;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:6px;transition:color 0.2s ease,background 0.2s ease;z-index:5;";
 
     btn.onmouseenter = function () { btn.style.color = "#f26a1b"; btn.style.background = "rgba(249,115,22,0.08)"; };
     btn.onmouseleave = function () { btn.style.color = "#64748b"; btn.style.background = "transparent"; };
@@ -1642,7 +1638,7 @@
       btn.title = show ? "Hide password" : "Show password";
     };
 
-    parent.appendChild(btn);
+    wrap.appendChild(btn);
   }
 
   function injectSidebarButton() {
