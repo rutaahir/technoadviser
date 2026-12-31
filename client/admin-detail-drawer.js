@@ -1,0 +1,477 @@
+(function () {
+  if (typeof window === "undefined") return;
+
+  var cache = {
+    portfolio: [],
+    enquiries: [],
+    blog: [],
+  };
+
+  function getAuthHeaders() {
+    var token =
+      localStorage.getItem("admin_token") ||
+      localStorage.getItem("token") ||
+      localStorage.getItem("auth_token") ||
+      "";
+    var h = { Accept: "application/json" };
+    if (token) h["Authorization"] = "Bearer " + token;
+    return h;
+  }
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normalizeImg(url) {
+    if (!url || typeof url !== "string") return "";
+    var u = url.trim();
+    if (!u) return "";
+    if (u.indexOf("/uploads/images/") === 0) {
+      return u.replace("/uploads/images/", "/api/uploads/images/");
+    }
+    return u;
+  }
+
+  function parseList(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.map(function (x) { return String(x).trim(); }).filter(Boolean);
+    if (typeof val === "string") {
+      try {
+        var parsed = JSON.parse(val);
+        if (Array.isArray(parsed)) return parsed.map(function (x) { return String(x).trim(); }).filter(Boolean);
+      } catch (e) {}
+      return val.split(/[\n,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    return [];
+  }
+
+  function slugify(title, fallbackId) {
+    var s = String(title || "")
+      .toLowerCase()
+      .replace(/[0-9]+/g, " ")
+      .replace(/[^a-z]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return s || String(fallbackId || "");
+  }
+
+  function formatDate(val) {
+    if (!val) return "-";
+    try {
+      var d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      return d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (e) {
+      return String(val);
+    }
+  }
+
+  function injectStyles() {
+    if (document.getElementById("ta-admin-drawer-styles")) return;
+    var style = document.createElement("style");
+    style.id = "ta-admin-drawer-styles";
+    style.textContent = [
+      /* Impressive, professional table & row polish on Portfolio / Enquiries / Blog */
+      "body.ta-admin-enhanced table tbody tr { cursor: pointer; transition: background-color 0.16s ease, transform 0.16s ease; }",
+      "body.ta-admin-enhanced table tbody tr:hover { background-color: #fff7ed !important; }",
+      "body.ta-admin-enhanced table { border-collapse: separate; border-spacing: 0; }",
+      "body.ta-admin-enhanced table thead th { background: #f8fafc !important; color: #334155 !important; font-weight: 700 !important; font-size: 12.5px !important; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #e2e8f0 !important; }",
+      "body.ta-admin-enhanced table tbody td { border-bottom: 1px solid #f1f5f9 !important; vertical-align: middle !important; }",
+      /* Slide-Over Detail Drawer */
+      "#ta-admin-drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }",
+      "#ta-admin-drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }",
+      "#ta-admin-detail-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: #ffffff; z-index: 9999; box-shadow: -18px 0 50px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); font-family: 'Inter', system-ui, -apple-system, sans-serif; }",
+      "#ta-admin-detail-drawer.is-open { transform: translateX(0); }",
+      ".ta-drw-head { padding: 22px 24px; background: linear-gradient(135deg, #fff7ed 0%, #ffffff 70%); border-bottom: 1px solid #fed7aa; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }",
+      ".ta-drw-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #ea580c; background: #ffedd5; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }",
+      ".ta-drw-title { margin: 0; font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1.3; }",
+      ".ta-drw-sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }",
+      ".ta-drw-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; color: #475569; font-size: 20px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s ease; }",
+      ".ta-drw-close:hover { background: #f97316; border-color: #f97316; color: #ffffff; }",
+      ".ta-drw-body { flex: 1; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }",
+      ".ta-drw-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; }",
+      ".ta-drw-hero-img.is-mobile { object-fit: contain; max-height: 280px; background: linear-gradient(145deg, #fff7ed, #ffedd5); padding: 10px; }",
+      ".ta-drw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }",
+      ".ta-drw-kv { padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }",
+      ".ta-drw-kv-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-bottom: 4px; }",
+      ".ta-drw-kv-val { font-size: 14px; font-weight: 600; color: #0f172a; word-break: break-word; }",
+      ".ta-drw-card { padding: 16px; border-radius: 14px; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }",
+      ".ta-drw-card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #ea580c; margin: 0 0 8px; }",
+      ".ta-drw-text { font-size: 14px; color: #334155; line-height: 1.6; white-space: pre-wrap; margin: 0; }",
+      ".ta-drw-pills { display: flex; flex-wrap: wrap; gap: 6px; }",
+      ".ta-drw-pill { padding: 4px 11px; border-radius: 999px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 12px; font-weight: 600; }",
+      ".ta-drw-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }",
+      ".ta-drw-gallery img { width: 100%; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid #e2e8f0; }",
+      ".ta-drw-foot { padding: 16px 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }",
+      ".ta-drw-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; transition: all 0.15s ease; }",
+      ".ta-drw-btn:hover { background: #f1f5f9; }",
+      ".ta-drw-btn--primary { background: linear-gradient(135deg, #f97316, #ea580c); border-color: #ea580c; color: #ffffff; }",
+      ".ta-drw-btn--primary:hover { filter: brightness(1.05); background: linear-gradient(135deg, #f97316, #ea580c); }",
+      "@media (max-width: 600px) { .ta-drw-grid { grid-template-columns: 1fr; } }",
+    ].join("\n");
+    document.head.appendChild(style);
+  }
+
+  function ensureDrawerDom() {
+    injectStyles();
+    if (!document.getElementById("ta-admin-drawer-backdrop")) {
+      var backdrop = document.createElement("div");
+      backdrop.id = "ta-admin-drawer-backdrop";
+      backdrop.addEventListener("click", closeDrawer);
+      document.body.appendChild(backdrop);
+    }
+    if (!document.getElementById("ta-admin-detail-drawer")) {
+      var drawer = document.createElement("aside");
+      drawer.id = "ta-admin-detail-drawer";
+      drawer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(drawer);
+    }
+  }
+
+  function openDrawer(html) {
+    ensureDrawerDom();
+    var backdrop = document.getElementById("ta-admin-drawer-backdrop");
+    var drawer = document.getElementById("ta-admin-detail-drawer");
+    drawer.innerHTML = html;
+    drawer.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(function () {
+      backdrop.classList.add("is-open");
+      drawer.classList.add("is-open");
+    });
+    var closeBtn = drawer.querySelector(".ta-drw-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+    var footClose = drawer.querySelector("[data-drw-close]");
+    if (footClose) footClose.addEventListener("click", closeDrawer);
+  }
+
+  function closeDrawer() {
+    var backdrop = document.getElementById("ta-admin-drawer-backdrop");
+    var drawer = document.getElementById("ta-admin-detail-drawer");
+    if (backdrop) backdrop.classList.remove("is-open");
+    if (drawer) {
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDrawer();
+  });
+
+  // Chain fetch interception safely so all admin list APIs are cached
+  var origFetch = window.fetch;
+  window.fetch = function (input) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    return origFetch.apply(this, arguments).then(function (res) {
+      if (res && res.clone && res.ok) {
+        if (url.indexOf("/api/portfolio/all") !== -1) {
+          res.clone().json().then(function (d) { if (Array.isArray(d)) cache.portfolio = d; }).catch(function () {});
+        } else if (url.indexOf("/api/admin/enquiries") !== -1) {
+          res.clone().json().then(function (d) {
+            if (Array.isArray(d)) cache.enquiries = d;
+            else if (d && Array.isArray(d.items)) cache.enquiries = d.items;
+          }).catch(function () {});
+        } else if (url.indexOf("/api/blog/posts/all") !== -1) {
+          res.clone().json().then(function (d) {
+            if (Array.isArray(d)) cache.blog = d;
+            else if (d && Array.isArray(d.posts)) cache.blog = d.posts;
+          }).catch(function () {});
+        }
+      }
+      return res;
+    });
+  };
+
+  function getPageKind() {
+    var p = window.location.pathname.toLowerCase();
+    if (/^\/admin\/portfolio\/?$/.test(p)) return "portfolio";
+    if (/^\/admin\/enquiries\/?$/.test(p)) return "enquiries";
+    if (/^\/admin\/blog(s|-posts)?\/?$/.test(p)) return "blog";
+    return null;
+  }
+
+  function renderPortfolioDrawer(item) {
+    var isMob = String(item.project_type || "").toLowerCase() === "mobile_app";
+    var thumb = normalizeImg(item.thumbnail_url);
+    var gallery = parseList(item.gallery_images).map(normalizeImg).filter(Boolean);
+    var tags = parseList(item.tags);
+    var tech = parseList(item.tech_stack);
+    var feats = parseList(item.features);
+    var liveHref = isMob
+      ? "/mobile-apps/" + (item.slug || slugify(item.title, item.id))
+      : "/portfolio-items/" + (item.slug || slugify(item.title, item.id));
+
+    var html =
+      '<div class="ta-drw-head">' +
+      '  <div>' +
+      '    <div class="ta-drw-eyebrow">' + (isMob ? "Mobile Application" : "Website Project") + " &bull; #" + escHtml(item.id) + "</div>" +
+      '    <h2 class="ta-drw-title">' + escHtml(item.title) + "</h2>" +
+      '    <p class="ta-drw-sub">' + escHtml(item.category || "Uncategorized") + " &bull; " + escHtml(String(item.status || "draft").toUpperCase()) + "</p>" +
+      "  </div>" +
+      '  <button type="button" class="ta-drw-close" aria-label="Close">&times;</button>' +
+      "</div>" +
+      '<div class="ta-drw-body">' +
+      (thumb ? '<img class="ta-drw-hero-img ' + (isMob ? "is-mobile" : "") + '" src="' + escHtml(thumb) + '" alt="' + escHtml(item.title) + '" />' : "") +
+      '  <div class="ta-drw-grid">' +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Project Type</div><div class="ta-drw-kv-val">' + (isMob ? "Mobile Application" : "Website") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Status</div><div class="ta-drw-kv-val">' + escHtml(item.status || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Client</div><div class="ta-drw-kv-val">' + escHtml(item.client_name || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Country</div><div class="ta-drw-kv-val">' + escHtml(item.country || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Project Date</div><div class="ta-drw-kv-val">' + escHtml(item.project_date || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Priority</div><div class="ta-drw-kv-val">' + escHtml(item.priority != null ? item.priority : "-") + "</div></div>" +
+      "  </div>" +
+      (item.project_url
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Project URL</div><a href="' + escHtml(item.project_url) + '" target="_blank" rel="noopener noreferrer" style="color:#ea580c;font-weight:600;word-break:break-all;">' + escHtml(item.project_url) + "</a></div>"
+        : "") +
+      (item.description || item.description_title
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">' + escHtml(item.description_title || "Description") + '</div><p class="ta-drw-text">' + escHtml(item.description || "") + "</p></div>"
+        : "") +
+      (tech.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tech Stack</div><div class="ta-drw-pills">' +
+          tech.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+          "</div></div>"
+        : "") +
+      (tags.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tags</div><div class="ta-drw-pills">' +
+          tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+          "</div></div>"
+        : "") +
+      (feats.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Key Features</div><ul style="margin:0;padding-left:18px;color:#334155;font-size:14px;line-height:1.6;">' +
+          feats.map(function (f) { return "<li>" + escHtml(f) + "</li>"; }).join("") +
+          "</ul></div>"
+        : "") +
+      (gallery.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Gallery Images (' + gallery.length + ')</div><div class="ta-drw-gallery">' +
+          gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Gallery" /></a>'; }).join("") +
+          "</div></div>"
+        : "") +
+      "</div>" +
+      '<div class="ta-drw-foot">' +
+      '  <button type="button" class="ta-drw-btn" data-drw-close>Close</button>' +
+      '  <a href="' + escHtml(liveHref) + '" target="_blank" rel="noopener noreferrer" class="ta-drw-btn ta-drw-btn--primary">View Public Page &rarr;</a>' +
+      "</div>";
+
+    openDrawer(html);
+  }
+
+  function renderEnquiryDrawer(item) {
+    var name = item.name || item.full_name || "Customer Enquiry";
+    var email = item.email || "";
+    var phone = item.phone || item.mobile || "";
+    var digits = phone.replace(/[^0-9]/g, "");
+    var subject = item.service || item.subject || item.project_type || "-";
+    var msg = item.message || item.details || item.description || "No message provided.";
+
+    var html =
+      '<div class="ta-drw-head">' +
+      '  <div>' +
+      '    <div class="ta-drw-eyebrow">Customer Enquiry &bull; #' + escHtml(item.id) + "</div>" +
+      '    <h2 class="ta-drw-title">' + escHtml(name) + "</h2>" +
+      '    <p class="ta-drw-sub">' + escHtml(formatDate(item.created_at)) + " &bull; " + escHtml(String(item.status || "new").toUpperCase()) + "</p>" +
+      "  </div>" +
+      '  <button type="button" class="ta-drw-close" aria-label="Close">&times;</button>' +
+      "</div>" +
+      '<div class="ta-drw-body">' +
+      '  <div class="ta-drw-grid">' +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Email</div><div class="ta-drw-kv-val">' + (email ? '<a href="mailto:' + escHtml(email) + '" style="color:#ea580c;">' + escHtml(email) + "</a>" : "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Phone</div><div class="ta-drw-kv-val">' + (phone ? '<a href="tel:' + escHtml(phone) + '" style="color:#0f172a;">' + escHtml(phone) + "</a>" : "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Service / Subject</div><div class="ta-drw-kv-val">' + escHtml(subject) + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Company</div><div class="ta-drw-kv-val">' + escHtml(item.company || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Source</div><div class="ta-drw-kv-val">' + escHtml(item.source || item.page || "Website") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Status</div><div class="ta-drw-kv-val">' + escHtml(item.status || "New") + "</div></div>" +
+      "  </div>" +
+      '  <div class="ta-drw-card">' +
+      '    <div class="ta-drw-card-title">Enquiry Message</div>' +
+      '    <p class="ta-drw-text">' + escHtml(msg) + "</p>" +
+      "  </div>" +
+      "</div>" +
+      '<div class="ta-drw-foot">' +
+      '  <button type="button" class="ta-drw-btn" data-drw-close>Close</button>' +
+      (digits ? '<a href="https://wa.me/' + escHtml(digits) + '" target="_blank" rel="noopener noreferrer" class="ta-drw-btn">WhatsApp</a>' : "") +
+      (email ? '<a href="mailto:' + escHtml(email) + '?subject=' + encodeURIComponent("Re: " + subject) + '" class="ta-drw-btn ta-drw-btn--primary">Reply via Email</a>' : "") +
+      "</div>";
+
+    openDrawer(html);
+  }
+
+  function renderBlogDrawer(item) {
+    var banner = normalizeImg(item.banner_image || item.featured_image || item.image_url || item.thumbnail_url);
+    var gallery = parseList(item.gallery_images || item.images).map(normalizeImg).filter(Boolean);
+    var tags = parseList(item.tags);
+    var slug = item.slug || slugify(item.title, item.id);
+    var plainContent = String(item.content || item.body || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    var html =
+      '<div class="ta-drw-head">' +
+      '  <div>' +
+      '    <div class="ta-drw-eyebrow">Blog Post &bull; #' + escHtml(item.id) + "</div>" +
+      '    <h2 class="ta-drw-title">' + escHtml(item.title) + "</h2>" +
+      '    <p class="ta-drw-sub">' + escHtml(item.category_name || item.category || "Blog") + " &bull; " + escHtml(String(item.status || "draft").toUpperCase()) + "</p>" +
+      "  </div>" +
+      '  <button type="button" class="ta-drw-close" aria-label="Close">&times;</button>' +
+      "</div>" +
+      '<div class="ta-drw-body">' +
+      (banner ? '<img class="ta-drw-hero-img" src="' + escHtml(banner) + '" alt="' + escHtml(item.title) + '" />' : "") +
+      '  <div class="ta-drw-grid">' +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Category</div><div class="ta-drw-kv-val">' + escHtml(item.category_name || item.category || "-") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Author</div><div class="ta-drw-kv-val">' + escHtml(item.author || "TechnoAdviser") + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Publish Date</div><div class="ta-drw-kv-val">' + escHtml(formatDate(item.published_at || item.created_at)) + "</div></div>" +
+      '    <div class="ta-drw-kv"><div class="ta-drw-kv-label">Status</div><div class="ta-drw-kv-val">' + escHtml(item.status || "-") + "</div></div>" +
+      "  </div>" +
+      (item.excerpt || item.short_description
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Summary</div><p class="ta-drw-text">' + escHtml(item.excerpt || item.short_description) + "</p></div>"
+        : "") +
+      (plainContent
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Article Content</div><p class="ta-drw-text">' + escHtml(plainContent.slice(0, 1800)) + (plainContent.length > 1800 ? "..." : "") + "</p></div>"
+        : "") +
+      (tags.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Tags</div><div class="ta-drw-pills">' +
+          tags.map(function (t) { return '<span class="ta-drw-pill">' + escHtml(t) + "</span>"; }).join("") +
+          "</div></div>"
+        : "") +
+      (gallery.length
+        ? '<div class="ta-drw-card"><div class="ta-drw-card-title">Post Images (' + gallery.length + ')</div><div class="ta-drw-gallery">' +
+          gallery.map(function (g) { return '<a href="' + escHtml(g) + '" target="_blank" rel="noopener"><img src="' + escHtml(g) + '" alt="Blog image" /></a>'; }).join("") +
+          "</div></div>"
+        : "") +
+      "</div>" +
+      '<div class="ta-drw-foot">' +
+      '  <button type="button" class="ta-drw-btn" data-drw-close>Close</button>' +
+      '  <a href="/blog/' + escHtml(slug) + '" target="_blank" rel="noopener noreferrer" class="ta-drw-btn ta-drw-btn--primary">View Live Post &rarr;</a>' +
+      "</div>";
+
+    openDrawer(html);
+  }
+
+  function findRowIndex(tr) {
+    var tbody = tr.parentElement;
+    if (!tbody) return -1;
+    var allRows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+    return allRows.indexOf(tr);
+  }
+
+  function matchItemFromRow(kind, tr) {
+    var list = cache[kind] || [];
+    var rowText = (tr.textContent || "").toLowerCase();
+    var cells = tr.querySelectorAll("td");
+
+    if (kind === "portfolio") {
+      var titleTd = cells[3] || cells[2];
+      var clone = titleTd ? titleTd.cloneNode(true) : null;
+      if (clone) {
+        var b = clone.querySelector(".ta-admin-pt-badge");
+        if (b) b.remove();
+      }
+      var titleText = clone ? (clone.textContent || "").trim().toLowerCase() : "";
+      var byTitle = list.find(function (p) { return String(p.title || "").trim().toLowerCase() === titleText; });
+      if (byTitle) return byTitle;
+    }
+
+    if (kind === "enquiries") {
+      var byEmailOrName = list.find(function (it) {
+        var em = String(it.email || "").trim().toLowerCase();
+        var nm = String(it.name || it.full_name || "").trim().toLowerCase();
+        return (em && rowText.indexOf(em) !== -1) || (nm && rowText.indexOf(nm) !== -1);
+      });
+      if (byEmailOrName) return byEmailOrName;
+    }
+
+    if (kind === "blog") {
+      var byBlogTitle = list.find(function (it) {
+        var t = String(it.title || "").trim().toLowerCase();
+        return t && rowText.indexOf(t) !== -1;
+      });
+      if (byBlogTitle) return byBlogTitle;
+    }
+
+    var idx = findRowIndex(tr);
+    return idx >= 0 && idx < list.length ? list[idx] : null;
+  }
+
+  function ensureDataAndOpen(kind, tr) {
+    var list = cache[kind] || [];
+    if (list.length > 0) {
+      var item = matchItemFromRow(kind, tr);
+      if (item) {
+        if (kind === "portfolio") renderPortfolioDrawer(item);
+        if (kind === "enquiries") renderEnquiryDrawer(item);
+        if (kind === "blog") renderBlogDrawer(item);
+        return;
+      }
+    }
+    var endpoint =
+      kind === "portfolio"
+        ? "/api/portfolio/all"
+        : kind === "enquiries"
+          ? "/api/admin/enquiries"
+          : "/api/blog/posts/all";
+
+    origFetch(endpoint, { headers: getAuthHeaders(), credentials: "include" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (data) {
+        var arr = Array.isArray(data) ? data : (data && (data.items || data.posts)) || [];
+        cache[kind] = arr;
+        var found = matchItemFromRow(kind, tr);
+        if (found) {
+          if (kind === "portfolio") renderPortfolioDrawer(found);
+          if (kind === "enquiries") renderEnquiryDrawer(found);
+          if (kind === "blog") renderBlogDrawer(found);
+        }
+      })
+      .catch(function () {});
+  }
+
+  document.addEventListener("click", function (e) {
+    var kind = getPageKind();
+    if (!kind) return;
+    var target = e.target;
+    if (!target || !target.closest) return;
+    // Ignore clicks on buttons, links, inputs, selects, or drag handles
+    if (target.closest("button, a, input, select, textarea, [role='button'], [data-rbd-drag-handle-draggable-id], svg")) {
+      // Allow clicking text/td; only skip svg if inside a button/link (handled above) or grip handle
+      if (target.closest("button, a, input, select, textarea, [role='button'], [data-rbd-drag-handle-draggable-id]")) {
+        return;
+      }
+    }
+    var tr = target.closest("table tbody tr");
+    if (!tr) return;
+    ensureDataAndOpen(kind, tr);
+  });
+
+  function syncEnhancedClass() {
+    injectStyles();
+    if (getPageKind()) {
+      document.body.classList.add("ta-admin-enhanced");
+    } else {
+      document.body.classList.remove("ta-admin-enhanced");
+      closeDrawer();
+    }
+  }
+
+  var lastPath = window.location.pathname;
+  setInterval(function () {
+    if (window.location.pathname !== lastPath) {
+      lastPath = window.location.pathname;
+      syncEnhancedClass();
+    }
+  }, 250);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncEnhancedClass);
+  } else {
+    syncEnhancedClass();
+  }
+})();
