@@ -117,12 +117,17 @@
       ".ta-drw-btn--primary { background: linear-gradient(135deg, #f97316, #ea580c); border-color: #ea580c; color: #ffffff; }",
       ".ta-drw-btn--primary:hover { filter: brightness(1.05); background: linear-gradient(135deg, #f97316, #ea580c); }",
       /* Login Page Impressive & Professional Polish */
-      "body.ta-login-enhanced { background: radial-gradient(circle at 15% 20%, rgba(249, 115, 22, 0.12) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(15, 27, 77, 0.08) 0%, transparent 45%), linear-gradient(180deg, #fffaf5 0%, #fff4e8 50%, #ffffff 100%) !important; min-height: 100vh; }",
-      "body.ta-login-enhanced form { border-radius: 22px !important; box-shadow: 0 24px 60px -16px rgba(15, 27, 77, 0.16), 0 0 0 1px rgba(249, 115, 22, 0.12) !important; background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(12px); padding: 32px 28px !important; }",
-      "body.ta-login-enhanced input[type='email'], body.ta-login-enhanced input[type='text'], body.ta-login-enhanced input[type='password'] { border-radius: 12px !important; border: 1.5px solid #e2e8f0 !important; padding: 11px 14px !important; font-size: 15px !important; transition: border-color 0.2s ease, box-shadow 0.2s ease !important; }",
-      "body.ta-login-enhanced input:focus { border-color: #f97316 !important; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14) !important; outline: none !important; }",
-      "body.ta-login-enhanced button[type='submit'] { border-radius: 12px !important; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; font-weight: 600 !important; letter-spacing: 0.01em; box-shadow: 0 10px 24px -6px rgba(249, 115, 22, 0.45) !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
-      "body.ta-login-enhanced button[type='submit']:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -6px rgba(249, 115, 22, 0.55) !important; }",
+      "@keyframes taLoginFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }",
+      "body.ta-login-enhanced { background-color: #fffaf5 !important; background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1px, transparent 1px), radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.14) 0%, transparent 44%), radial-gradient(circle at 82% 82%, rgba(15, 27, 77, 0.08) 0%, transparent 44%) !important; background-size: 24px 24px, 100% 100%, 100% 100% !important; min-height: 100vh; }",
+      "body.ta-login-enhanced form { width: 100% !important; max-width: 430px !important; border-radius: 22px !important; border-top: 4px solid #f97316 !important; box-shadow: 0 26px 64px -16px rgba(15, 27, 77, 0.18), 0 0 0 1px rgba(226, 232, 240, 0.9) !important; background: rgba(255, 255, 255, 0.98) !important; backdrop-filter: blur(14px); padding: 36px 32px !important; animation: taLoginFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1); }",
+      "body.ta-login-enhanced input[type='email'], body.ta-login-enhanced input[type='text'], body.ta-login-enhanced input[type='password'] { border-radius: 12px !important; border: 1.5px solid #e2e8f0 !important; background: #f8fafc !important; color: #0f172a !important; padding: 12px 14px !important; font-size: 15px !important; height: 46px !important; box-sizing: border-box !important; transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important; }",
+      "body.ta-login-enhanced input[type='password'] { padding-right: 44px !important; }",
+      "body.ta-login-enhanced input:focus { background: #ffffff !important; border-color: #f97316 !important; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14) !important; outline: none !important; }",
+      "body.ta-login-enhanced form .relative { position: relative !important; }",
+      "body.ta-login-enhanced form .relative button[type='button'] { position: absolute !important; top: 50% !important; right: 12px !important; bottom: auto !important; transform: translateY(-50%) !important; margin: 0 !important; padding: 4px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; background: transparent !important; color: #64748b !important; cursor: pointer !important; }",
+      "body.ta-login-enhanced form .relative button[type='button']:hover { color: #f97316 !important; }",
+      "body.ta-login-enhanced button[type='submit'] { height: 46px !important; border-radius: 12px !important; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0.01em; box-shadow: 0 12px 26px -6px rgba(249, 115, 22, 0.48) !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
+      "body.ta-login-enhanced button[type='submit']:hover { transform: translateY(-1px); box-shadow: 0 16px 32px -6px rgba(249, 115, 22, 0.58) !important; }",
       "@media (max-width: 600px) { .ta-drw-grid { grid-template-columns: 1fr; } }",
     ].join("\n");
     document.head.appendChild(style);
@@ -317,7 +322,14 @@
   }
 
   function renderBlogDrawer(item) {
-    var banner = normalizeImg(item.banner_image || item.featured_image || item.image_url || item.thumbnail_url);
+    var banner = normalizeImg(
+      item.banner_image_url ||
+        item.featured_image_url ||
+        item.banner_image ||
+        item.featured_image ||
+        item.image_url ||
+        item.thumbnail_url
+    );
     var gallery = parseList(item.gallery_images || item.images).map(normalizeImg).filter(Boolean);
     var tags = parseList(item.tags);
     var slug = item.slug || slugify(item.title, item.id);
