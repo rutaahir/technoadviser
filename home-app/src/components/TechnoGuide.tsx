@@ -160,12 +160,19 @@ export function TechnoGuide({
     return () => window.clearInterval(timer);
   }, [captionFull]);
 
+  const playSeqRef = useRef(0);
+  const isReleasingRef = useRef(false);
+
   const releaseVideo = useCallback(() => {
+    playSeqRef.current += 1;
+    isReleasingRef.current = true;
     const vid = videoRef.current;
     if (!vid) return;
     vid.pause();
-    vid.removeAttribute("src");
-    vid.load();
+    if (vid.hasAttribute("src")) {
+      vid.removeAttribute("src");
+      vid.load();
+    }
   }, []);
 
   const revealFab = useCallback(() => {
@@ -217,6 +224,15 @@ export function TechnoGuide({
       if (!vid) return;
 
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!forceUnmuted && prefersReduced) {
+        revealFab();
+        setGuideState("FAB_ONLY");
+        return;
+      }
+
+      const seq = ++playSeqRef.current;
+      isReleasingRef.current = false;
+
       setGuideState("ENTERING");
       setFabRevealed(false);
       fabRevealedRef.current = false;
@@ -252,11 +268,16 @@ export function TechnoGuide({
       enterNow();
 
       vid.play().catch((err: unknown) => {
+        if (playSeqRef.current !== seq || isReleasingRef.current) return;
         const name = (err as { name?: string })?.name || "";
+        if (name === "AbortError") return;
         if (name === "NotAllowedError" && !vid.muted) {
           vid.muted = true;
           setAutoplayBlocked(true);
-          vid.play().catch((err2) => {
+          vid.play().catch((err2: unknown) => {
+            if (playSeqRef.current !== seq || isReleasingRef.current) return;
+            const name2 = (err2 as { name?: string })?.name || "";
+            if (name2 === "AbortError") return;
             console.error(`[TechnoGuide] Failed muted playback for ${config.videoSrc}:`, err2);
             revealFab();
             setGuideState("FAB_ONLY");
@@ -285,26 +306,6 @@ export function TechnoGuide({
     };
   }, [config.muteStorageKey, startPresenter]);
 
-  // When browser autoplay policy blocks sound on initial load (NotAllowedError),
-  // automatically unmute on the user's very first interaction anywhere on the page.
-  useEffect(() => {
-    if (!autoplayBlocked || guideState !== "PLAYING") return;
-    const unlockAudio = () => {
-      const vid = videoRef.current;
-      if (!vid) return;
-      vid.muted = false;
-      vid.volume = 1.0;
-      setMuted(false);
-      setAutoplayBlocked(false);
-    };
-    window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
-    window.addEventListener("keydown", unlockAudio, { once: true, passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlockAudio);
-      window.removeEventListener("keydown", unlockAudio);
-    };
-  }, [autoplayBlocked, guideState]);
-
   // Initial load trigger (load + 1.5s, 4s hard fallback), StrictMode-safe with gsap.context()
   // Presenter video only auto-plays on Hero/Home page landing; other routes go straight to FAB_ONLY.
   useEffect(() => {
@@ -317,6 +318,7 @@ export function TechnoGuide({
     }
 
     let started = false;
+    let loadTimer: number | undefined;
     const ctx = gsap.context(() => {}, rootRef);
 
     const trigger = () => {
@@ -325,7 +327,10 @@ export function TechnoGuide({
       startPresenter(false);
     };
 
-    const onLoad = () => window.setTimeout(trigger, config.timings.loadDelayMs);
+    const onLoad = () => {
+      if (loadTimer !== undefined) window.clearTimeout(loadTimer);
+      loadTimer = window.setTimeout(trigger, config.timings.loadDelayMs);
+    };
     if (document.readyState === "complete") {
       onLoad();
     } else {
@@ -335,6 +340,7 @@ export function TechnoGuide({
 
     return () => {
       window.removeEventListener("load", onLoad);
+      if (loadTimer !== undefined) window.clearTimeout(loadTimer);
       window.clearTimeout(hardTimer);
       releaseVideo();
       ctx.revert();
@@ -358,9 +364,9 @@ export function TechnoGuide({
       vid.play().catch(() => {});
     };
 
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
-    window.addEventListener("touchend", unlock, { once: true });
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("keydown", unlock, { once: true, passive: true });
+    window.addEventListener("touchend", unlock, { once: true, passive: true });
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
@@ -670,7 +676,7 @@ export function TechnoGuide({
       {/* Hidden video element driving audio & frame timing */}
       <video
         ref={videoRef}
-        preload="metadata"
+        preload="none"
         playsInline
         aria-hidden="true"
         style={{
@@ -685,6 +691,7 @@ export function TechnoGuide({
         onTimeUpdate={handleTimeUpdate}
         onEnded={transitionToFabOnly}
         onError={() => {
+          if (isReleasingRef.current || !videoRef.current?.getAttribute("src")) return;
           console.error(`[TechnoGuide] Error loading presenter video at ${config.videoSrc}`);
           revealFab();
           setGuideState("FAB_ONLY");
