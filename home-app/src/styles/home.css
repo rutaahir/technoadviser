@@ -17749,18 +17749,19 @@ body {
 }
 
 
-/* Single-Row Mobile Applications Track (like Works section) */
+/* Single-Row Mobile Applications Track (Exact 5 on Desktop, 3 on Tablet, 1 on Mobile — Zero Cut Phones) */
 .ta-mapps-row-track {
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
-  justify-content: safe center;
-  gap: 28px;
+  justify-content: flex-start;
+  gap: 24px;
   width: 100%;
   overflow-x: auto;
   scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding: 10px 6px 14px;
+  padding: 10px 0 14px;
 }
 
 .ta-mapps-row-track::-webkit-scrollbar {
@@ -17768,17 +17769,41 @@ body {
 }
 
 .ta-mapps-row-item {
-  flex: 0 0 auto;
-  width: clamp(205px, 17.5vw, 245px);
+  flex: 0 0 calc((100% - 96px) / 5);
+  width: calc((100% - 96px) / 5);
+  scroll-snap-align: start;
+}
+
+.ta-mapps-row-item .ta-mapps-phone {
+  max-width: 235px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1023px) {
+  .ta-mapps-row-track {
+    gap: 20px;
+  }
+  .ta-mapps-row-item {
+    flex: 0 0 calc((100% - 40px) / 3);
+    width: calc((100% - 40px) / 3);
+  }
 }
 
 @media (max-width: 640px) {
+  .ta-mapps-stage {
+    padding: 8px 40px 8px;
+  }
   .ta-mapps-row-track {
-    justify-content: flex-start;
-    gap: 18px;
+    gap: 0;
   }
   .ta-mapps-row-item {
-    width: min(240px, 72vw);
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .ta-mapps-row-item .ta-mapps-phone {
+    width: min(250px, 68vw);
+    max-width: 250px;
+    margin: 0 auto;
   }
 }
 

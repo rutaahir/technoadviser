@@ -32,12 +32,15 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
       if (!el) return;
       const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
       if (maxScroll <= 4) return;
+      const firstCard = el.querySelector<HTMLElement>(".ta-mapps-row-item");
+      const gap = parseFloat(window.getComputedStyle(el).columnGap || window.getComputedStyle(el).gap || "24") || 24;
+      const stepPx = firstCard ? firstCard.offsetWidth + gap : el.clientWidth;
       if (el.scrollLeft >= maxScroll - 8) {
         el.scrollTo({ left: 0, behavior: "smooth" });
       } else {
-        el.scrollBy({ left: 260, behavior: "smooth" });
+        el.scrollBy({ left: stepPx, behavior: "smooth" });
       }
-    }, 3000);
+    }, 2800);
     return () => window.clearInterval(timer);
   }, [count, isPaused]);
 
@@ -48,12 +51,15 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
     if (!el) return;
     const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
     if (maxScroll <= 4) return;
+    const firstCard = el.querySelector<HTMLElement>(".ta-mapps-row-item");
+    const gap = parseFloat(window.getComputedStyle(el).columnGap || window.getComputedStyle(el).gap || "24") || 24;
+    const stepPx = firstCard ? firstCard.offsetWidth + gap : el.clientWidth;
     if (dir === 1 && el.scrollLeft >= maxScroll - 8) {
       el.scrollTo({ left: 0, behavior: "smooth" });
     } else if (dir === -1 && el.scrollLeft <= 8) {
       el.scrollTo({ left: maxScroll, behavior: "smooth" });
     } else {
-      el.scrollBy({ left: dir * 280, behavior: "smooth" });
+      el.scrollBy({ left: dir * stepPx, behavior: "smooth" });
     }
   };
 
