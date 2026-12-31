@@ -128,6 +128,32 @@
       "body.ta-login-enhanced form .relative button[type='button']:hover { color: #f97316 !important; }",
       "body.ta-login-enhanced button[type='submit'] { height: 46px !important; border-radius: 12px !important; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0.01em; box-shadow: 0 12px 26px -6px rgba(249, 115, 22, 0.48) !important; transition: transform 0.2s ease, box-shadow 0.2s ease !important; }",
       "body.ta-login-enhanced button[type='submit']:hover { transform: translateY(-1px); box-shadow: 0 16px 32px -6px rgba(249, 115, 22, 0.58) !important; }",
+      /* Admin Dashboard Executive Polish */
+      "#ta-dash-hero { margin-bottom: 22px; padding: 24px 28px; border-radius: 20px; background: radial-gradient(circle at 92% 18%, rgba(249, 115, 22, 0.28) 0%, transparent 45%), linear-gradient(135deg, #0f1b4d 0%, #1e293b 100%); color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; box-shadow: 0 18px 40px -16px rgba(15, 27, 77, 0.35); }",
+      "#ta-dash-hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(249, 115, 22, 0.2); color: #fdba74; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }",
+      "#ta-dash-hero h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: #ffffff; }",
+      "#ta-dash-hero p { margin: 0; font-size: 13.5px; color: #cbd5e1; }",
+      ".ta-dash-actions { display: flex; flex-wrap: wrap; gap: 10px; }",
+      ".ta-dash-act-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 0.16s ease, filter 0.16s ease; }",
+      ".ta-dash-act-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }",
+      ".ta-dash-act-btn--primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(249, 115, 22, 0.55); }",
+      ".ta-dash-act-btn--ghost { background: rgba(255, 255, 255, 0.1); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); }",
+      "#ta-dash-widgets { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }",
+      ".ta-dash-panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px 22px; box-shadow: 0 10px 28px -14px rgba(15, 27, 77, 0.1); }",
+      ".ta-dash-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }",
+      ".ta-dash-panel-title { font-size: 15.5px; font-weight: 700; color: #0f172a; margin: 0; }",
+      ".ta-dash-panel-link { font-size: 12.5px; font-weight: 600; color: #ea580c; text-decoration: none; }",
+      ".ta-dash-panel-link:hover { text-decoration: underline; }",
+      ".ta-dash-enq-list { display: flex; flex-direction: column; gap: 10px; }",
+      ".ta-dash-enq-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #f1f5f9; transition: background-color 0.15s ease, border-color 0.15s ease; cursor: pointer; }",
+      ".ta-dash-enq-item:hover { background: #fff7ed; border-color: #fed7aa; }",
+      ".ta-dash-avatar { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #ea580c; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }",
+      ".ta-dash-bar-track { height: 9px; border-radius: 999px; background: #f1f5f9; overflow: hidden; margin-top: 6px; }",
+      ".ta-dash-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }",
+      ".ta-dash-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }",
+      ".ta-dash-shortcut { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.16s ease; }",
+      ".ta-dash-shortcut:hover { background: #fff7ed; border-color: #fdba74; color: #ea580c; transform: translateY(-1px); }",
+      "@media (max-width: 960px) { #ta-dash-widgets { grid-template-columns: 1fr; } }",
       "@media (max-width: 600px) { .ta-drw-grid { grid-template-columns: 1fr; } }",
     ].join("\n");
     document.head.appendChild(style);
@@ -475,6 +501,152 @@
     ensureDataAndOpen(kind, tr);
   });
 
+  function isDashboardOverview() {
+    var p = window.location.pathname.toLowerCase();
+    var q = window.location.search || "";
+    return /^\/admin\/dashboard\/?$/.test(p) && q.indexOf("tab=") === -1;
+  }
+
+  var dashMounted = false;
+  function cleanupDashboardExtras() {
+    var h = document.getElementById("ta-dash-hero");
+    if (h) h.remove();
+    var w = document.getElementById("ta-dash-widgets");
+    if (w) w.remove();
+    dashMounted = false;
+  }
+
+  function enhanceDashboardOverview() {
+    if (!isDashboardOverview()) {
+      if (dashMounted) cleanupDashboardExtras();
+      return;
+    }
+    var main = document.querySelector("main") || document.querySelector("div.flex-1");
+    if (!main) return;
+    var heading = Array.prototype.slice
+      .call(main.querySelectorAll("h1, h2"))
+      .find(function (el) {
+        return /overview/i.test(el.textContent || "");
+      });
+    if (!heading) return;
+
+    if (document.getElementById("ta-dash-widgets")) return;
+    dashMounted = true;
+
+    var headerRow = heading.parentElement;
+    if (headerRow && !document.getElementById("ta-dash-hero")) {
+      var hero = document.createElement("div");
+      hero.id = "ta-dash-hero";
+      hero.innerHTML =
+        '<div>' +
+        '  <div id="ta-dash-hero-eyebrow">TechnoAdviser Control Center</div>' +
+        '  <h2>Welcome to Admin Dashboard</h2>' +
+        '  <p>Manage website &amp; mobile portfolios, customer enquiries, products, and blog content in one place.</p>' +
+        '</div>' +
+        '<div class="ta-dash-actions">' +
+        '  <a href="/admin/portfolio/new" class="ta-dash-act-btn ta-dash-act-btn--primary">+ Add Project</a>' +
+        '  <a href="/admin/enquiries" class="ta-dash-act-btn ta-dash-act-btn--ghost">Enquiries</a>' +
+        '  <a href="/" target="_blank" rel="noopener noreferrer" class="ta-dash-act-btn ta-dash-act-btn--ghost">View Website &rarr;</a>' +
+        '</div>';
+      headerRow.parentElement.insertBefore(hero, headerRow);
+    }
+
+    var widgets = document.createElement("div");
+    widgets.id = "ta-dash-widgets";
+    widgets.innerHTML =
+      '<div class="ta-dash-panel">' +
+      '  <div class="ta-dash-panel-head">' +
+      '    <h3 class="ta-dash-panel-title">Recent Enquiries</h3>' +
+      '    <a href="/admin/enquiries" class="ta-dash-panel-link">View All &rarr;</a>' +
+      '  </div>' +
+      '  <div id="ta-dash-enq-body" class="ta-dash-enq-list"><div style="font-size:13px;color:#64748b;">Loading latest enquiries...</div></div>' +
+      '</div>' +
+      '<div class="ta-dash-panel">' +
+      '  <div class="ta-dash-panel-head">' +
+      '    <h3 class="ta-dash-panel-title">Portfolio &amp; Quick Access</h3>' +
+      '    <a href="/admin/portfolio" class="ta-dash-panel-link">Manage &rarr;</a>' +
+      '  </div>' +
+      '  <div id="ta-dash-port-stats" style="display:flex;flex-direction:column;gap:12px;"><div style="font-size:13px;color:#64748b;">Loading portfolio breakdown...</div></div>' +
+      '  <div class="ta-dash-shortcuts">' +
+      '    <a href="/admin/portfolio" class="ta-dash-shortcut"><span>Portfolio</span><span>&rarr;</span></a>' +
+      '    <a href="/admin/blog/posts" class="ta-dash-shortcut"><span>Blog Posts</span><span>&rarr;</span></a>' +
+      '    <a href="/admin/dashboard?tab=products" class="ta-dash-shortcut"><span>Products</span><span>&rarr;</span></a>' +
+      '    <a href="/admin/dashboard?tab=team-gallery" class="ta-dash-shortcut"><span>Team Gallery</span><span>&rarr;</span></a>' +
+      '  </div>' +
+      '</div>';
+
+    var contentContainer = headerRow ? headerRow.parentElement : main;
+    contentContainer.appendChild(widgets);
+
+    var hdrs = getAuthHeaders();
+    origFetch("/api/admin/enquiries", { headers: hdrs, credentials: "include" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (data) {
+        var list = Array.isArray(data) ? data : (data && data.items) || [];
+        cache.enquiries = list;
+        var box = document.getElementById("ta-dash-enq-body");
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = '<div style="font-size:13px;color:#64748b;padding:12px 0;">No enquiries received yet.</div>';
+          return;
+        }
+        box.innerHTML = list
+          .slice(0, 5)
+          .map(function (it, idx) {
+            var nm = it.name || it.full_name || "Visitor";
+            var init = String(nm).trim().charAt(0).toUpperCase() || "E";
+            var sub = it.service || it.subject || it.email || "General Enquiry";
+            var st = String(it.status || "new").toUpperCase();
+            return (
+              '<div class="ta-dash-enq-item" data-dash-enq-idx="' + idx + '">' +
+              '  <div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+              '    <span class="ta-dash-avatar">' + escHtml(init) + '</span>' +
+              '    <div style="min-width:0;">' +
+              '      <div style="font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(nm) + '</div>' +
+              '      <div style="font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(sub) + '</div>' +
+              '    </div>' +
+              '  </div>' +
+              '  <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;flex-shrink:0;">' + escHtml(st) + '</span>' +
+              '</div>'
+            );
+          })
+          .join("");
+        box.querySelectorAll("[data-dash-enq-idx]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            var i = Number(el.getAttribute("data-dash-enq-idx"));
+            if (cache.enquiries[i]) renderEnquiryDrawer(cache.enquiries[i]);
+          });
+        });
+      })
+      .catch(function () {});
+
+    origFetch("/api/portfolio/all", { headers: hdrs, credentials: "include" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        cache.portfolio = list;
+        var total = list.length || 1;
+        var mobileCount = list.filter(function (p) { return String(p.project_type || "").toLowerCase() === "mobile_app"; }).length;
+        var webCount = list.length - mobileCount;
+        var pubCount = list.filter(function (p) { return p.status === "published"; }).length;
+        var webPct = Math.round((webCount / total) * 100);
+        var mobPct = Math.round((mobileCount / total) * 100);
+        var statsEl = document.getElementById("ta-dash-port-stats");
+        if (!statsEl) return;
+        statsEl.innerHTML =
+          '<div>' +
+          '  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#334155;"><span>Website Projects</span><span>' + webCount + ' (' + webPct + '%)</span></div>' +
+          '  <div class="ta-dash-bar-track"><div class="ta-dash-bar-fill" style="width:' + webPct + '%;background:linear-gradient(90deg,#2563eb,#3b82f6);"></div></div>' +
+          '</div>' +
+          '<div>' +
+          '  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#334155;"><span>Mobile Applications</span><span>' + mobileCount + ' (' + mobPct + '%)</span></div>' +
+          '  <div class="ta-dash-bar-track"><div class="ta-dash-bar-fill" style="width:' + mobPct + '%;background:linear-gradient(90deg,#f97316,#ea580c);"></div></div>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#64748b;">Published live: <strong style="color:#0f172a;">' + pubCount + '</strong> of ' + list.length + ' projects</div>';
+      })
+      .catch(function () {});
+  }
+
   function syncEnhancedClass() {
     injectStyles();
     if (getPageKind()) {
@@ -488,13 +660,17 @@
     } else {
       document.body.classList.remove("ta-login-enhanced");
     }
+    enhanceDashboardOverview();
   }
 
-  var lastPath = window.location.pathname;
+  var lastPath = window.location.pathname + window.location.search;
   setInterval(function () {
-    if (window.location.pathname !== lastPath) {
-      lastPath = window.location.pathname;
+    var cur = window.location.pathname + window.location.search;
+    if (cur !== lastPath) {
+      lastPath = cur;
       syncEnhancedClass();
+    } else if (isDashboardOverview() && !document.getElementById("ta-dash-widgets")) {
+      enhanceDashboardOverview();
     }
   }, 250);
 
