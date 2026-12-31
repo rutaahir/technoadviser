@@ -241,10 +241,13 @@ export function App() {
   const [inquiryDefaultService, setInquiryDefaultService] = useState("General Enquiry");
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [reloadNonce, setReloadNonce] = useState(0);
+
   useEffect(() => {
     let active = true;
+    if (reloadNonce > 0) setLoadError(null);
     Promise.all([
-      fetchHomeData(),
+      fetchHomeData(reloadNonce > 0),
       fetchPortfolioProjects().catch(() => []),
       fetchTestimonials().catch(() => []),
       fetchCustomerLogos().catch(() => null),
@@ -269,7 +272,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadNonce]);
 
   // Pause idle CSS animations when tab is hidden
   useEffect(() => {
@@ -481,36 +484,105 @@ export function App() {
     container.scrollTo({ left: cards[nextIdx].offsetLeft, behavior: "smooth" });
   };
 
-  if (!homeData) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 12,
-          background: "#FFF9F4",
-          color: "#0F1B4D",
-        }}
-      >
-        <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "999px",
-            border: "3px solid rgba(242,106,27,0.2)",
-            borderTopColor: "#F26A1B",
-            animation: "spin 0.7s linear infinite",
-          }}
-        />
-      </div>
-    );
-  }
+  const brand = homeData?.brand ?? {
+    name: "TechnoAdviser Technologies Pvt. Ltd.",
+    wordmark: "TECHNOADVISER",
+    logo: "/technoadviser_media/images/techno-logo.png",
+    roundLogo: "/techno_round.webp",
+    phone: "+91 84 9091 1181",
+    phoneHref: "tel:+918490911181",
+    email: "info@technoadviser.com",
+    address: "",
+  };
+  const customers = homeData?.customers ?? { badge: "", badgeAccent: "", subtext: "", row1: [], row2: [] };
+  const ctaBand = homeData?.ctaBand ?? {
+    badge: "",
+    headline: "",
+    primaryCta: { label: "Send Inquiry", href: "/contact-us" },
+    phoneLabel: "+91 84 9091 1181",
+    phoneHref: "https://wa.me/918490911181",
+    backgroundImage: "",
+  };
+  const hero = homeData?.hero;
+  const serviceMarquee = homeData?.serviceMarquee ?? [];
+  const stats = homeData?.stats ?? [];
+  const statsQuote = homeData?.statsQuote ?? "";
+  const solutions = homeData?.solutions;
+  const portfolioSection = homeData?.portfolioSection;
+  const technoGuide = homeData?.technoGuide;
 
-  const { brand, hero, serviceMarquee, stats, statsQuote, solutions, portfolioSection, customers, ctaBand, technoGuide } =
-    homeData;
+  const renderHeroShellFallback = () => (
+    <div className="ta-pin-wrap">
+      <section id="ta-hero" className="ta-hero">
+        <div className="ta-hero-wordmark-parallax">
+          <div className="ta-hero-wordmark">{brand.wordmark}</div>
+        </div>
+        <div className="ta-hero-grid">
+          <div>
+            {loadError ? (
+              <div
+                role="alert"
+                style={{
+                  padding: "24px",
+                  borderRadius: 18,
+                  background: "#ffffff",
+                  border: "1px solid rgba(242, 106, 27, 0.25)",
+                  boxShadow: "0 14px 32px rgba(15, 27, 77, 0.08)",
+                  maxWidth: 460,
+                }}
+              >
+                <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#0F1B4D", margin: "0 0 8px" }}>
+                  Unable to load content
+                </h1>
+                <p style={{ fontSize: "0.95rem", color: "#475569", margin: "0 0 16px" }}>
+                  {loadError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                  style={{
+                    padding: "10px 20px",
+                    borderRadius: 999,
+                    border: "none",
+                    background: "linear-gradient(135deg, #f97316, #ea580c)",
+                    color: "#ffffff",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: "grid", gap: 14, maxWidth: 460 }} aria-busy="true">
+                <div style={{ width: 210, height: 28, borderRadius: 999, background: "rgba(242,106,27,0.12)" }} />
+                <div style={{ width: "85%", height: 48, borderRadius: 12, background: "rgba(15,27,77,0.08)" }} />
+                <div style={{ width: "70%", height: 48, borderRadius: 12, background: "rgba(15,27,77,0.08)" }} />
+                <div style={{ width: "92%", height: 22, borderRadius: 8, background: "rgba(15,27,77,0.06)" }} />
+                <div style={{ width: "80%", height: 64, borderRadius: 12, background: "rgba(15,27,77,0.05)" }} />
+                <div style={{ display: "flex", gap: 12, marginTop: 6 }}>
+                  <div style={{ width: 150, height: 44, borderRadius: 999, background: "rgba(242,106,27,0.22)" }} />
+                  <div style={{ width: 140, height: 44, borderRadius: 999, background: "rgba(15,27,77,0.08)" }} />
+                </div>
+              </div>
+            )}
+          </div>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 340 }}>
+            <div className="ta-hub-center" style={{ position: "relative" }}>
+              <img
+                src="/techno_round.webp"
+                alt="TechnoAdviser"
+                width={86}
+                height={86}
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 
   return (
     <div ref={rootRef}>
@@ -523,11 +595,11 @@ export function App() {
       <Suspense fallback={<RouteLoadingFallback />}>
       {isAboutPage ? (
         <div style={{ paddingTop: 68 }}>
-          <AboutSection config={homeData.aboutSection} />
+          <AboutSection config={homeData?.aboutSection} />
         </div>
       ) : isCompanyPage ? (
         <div style={{ paddingTop: 68 }}>
-          <CompanySection config={homeData.companySection} />
+          <CompanySection config={homeData?.companySection} />
         </div>
       ) : isClientsPage ? (
         <div style={{ paddingTop: 68 }}>
@@ -763,6 +835,8 @@ export function App() {
             </div>
           </section>
         </div>
+      ) : !homeData || !hero || !portfolioSection || !solutions ? (
+        renderHeroShellFallback()
       ) : (
         <>
           <HeroIntroOverlay wordmark={brand.wordmark} />
@@ -1520,7 +1594,7 @@ export function App() {
         <TechnoGuide
           config={{
             ...TECHNO_GUIDE_CONFIG,
-            enabled: technoGuide.enabled ?? TECHNO_GUIDE_CONFIG.enabled,
+            enabled: technoGuide?.enabled ?? TECHNO_GUIDE_CONFIG.enabled,
           }}
         />
       </Suspense>

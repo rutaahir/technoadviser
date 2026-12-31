@@ -47,14 +47,27 @@ const UPDATED_STATS: HomePageData["stats"] = [
   { value: 30, suffix: "+", label: "COUNTRIES SERVED" },
 ];
 
-export async function fetchHomeData(): Promise<HomePageData> {
-  const res = await fetch(`${API_BASE}/api/settings/home`, {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch home data (${res.status})`);
+declare global {
+  interface Window {
+    __TA_HOME_PROMISE?: Promise<HomePageData>;
   }
-  const data: HomePageData = await res.json();
+}
+
+export async function fetchHomeData(bypassPreload = false): Promise<HomePageData> {
+  let data: HomePageData;
+  if (!bypassPreload && typeof window !== "undefined" && window.__TA_HOME_PROMISE) {
+    const p = window.__TA_HOME_PROMISE;
+    delete window.__TA_HOME_PROMISE;
+    data = await p;
+  } else {
+    const res = await fetch(`${API_BASE}/api/settings/home`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch home data (${res.status})`);
+    }
+    data = await res.json();
+  }
 
   if (data.brand) {
     data.brand.phone = "+91 84 9091 1181";
