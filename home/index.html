@@ -23,11 +23,18 @@
       try {
         var _taPath = window.location.pathname.replace(/\/+$/, "") || "/";
         if (/^(\/|\/home|\/about-us|\/company|\/our-clients|\/client-reviews)$/i.test(_taPath)) {
+          var _taCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var _taTimer = _taCtrl ? window.setTimeout(function () { _taCtrl.abort(); }, 10000) : null;
           window.__TA_HOME_PROMISE = fetch("/api/settings/home", {
             headers: { Accept: "application/json" },
+            signal: _taCtrl ? _taCtrl.signal : undefined,
           }).then(function (r) {
+            if (_taTimer !== null) window.clearTimeout(_taTimer);
             if (!r.ok) throw new Error("Failed to fetch home data (" + r.status + ")");
             return r.json();
+          }, function (err) {
+            if (_taTimer !== null) window.clearTimeout(_taTimer);
+            throw err;
           });
         }
       } catch (e) {}
@@ -60,7 +67,7 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/home/assets/index-CAXAC-St.js"></script>
+    <script type="module" crossorigin src="/home/assets/index-DxHcUB1t.js"></script>
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-gsap-neeop2Vt.js">
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-react-ckbFkbD0.js">
     <link rel="modulepreload" crossorigin href="/home/assets/vendor-icons-CwEgZBIa.js">

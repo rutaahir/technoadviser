@@ -60,13 +60,25 @@ export async function fetchHomeData(bypassPreload = false): Promise<HomePageData
     delete window.__TA_HOME_PROMISE;
     data = await p;
   } else {
-    const res = await fetch(`${API_BASE}/api/settings/home`, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch home data (${res.status})`);
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
+    try {
+      const res = await fetch(`${API_BASE}/api/settings/home`, {
+        headers: { Accept: "application/json" },
+        signal: controller?.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch home data (${res.status})`);
+      }
+      data = await res.json();
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") {
+        throw new Error("Request timed out while loading content. Please try again.");
+      }
+      throw err;
+    } finally {
+      if (timer !== null) window.clearTimeout(timer);
     }
-    data = await res.json();
   }
 
   if (data.brand) {

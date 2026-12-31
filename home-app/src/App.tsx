@@ -407,15 +407,6 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [activeFilter, homeData]);
 
-  if (loadError) {
-    return (
-      <div style={{ padding: "80px 24px", textAlign: "center", color: "#0F1B4D" }}>
-        <h2>Unable to load dynamic home data</h2>
-        <p style={{ color: "#64748B" }}>{loadError}</p>
-      </div>
-    );
-  }
-
   useEffect(() => {
     const isMobile = () => typeof window !== "undefined" && window.innerWidth <= 767;
     let paused = false;
