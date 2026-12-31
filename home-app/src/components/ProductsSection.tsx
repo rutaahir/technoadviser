@@ -135,18 +135,24 @@ export const ProductsSection: React.FC = () => {
     setPageIdx(0);
   }, [selectedCategory, searchQuery]);
 
-  const perPage = 4;
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-  const safePage = pageIdx % totalPages;
-  const visibleProducts = filtered.slice(safePage * perPage, safePage * perPage + perPage);
+  const visibleCount = Math.min(4, filtered.length);
+  const canSwap = filtered.length > 1;
+  const visibleProducts = useMemo(() => {
+    if (filtered.length === 0) return [];
+    const start = pageIdx % filtered.length;
+    return Array.from(
+      { length: visibleCount },
+      (_, offset) => filtered[(start + offset) % filtered.length]
+    );
+  }, [filtered, pageIdx, visibleCount]);
 
   useEffect(() => {
-    if (totalPages <= 1 || hovered) return;
+    if (!canSwap || hovered) return;
     const id = window.setInterval(() => {
-      setPageIdx((p) => (p + 1) % totalPages);
-    }, 4000);
+      setPageIdx((p) => (p + 1) % filtered.length);
+    }, 3500);
     return () => window.clearInterval(id);
-  }, [totalPages, hovered]);
+  }, [canSwap, filtered.length, hovered]);
 
   return (
     <section id="ta-products-page" className="ta-work-page">
@@ -235,10 +241,10 @@ export const ProductsSection: React.FC = () => {
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >
-          {totalPages > 1 && (
+          {canSwap && (
             <button
               type="button"
-              onClick={() => setPageIdx((p) => (p - 1 + totalPages) % totalPages)}
+              onClick={() => setPageIdx((p) => (p - 1 + filtered.length) % filtered.length)}
               aria-label="Previous products"
               className="ta-blog-nav-btn ta-blog-nav-prev"
             >
@@ -322,10 +328,10 @@ export const ProductsSection: React.FC = () => {
             )}
           </div>
 
-          {totalPages > 1 && (
+          {canSwap && (
             <button
               type="button"
-              onClick={() => setPageIdx((p) => (p + 1) % totalPages)}
+              onClick={() => setPageIdx((p) => (p + 1) % filtered.length)}
               aria-label="Next products"
               className="ta-blog-nav-btn ta-blog-nav-next"
             >
