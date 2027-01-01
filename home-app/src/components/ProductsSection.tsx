@@ -90,6 +90,18 @@ export const ProductsSection: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [pageIdx, setPageIdx] = useState(0);
   const [hovered, setHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -135,7 +147,7 @@ export const ProductsSection: React.FC = () => {
     setPageIdx(0);
   }, [selectedCategory, searchQuery]);
 
-  const visibleCount = Math.min(4, filtered.length);
+  const visibleCount = isMobile ? Math.min(1, filtered.length) : Math.min(4, filtered.length);
   const canSwap = filtered.length > 1;
   const visibleProducts = useMemo(() => {
     if (filtered.length === 0) return [];
