@@ -101,6 +101,7 @@ export function TechnoGuide({
   config?: TechnoGuideConfig;
 }) {
   const [panelTab, setPanelTab] = useState<"talk" | "inquiry">("talk");
+  const [activePhoneKey, setActivePhoneKey] = useState<"sales" | "admin" | "career" | null>(null);
   const [inqName, setInqName] = useState("");
   const [inqEmail, setInqEmail] = useState("");
   const [inqPhone, setInqPhone] = useState("");
@@ -847,11 +848,18 @@ export function TechnoGuide({
                     <div style={{ flex: 1 }}>
                       <div className="ta-fab-talk-label">Phone</div>
                       <div className="ta-fab-talk-phones">
-                        {/* Sales: hover reveals Call + WhatsApp realistic icons */}
-                        <div className="ta-fab-phone-line">
-                          <a href="tel:+918490911181" className="ta-fab-phone-txt">
+                        {/* Sales: click reveals Call + WhatsApp realistic icons */}
+                        <div className={`ta-fab-phone-line ${activePhoneKey === "sales" ? "is-active" : ""}`}>
+                          <button
+                            type="button"
+                            className="ta-fab-phone-txt ta-fab-phone-trigger"
+                            aria-expanded={activePhoneKey === "sales"}
+                            onClick={() =>
+                              setActivePhoneKey((prev) => (prev === "sales" ? null : "sales"))
+                            }
+                          >
                             Sales: +91 84 9091 1181
-                          </a>
+                          </button>
                           <span className="ta-fab-phone-actions">
                             <a
                               href="tel:+918490911181"
@@ -874,11 +882,18 @@ export function TechnoGuide({
                           </span>
                         </div>
 
-                        {/* Admin: hover reveals Call icon */}
-                        <div className="ta-fab-phone-line">
-                          <a href="tel:+917945927828" className="ta-fab-phone-txt">
+                        {/* Admin: click reveals Call icon */}
+                        <div className={`ta-fab-phone-line ${activePhoneKey === "admin" ? "is-active" : ""}`}>
+                          <button
+                            type="button"
+                            className="ta-fab-phone-txt ta-fab-phone-trigger"
+                            aria-expanded={activePhoneKey === "admin"}
+                            onClick={() =>
+                              setActivePhoneKey((prev) => (prev === "admin" ? null : "admin"))
+                            }
+                          >
                             Admin: +91 79 4592 7828
-                          </a>
+                          </button>
                           <span className="ta-fab-phone-actions">
                             <a
                               href="tel:+917945927828"
@@ -891,11 +906,18 @@ export function TechnoGuide({
                           </span>
                         </div>
 
-                        {/* Career: hover reveals Call + WhatsApp icons */}
-                        <div className="ta-fab-phone-line">
-                          <a href="tel:+919601296969" className="ta-fab-phone-txt">
+                        {/* Career: click reveals Call + WhatsApp icons */}
+                        <div className={`ta-fab-phone-line ${activePhoneKey === "career" ? "is-active" : ""}`}>
+                          <button
+                            type="button"
+                            className="ta-fab-phone-txt ta-fab-phone-trigger"
+                            aria-expanded={activePhoneKey === "career"}
+                            onClick={() =>
+                              setActivePhoneKey((prev) => (prev === "career" ? null : "career"))
+                            }
+                          >
                             Career: +91 96 0129 6969
-                          </a>
+                          </button>
                           <span className="ta-fab-phone-actions">
                             <a
                               href="tel:+919601296969"

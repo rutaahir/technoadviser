@@ -61,6 +61,7 @@ import {
   Users,
   Utensils,
   Wrench,
+  X,
   Zap,
 } from "lucide-react";
 
@@ -777,7 +778,7 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
                   className="ta-old-mob-close"
                   aria-label="Close menu"
                 >
-                  <ChevronDown className="w-4 h-4 rotate-180" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
@@ -813,53 +814,75 @@ export const ClassicNavbar: React.FC<ClassicNavbarProps> = ({ currentPath }) => 
 
                         {mobileExpanded === item.menu && (
                           <div className="ta-old-mob-sub">
-                            {item.menu === "about" &&
-                              ABOUT_ITEMS.map((sub) => (
-                                <a
-                                  key={sub.href}
-                                  href={sub.href}
-                                  onClick={() => setMobileOpen(false)}
-                                >
-                                  {sub.label}
-                                </a>
-                              ))}
-                            {item.menu === "services" &&
-                              SERVICE_COLUMNS.flatMap((c) => c.groups)
-                                .flatMap((g) => g.items)
-                                .map((sub) => {
-                                  const svgSrc = getServiceSvg(sub.label);
-                                  return (
+                            {item.menu === "about" && (
+                              <div className="ta-old-mob-subgrid">
+                                {ABOUT_ITEMS.map((sub) => (
+                                  <a
+                                    key={sub.href}
+                                    href={sub.href}
+                                    className="ta-old-mob-subcard"
+                                    onClick={() => setMobileOpen(false)}
+                                  >
+                                    {sub.label}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                            {item.menu === "services" && (
+                              <div className="ta-old-mob-srv-groups">
+                                {SERVICE_COLUMNS.flatMap((c) => c.groups).map((group) => (
+                                  <div key={group.title} className="ta-old-mob-srv-group">
                                     <a
-                                      key={sub.href}
-                                      href={sub.href}
-                                      className="ta-old-mob-srv-link"
+                                      href={group.titleHref}
+                                      className="ta-old-mob-srv-heading"
                                       onClick={() => setMobileOpen(false)}
                                     >
-                                      {svgSrc && (
-                                        <span className="ta-old-ring-ico ta-old-ring-ico-mob">
-                                          <img
-                                            src={svgSrc}
-                                            alt=""
-                                            className="ta-old-srv-svg-ico"
-                                            width={16}
-                                            height={16}
-                                          />
-                                        </span>
-                                      )}
-                                      <span>{sub.label}</span>
+                                      {group.title}
                                     </a>
-                                  );
-                                })}
-                            {item.menu === "solutions" &&
-                              SOLUTION_ITEMS.map((sub) => (
-                                <a
-                                  key={sub.href}
-                                  href={sub.href}
-                                  onClick={() => setMobileOpen(false)}
-                                >
-                                  {sub.label}
-                                </a>
-                              ))}
+                                    <div className="ta-old-mob-subgrid">
+                                      {group.items.map((sub) => {
+                                        const svgSrc = getServiceSvg(sub.label);
+                                        return (
+                                          <a
+                                            key={sub.href}
+                                            href={sub.href}
+                                            className="ta-old-mob-srv-link"
+                                            onClick={() => setMobileOpen(false)}
+                                          >
+                                            {svgSrc && (
+                                              <span className="ta-old-ring-ico ta-old-ring-ico-mob">
+                                                <img
+                                                  src={svgSrc}
+                                                  alt=""
+                                                  className="ta-old-srv-svg-ico"
+                                                  width={16}
+                                                  height={16}
+                                                />
+                                              </span>
+                                            )}
+                                            <span>{sub.label}</span>
+                                          </a>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {item.menu === "solutions" && (
+                              <div className="ta-old-mob-subgrid">
+                                {SOLUTION_ITEMS.map((sub) => (
+                                  <a
+                                    key={sub.href}
+                                    href={sub.href}
+                                    className="ta-old-mob-subcard"
+                                    onClick={() => setMobileOpen(false)}
+                                  >
+                                    {sub.label}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
                       </>
