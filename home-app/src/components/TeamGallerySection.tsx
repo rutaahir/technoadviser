@@ -25,11 +25,39 @@ export const TeamGallerySection: React.FC = () => {
   });
   const [loading, setLoading] = useState(true);
   const [showAllOuting, setShowAllOuting] = useState(false);
+  const [bentoOffset, setBentoOffset] = useState(0);
+  const [bentoMax, setBentoMax] = useState(() => {
+    if (typeof window === "undefined") return 7;
+    if (window.innerWidth >= 1024) return 7;
+    if (window.innerWidth >= 768) return 5;
+    return 3;
+  });
   const [lightbox, setLightbox] = useState<{
     items: GalleryPhoto[];
     idx: number;
     gridMode: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => {
+      const next = window.innerWidth >= 1024 ? 7 : window.innerWidth >= 768 ? 5 : 3;
+      setBentoMax(next);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    if (data.specialDay.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setBentoOffset((o) => (o + 1) % data.specialDay.length);
+    }, 3500);
+    return () => window.clearInterval(id);
+  }, [data.specialDay.length]);
 
   useEffect(() => {
     document.title = "Team Gallery | TechnoAdviser Technologies";
@@ -74,12 +102,6 @@ export const TeamGallerySection: React.FC = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox]);
 
-  const sections: { key: keyof TeamGalleryData; title: string; items: GalleryPhoto[]; isOuting?: boolean }[] = [
-    { key: "clientsMeetUp", title: "Clients Meet Up", items: data.clientsMeetUp },
-    { key: "specialDay", title: "Celebration", items: data.specialDay },
-    { key: "teamOuting", title: "Team Outing", items: data.teamOuting, isOuting: true },
-  ];
-
   return (
     <section id="ta-team-gallery-page" className="ta-work-page">
       <div className="ta-work-dots-tl" aria-hidden="true" />
@@ -122,66 +144,182 @@ export const TeamGallerySection: React.FC = () => {
           </div>
         ) : (
           <div className="ta-tg-sections">
-            {sections.map((sec) => {
-              if (!sec.items.length) return null;
-              const mainItems = sec.isOuting && !showAllOuting ? sec.items.slice(0, 4) : sec.items;
-              const hasMoreOuting = sec.isOuting && sec.items.length > 4;
+            {/* 1. Clients Meet Up — Continuous Marquee */}
+            {data.clientsMeetUp.length > 0 && (
+              <div className="ta-tg-block">
+                <div className="ta-tg-block-head">
+                  <h2>Clients Meet Up</h2>
+                  <button
+                    type="button"
+                    className="ta-tg-viewall-btn"
+                    onClick={() => setLightbox({ items: data.clientsMeetUp, idx: 0, gridMode: true })}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>View All ({data.clientsMeetUp.length})</span>
+                  </button>
+                </div>
 
+                <div className="ta-cm-marquee-wrap">
+                  <div className="ta-cm-viewport">
+                    <div className="ta-cm-track">
+                      {[...data.clientsMeetUp, ...data.clientsMeetUp].map((item, idx) => {
+                        const realIdx = idx % data.clientsMeetUp.length;
+                        return (
+                          <button
+                            key={`cm-${realIdx}-${idx}`}
+                            type="button"
+                            className="ta-cm-card"
+                            onClick={() =>
+                              setLightbox({ items: data.clientsMeetUp, idx: realIdx, gridMode: false })
+                            }
+                          >
+                            <img
+                              src={item.src || item.fallback}
+                              alt={item.title || "Clients Meet Up"}
+                              loading="lazy"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                if (item.fallback && img.src !== item.fallback) img.src = item.fallback;
+                              }}
+                            />
+                            <span className="ta-sd-sheen" aria-hidden="true" />
+                            {(item.tag || item.title) && (
+                              <span className="ta-sd-overlay">
+                                {item.tag && <span className="ta-sd-tag">{item.tag}</span>}
+                                {item.title && <p className="ta-sd-cap">{item.title}</p>}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2. Celebration — Responsive Bento Grid with Auto-Swap */}
+            {data.specialDay.length > 0 && (() => {
+              const AREA_NAMES = ["a", "b", "c", "d", "e", "f", "g"];
+              const visibleCount = Math.min(bentoMax, data.specialDay.length);
+              const bentoItems = Array.from({ length: visibleCount }, (_, slotIdx) => {
+                const realIdx = (bentoOffset + slotIdx) % data.specialDay.length;
+                return { item: data.specialDay[realIdx], realIdx, area: AREA_NAMES[slotIdx] };
+              });
               return (
-                <div key={sec.key} className="ta-tg-block">
+                <div className="ta-tg-block">
                   <div className="ta-tg-block-head">
-                    <h2>{sec.title}</h2>
+                    <h2>Celebration</h2>
                     <button
                       type="button"
                       className="ta-tg-viewall-btn"
-                      onClick={() => setLightbox({ items: sec.items, idx: 0, gridMode: true })}
+                      onClick={() => setLightbox({ items: data.specialDay, idx: 0, gridMode: true })}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
-                      <span>View All ({sec.items.length})</span>
+                      <span>View All ({data.specialDay.length})</span>
                     </button>
                   </div>
 
-                  <div className="ta-tg-grid">
-                    {mainItems.map((item, idx) => (
-                      <button
-                        key={`${item.src}-${idx}`}
-                        type="button"
-                        className="ta-tg-card"
-                        onClick={() =>
-                          setLightbox({ items: sec.items, idx, gridMode: false })
-                        }
-                      >
-                        <img
-                          src={item.src || item.fallback}
-                          alt={item.title || sec.title}
-                          loading="lazy"
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            if (item.fallback && img.src !== item.fallback) {
-                              img.src = item.fallback;
-                            }
-                          }}
-                        />
-                        {item.title && <span className="ta-tg-caption">{item.title}</span>}
-                      </button>
-                    ))}
+                  <div className="ta-sd-bento-wrap">
+                    <div className="ta-sd-bento-grid" data-count={visibleCount}>
+                      {bentoItems.map(({ item, realIdx, area }) => (
+                        <button
+                          key={`sd-${area}-${realIdx}`}
+                          type="button"
+                          className="ta-sd-card"
+                          data-area={area}
+                          onClick={() =>
+                            setLightbox({ items: data.specialDay, idx: realIdx, gridMode: false })
+                          }
+                        >
+                          <img
+                            className="ta-sd-img"
+                            src={item.src || item.fallback}
+                            alt={item.title || "Celebration"}
+                            loading="lazy"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (item.fallback && img.src !== item.fallback) img.src = item.fallback;
+                            }}
+                          />
+                          <span className="ta-sd-overlay">
+                            {item.tag && <span className="ta-sd-tag">{item.tag}</span>}
+                            <p className="ta-sd-cap">{item.title || "Celebration"}</p>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* 3. Team Outing — Asymmetric 12-Col Showcase */}
+            {data.teamOuting.length > 0 && (() => {
+              const mainItems = showAllOuting ? data.teamOuting : data.teamOuting.slice(0, 4);
+              const hasMoreOuting = data.teamOuting.length > 4;
+              return (
+                <div className="ta-tg-block">
+                  <div className="ta-tg-block-head">
+                    <h2>Team Outing</h2>
+                    <button
+                      type="button"
+                      className="ta-tg-viewall-btn"
+                      onClick={() => setLightbox({ items: data.teamOuting, idx: 0, gridMode: true })}
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                      <span>View All ({data.teamOuting.length})</span>
+                    </button>
+                  </div>
+
+                  <div className="ta-to-grid">
+                    {mainItems.map((item, idx) => {
+                      const isWide = idx % 4 === 0 || idx % 4 === 3;
+                      return (
+                        <button
+                          key={`to-${item.src}-${idx}`}
+                          type="button"
+                          className={`ta-to-card ${isWide ? "is-wide" : "is-narrow"}`}
+                          onClick={() =>
+                            setLightbox({ items: data.teamOuting, idx, gridMode: false })
+                          }
+                        >
+                          <img
+                            src={item.src || item.fallback}
+                            alt={item.title || "Team Outing"}
+                            loading="lazy"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (item.fallback && img.src !== item.fallback) img.src = item.fallback;
+                            }}
+                          />
+                          <span className="ta-sd-sheen" aria-hidden="true" />
+                          <span className="ta-to-num">{String(idx + 1).padStart(2, "0")}</span>
+                          <span className="ta-to-glass-bar">
+                            <p className="ta-to-title">{item.title || "Team Outing"}</p>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {hasMoreOuting && (
-                    <div style={{ textAlign: "center", marginTop: 18 }}>
+                    <div style={{ textAlign: "center", marginTop: 22 }}>
                       <button
                         type="button"
                         className="ta-btn-secondary"
                         onClick={() => setShowAllOuting((v) => !v)}
                       >
                         <Images className="w-4 h-4 text-[#F26A1B]" />
-                        <span>{showAllOuting ? "Show Less" : `View More (${sec.items.length - 4})`}</span>
+                        <span>
+                          {showAllOuting ? "Show Less" : `View More (${data.teamOuting.length - 4})`}
+                        </span>
                       </button>
                     </div>
                   )}
                 </div>
               );
-            })}
+            })()}
           </div>
         )}
       </div>
