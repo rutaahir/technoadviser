@@ -13538,6 +13538,21 @@ body {
     min-height: auto;
   }
 
+  .ta-blog-nav-btn {
+    width: 34px;
+    height: 34px;
+    z-index: 6;
+    box-shadow: 0 6px 16px rgba(242, 106, 27, 0.35);
+  }
+
+  .ta-blog-nav-prev {
+    left: 6px;
+  }
+
+  .ta-blog-nav-next {
+    right: 6px;
+  }
+
   /* Services Shell */
   .ta-srv-shell-top {
     flex-direction: column;
