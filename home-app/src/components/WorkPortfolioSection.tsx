@@ -275,7 +275,8 @@ export const WorkPortfolioSection: React.FC<WorkPortfolioSectionProps> = ({ proj
                   .replace(/^-+|-+$/g, "") ||
                 String(project.id);
               const isMobileApp = (project.project_type || "website").toLowerCase() === "mobile_app";
-              const href = isMobileApp ? `/mobile-apps/${projSlug}` : `/portfolio-items/${projSlug}`;
+              const mobileSlug = projSlug.startsWith("app-") ? projSlug : `app-${projSlug}`;
+              const href = isMobileApp ? `/mobile-apps/${mobileSlug}` : `/portfolio-items/${projSlug}`;
               const flagUrl = resolveCountryFlagUrl(project.country, project.country_flag);
               return (
                 <a

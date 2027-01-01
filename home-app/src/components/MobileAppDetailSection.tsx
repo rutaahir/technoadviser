@@ -85,11 +85,16 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
 
   const app = useMemo(() => {
     const clean = slug.replace(/^\/+|\/+$/g, "").toLowerCase();
+    const cleanNoApp = clean.replace(/^app-/, "");
     const pool = mobileApps.length > 0 ? mobileApps : projects;
     return (
-      pool.find((p) => String(p.id) === clean) ||
-      pool.find((p) => getSlug(p) === clean) ||
-      pool.find((p) => p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === clean) ||
+      pool.find((p) => String(p.id) === clean || String(p.id) === cleanNoApp) ||
+      pool.find((p) => getSlug(p) === clean || getSlug(p) === cleanNoApp) ||
+      pool.find(
+        (p) =>
+          p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === clean ||
+          p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === cleanNoApp
+      ) ||
       pool[0]
     );
   }, [mobileApps, projects, slug]);
@@ -504,10 +509,13 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
             </div>
 
             <div className="ta-mapp-related-grid">
-              {related.map((item) => (
+              {related.map((item) => {
+                const relSlug = getSlug(item);
+                const relHref = `/mobile-apps/${relSlug.startsWith("app-") ? relSlug : `app-${relSlug}`}`;
+                return (
                 <a
                   key={item.id}
-                  href={`/mobile-apps/${getSlug(item)}`}
+                  href={relHref}
                   className="ta-mapp-related-card"
                 >
                   <div className="ta-mapp-related-thumb">
@@ -526,7 +534,8 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
                     </div>
                   </div>
                 </a>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

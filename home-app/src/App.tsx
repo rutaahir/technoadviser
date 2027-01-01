@@ -652,13 +652,43 @@ export function App() {
         <div style={{ paddingTop: 68 }}>
           {(() => {
             const clean = workDetailMatch[1].replace(/^\/+|\/+$/g, "").toLowerCase();
-            const matched = projects.find(
+            const cleanWithoutApp = clean.replace(/^app-/, "");
+            const matchBySlug = (p: PortfolioProject, target: string) =>
+              String(p.id) === target ||
+              (p.slug && p.slug.toLowerCase() === target) ||
+              p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === target;
+
+            if (clean.startsWith("app-")) {
+              const matchedApp = projects.find(
+                (p) =>
+                  (p.project_type || "website").toLowerCase() === "mobile_app" &&
+                  (matchBySlug(p, clean) || matchBySlug(p, cleanWithoutApp))
+              );
+              if (matchedApp) {
+                return (
+                  <MobileAppDetailSection
+                    slug={cleanWithoutApp}
+                    projects={projects}
+                    onOpenInquiry={(svc?: string) => {
+                      setInquiryDefaultService(svc || "");
+                      setInquiryModalOpen(true);
+                    }}
+                  />
+                );
+              }
+            }
+
+            const matchedWebsite = websiteProjects.find((p) => matchBySlug(p, clean));
+            if (matchedWebsite) {
+              return <WorkDetailSection slug={workDetailMatch[1]} projects={websiteProjects} />;
+            }
+
+            const matchedMobileFallback = projects.find(
               (p) =>
-                String(p.id) === clean ||
-                (p.slug && p.slug.toLowerCase() === clean) ||
-                p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === clean
+                (p.project_type || "website").toLowerCase() === "mobile_app" &&
+                matchBySlug(p, clean)
             );
-            if (matched && (matched.project_type || "website").toLowerCase() === "mobile_app") {
+            if (matchedMobileFallback) {
               return (
                 <MobileAppDetailSection
                   slug={workDetailMatch[1]}

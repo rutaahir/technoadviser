@@ -100,7 +100,8 @@ export const MobileAppsSection: React.FC<MobileAppsSectionProps> = ({ apps }) =>
             onMouseLeave={() => setIsPaused(false)}
           >
             {items.map((app) => {
-              const href = `/mobile-apps/${getAppSlug(app)}`;
+              const rawSlug = getAppSlug(app);
+              const href = `/mobile-apps/${rawSlug.startsWith("app-") ? rawSlug : `app-${rawSlug}`}`;
               const shortDesc =
                 app.description ||
                 app.description_title ||
