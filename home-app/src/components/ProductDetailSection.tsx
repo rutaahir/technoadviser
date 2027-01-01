@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   fetchSaasProducts,
+  normalizeExternalUrl,
   type SaasProductItem,
   type SaasProductMediaVideo,
 } from "../api/homeApi";
@@ -198,7 +199,8 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
 
   const others = products.filter((p) => p.id !== product.id);
   const accent = product.accent || "#F26A1B";
-  const isExternalDemo = Boolean(product.demoUrl && /^https?:\/\//i.test(product.demoUrl));
+  const resolvedDemoUrl = normalizeExternalUrl(product.demoUrl) || "/contact-us";
+  const isExternalDemo = /^https?:\/\//i.test(resolvedDemoUrl);
 
   return (
     <section id="ta-product-detail" className="ta-pdet-page">
@@ -248,7 +250,7 @@ export const ProductDetailSection: React.FC<ProductDetailSectionProps> = ({ slug
 
               <div className="ta-pdet-actions">
                 <a
-                  href={product.demoUrl || "/contact-us"}
+                  href={resolvedDemoUrl}
                   target={isExternalDemo ? "_blank" : undefined}
                   rel={isExternalDemo ? "noopener noreferrer" : undefined}
                   data-magnetic

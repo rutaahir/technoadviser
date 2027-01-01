@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { PortfolioProject } from "../types/home";
+import { normalizeExternalUrl } from "../api/homeApi";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { ShareButton } from "./ShareButton";
 
@@ -127,6 +128,7 @@ export const WorkDetailSection: React.FC<WorkDetailSectionProps> = ({ slug, proj
 
   const firstCat = project.category?.split(",")[0]?.trim() || "Portfolio";
   const thumb = project.thumbnail_url || gallery[0] || "";
+  const externalProjectUrl = normalizeExternalUrl(project.project_url);
   const cleanUrlLabel = (project.project_url || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
 
   // Build 3 visible slides centered on activeIdx when >= 3 images, otherwise show available
@@ -286,16 +288,16 @@ export const WorkDetailSection: React.FC<WorkDetailSectionProps> = ({ slug, proj
                 </div>
               )}
 
-              {project.project_url && (
+              {externalProjectUrl && (
                 <div className="ta-wd-meta-item">
                   <span className="ta-wd-meta-lbl">WEBSITE URL</span>
                   <a
-                    href={project.project_url}
+                    href={externalProjectUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ta-wd-meta-link"
                   >
-                    {cleanUrlLabel || project.project_url}
+                    {cleanUrlLabel || externalProjectUrl}
                   </a>
                 </div>
               )}

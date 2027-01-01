@@ -309,3 +309,11 @@ export async function submitQuickEnquiry(payload: {
   }
   return { ok: true, message: data?.message || "Thank you! Our team will contact you shortly." };
 }
+
+export function normalizeExternalUrl(raw?: string | null): string {
+  const s = (raw || "").trim();
+  if (!s) return "";
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(s)) return s;
+  if (s.startsWith("//")) return `https:${s}`;
+  return `https://${s}`;
+}

@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { PortfolioProject } from "../types/home";
+import { normalizeExternalUrl } from "../api/homeApi";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { ShareButton } from "./ShareButton";
 
@@ -267,7 +268,7 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
             <div className="ta-mapp-hero-actions">
               {app.project_url && (
                 <a
-                  href={app.project_url}
+                  href={normalizeExternalUrl(app.project_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ta-btn-primary ta-cta-glow"
