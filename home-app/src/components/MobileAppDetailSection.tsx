@@ -206,6 +206,7 @@ export const MobileAppDetailSection: React.FC<MobileAppDetailSectionProps> = ({
           <div className="ta-work-detail-info">
             <div className="ta-mapp-header-panel">
               <div className="ta-mapp-header-glow" aria-hidden="true" />
+              <span className="ta-mapp-header-prefix">App</span>
               <h1 className="ta-mapp-detail-h1">{app.title}</h1>
               {app.description_title && (
                 <p className="ta-mapp-detail-tagline">{app.description_title}</p>

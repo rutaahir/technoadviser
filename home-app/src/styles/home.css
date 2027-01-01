@@ -18260,6 +18260,18 @@ body {
   pointer-events: none;
 }
 
+.ta-mapp-header-prefix {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f26a1b;
+}
+
 .ta-mapp-header-panel .ta-mapp-detail-h1 {
   position: relative;
   z-index: 1;
